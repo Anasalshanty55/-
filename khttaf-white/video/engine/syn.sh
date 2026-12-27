@@ -1,0 +1,1 @@
+node -e "const fs=require('fs');try{new Function(['tl.js','lib.js','khttaf.js','props.js','sets2.js','story.js','shots.js','post.js','meta.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n;\n'));console.log('syntax ok')}catch(e){console.log(e.message)}"
