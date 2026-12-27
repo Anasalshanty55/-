@@ -1,6 +1,13 @@
-// node render.js <outDir> [1,2,...]   renders the event style frames to PNG 1920x1080
-const {chromium}=require('playwright'),path=require('path');(async()=>{const out=process.argv[2]||'../01-philadelphia/frames',list=(process.argv[3]||'1,2,3,4,5,6').split(',').map(Number);
-const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await br.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text()));
-await p.goto('file://'+path.join(__dirname,'frame.html'));await p.waitForTimeout(300);
-const names=['01-tripoli-harbour','02-reef-strike','03-lightening-and-gunboats','04-captives-gate','05-intrepid-night','06-frigate-burning'];
-for(const n of list){const t=Date.now();await p.evaluate(n=>draw(n-1),n);await p.screenshot({path:path.join(out,names[n-1]+'.png'),timeout:120000});console.log(names[n-1],(Date.now()-t)/1000)}await br.close()})();
+// node render.js stills                      -> the style frames (frames/01..09)
+// node render.js sheet out.jpg [n,n,...]     -> one mid frame per shot, contact sheets of 12
+// node render.js clip <shot> <t0> <secs> out.mp4 [framesDir]
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),cp=require('child_process');
+const STILLS=[['01-tripoli-harbour',5,1.2],['02-reef-strike',18,1.75],['03-lightening-and-gunboats',19,2.2],['04-captives-gate',28,2],['05-intrepid-night',39,.4],['06-frigate-burning',52,2.5],['07-bainbridge-flag',24,4.4],['08-catalano-helm',43,1.6],['09-yusuf-consul',10,6.6]];
+(async()=>{const[mode,...a]=process.argv.slice(2);const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']}),p=await br.newPage({viewport:{width:1920,height:1080}});
+p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text().slice(0,400)));await p.goto('file://'+path.join(__dirname,'stage.html'));await p.waitForTimeout(400);await p.evaluate(()=>document.fonts.load('900 40px Alexandria','ب'));
+const go=async(n,t)=>p.evaluate(([n,t])=>draw(n,t),[n,t]);
+if(mode==='stills'){const only=a[0]&&a[0].split(',');for(const[name,n,t]of STILLS){if(only&&!only.includes(name.slice(0,2)))continue;const t0=Date.now();await go(n,t);await p.screenshot({path:path.join(__dirname,'../01-philadelphia/frames',name+'.png'),timeout:120000});console.log(name,(Date.now()-t0)/1000)}}
+else if(mode==='sheet'){const out=a[0],list=a[1]?a[1].split(',').map(Number):Array.from({length:71},(_,i)=>i+1),frac=+(a[2]||.6);fs.mkdirSync(out,{recursive:true});for(const n of list){try{const d=await p.evaluate(n=>dur(n),n);const t0=Date.now();await go(n,d*frac);await p.screenshot({path:`${out}/${String(n).padStart(2,'0')}.jpg`,type:'jpeg',quality:88,timeout:120000});console.log(n,(Date.now()-t0)/1000)}catch(e){console.log('FAIL',n,e.message.slice(0,300))}}}
+else{const[n,t0,secs,out,dir]=a,N=Math.round(+secs*30);if(dir)fs.mkdirSync(dir,{recursive:true});const ff=cp.spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',out]);ff.stderr.pipe(process.stderr);const s=Date.now();
+ for(let i=0;i<N;i++){await go(+n,+t0+i/30);const b=await p.screenshot({type:'jpeg',quality:93,timeout:120000});if(dir)fs.writeFileSync(`${dir}/${String(i).padStart(3,'0')}.jpg`,b);if(!ff.stdin.write(b))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.on('close',r));console.log(out,N,'frames',((Date.now()-s)/1000/N).toFixed(2),'s/frame')}
+await br.close()})();

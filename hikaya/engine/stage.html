@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0;background:#000}@font-face{font-family:Alexandria;font-weight:900;src:url(node_modules/@fontsource/alexandria/files/alexandria-arabic-900-normal.woff2)}#st{position:relative;width:1920px;height:1080px;overflow:hidden}canvas,svg,.o{position:absolute;inset:0}#tx{background:url(tex.png);mix-blend-mode:multiply;opacity:.12}</style>
+<div id="st"><canvas id="c0" width="1920" height="1080"></canvas><svg id="s0" width="1920" height="1080"></svg><canvas id="c1" width="1920" height="1080"></canvas><svg id="s1" width="1920" height="1080"></svg><canvas id="c2" width="1920" height="1080"></canvas><svg id="s2" width="1920" height="1080"></svg><div class="o" id="tx"></div><div class="o" id="gr"></div></div>
+<script>const DUR=10,ST=[0];</script><script src="lib.js"></script><script src="sets2.js"></script><script src="hk3d.js"></script><script src="people.js"></script><script src="../character/bu-nasser.js"></script>
+<script src="../01-philadelphia/video/timeline.js"></script><script src="scenes.js"></script><script src="../01-philadelphia/video/shots_a.js"></script><script src="../01-philadelphia/video/shots_b.js"></script><script src="../01-philadelphia/video/shots_c.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+function draw(n,t){T=t;gid=0;const cv=[$('c0'),$('c1'),$('c2')];const F=HK.render('s'+n,(s,H)=>SHOTS[n](s,H),t,cv);LK={...LKS.day,...F.lk};
+ const d=F.draw(F.pr,t);$('s0').innerHTML=DEFS+RIMF()+(d[0]||'');$('s1').innerHTML=d[1]||'';$('s2').innerHTML=d[2]||'';$('gr').style.background=F.grade||vg()}
+</script>

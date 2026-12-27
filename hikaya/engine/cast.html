@@ -1,7 +1,9 @@
 <!doctype html><meta charset="utf-8"><style>body{margin:0}@font-face{font-family:Alx;src:url(node_modules/@fontsource/alexandria/files/alexandria-arabic-700-normal.woff2)}text{font-family:Alx,sans-serif}</style>
 <svg id="s" width="1920" height="1080"></svg><script>const DUR=10,ST=[0];</script><script src="lib.js"></script><script src="sets2.js"></script><script src="people.js"></script>
-<script>T=1;gid=0;LK={rim:'#ffe2a6',sh:'#26306e',so:.36,sd:1};
-const row=(list,y,s)=>list.map(([n,o],i)=>{const x=(i+.5)*1920/list.length;return man({x,y,s,shadow:1,dir:1,...o})+`<text x="${x}" y="${y+48}" font-size="30" text-anchor="middle" fill="#3a2418" direction="rtl">${n}</text>`}).join('');
-document.getElementById('s').innerHTML=DEFS+RIMF()+R(0,0,1920,1080,'#efe3c8',0,0)+
-row([['بينبريدج',CAST.bainbridge],['ديكاتور',CAST.decatur],['بريبل',CAST.preble],['كاتالانو',CAST.catalano],['يوسف القرمانلي',CAST.yusuf],['بو قبعة (خيالي)',CAST.quba]],490,1.12)+
-row([['حارس',guard(0)],['حارس',guard(1,{aR:[40,70],hold:scimitar(20)})],['بحار',sailor(0)],['بحار',sailor(1)],['بحار',sailor(2)],['رجل من المدينة',townman(0)],['امرأة',townwoman(0)],['طفل',childP(0)]],990,1.1)</script>
+<script>T=1;gid=0;LK={rim:'#ffe2a6',sh:'#26306e',so:.34,sd:1};
+const N=[['بينبريدج',CAST.bainbridge],['ديكاتور',CAST.decatur],['كاتالانو',CAST.catalano],['يوسف القرمانلي',CAST.yusuf],['بو قبعة (خيالي)',CAST.quba]];
+const faces=[['calm',{}],['stern',{}],['worry',{sweat:.3}],['shout',{talk:.9}],['closed',{}]];
+const lbl=(x,y,t,sz=28)=>`<text x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" fill="#3a2418" direction="rtl">${t}</text>`;
+let g='';N.forEach(([n,c],i)=>{const x=i*384+192;g+=man({x:x-88,y:512,s:1.12,shadow:1,...c,view:'front',aL:[-16,8],aR:[16,-8],face:'calm'})+man({x:x+84,y:512,s:1.12,shadow:1,...c,dir:1})+lbl(x,560,n)+lbl(x-88,588,'أمام',20)+lbl(x+84,588,'ثلاثة أرباع',20);
+ faces.forEach(([f,e],k)=>{const cx=x+(k%2?84:-88),cy=712+Math.floor(k/2)*206;if(k<4)g+=`<g>${CHR(head({...c,...e,face:f,view:k%2?'q':'front'}),{x:cx,Y:cy,s:.72,dir:1,rot:0,ft:0,q:0,k:1})}</g>`})});
+document.getElementById('s').innerHTML=DEFS+RIMF()+R(0,0,1920,1080,'#efe3c8',0,0)+g</script>

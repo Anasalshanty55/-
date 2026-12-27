@@ -1,1 +1,11 @@
-{"name":"khttaf-video","version":"1.0.0","private":true,"dependencies":{"@fontsource/alexandria":"^5.0.0","esbuild":"^0.28.2","three":"0.188.0"}}
+{
+ "name": "hikaya-video",
+ "version": "1.0.0",
+ "private": true,
+ "dependencies": {
+  "@fontsource/alexandria": "^5.0.0",
+  "esbuild": "^0.28.2",
+  "three": "0.188.0",
+  "playwright": "^1.50.0"
+ }
+}
