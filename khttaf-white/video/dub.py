@@ -12,7 +12,10 @@ for i in range(1,240):
     v=L.get(str(i))
     if not v or v['s'] is None: missing.append(i);continue
     c=v['c']
-    if c not in au: au[c]=load(f'{V}/{lang}{c}.wav')
+    if c not in au:
+        au[c]=load(f'{V}/{lang}{c}.wav').copy()
+        # acting tags the voice read aloud (found by transcript): silence them
+        for a0,b0 in {'en1':[(2.96,3.72),(17.3,17.88),(47.5,48.06)],'en3':[(56.4,56.8)],'en5':[(35.94,36.54)]}.get(f'{lang}{c}',[]): au[c][int((a0-.08)*SR):int((b0+.1)*SR)]=0
     x=au[c];p=L.get(str(i-1));n=L.get(str(i+1))
     a=0 if not p or p['c']!=c else quiet(x,p['e']-.02,v['s']+.02)
     b=len(x) if not n or n['c']!=c else quiet(x,v['e']-.02,n['s']+.02)
