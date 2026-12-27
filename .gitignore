@@ -1,0 +1,6 @@
+node_modules/
+fr/
+*.wav
+*.raw
+khttaf-white/final/*.mp4
+khttaf-white/final/shorts/*.mp4
