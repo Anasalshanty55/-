@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}@font-face{font-family:Alx;src:url(node_modules/@fontsource/alexandria/files/alexandria-arabic-700-normal.woff2)}text{font-family:Alx,sans-serif}</style>
+<svg id="s" width="1920" height="1080"></svg><script>const DUR=10,ST=[0];</script><script src="lib.js"></script><script src="sets2.js"></script><script src="people.js"></script>
+<script>T=1;gid=0;LK={rim:'#ffe2a6',sh:'#26306e',so:.36,sd:1};
+const row=(list,y,s)=>list.map(([n,o],i)=>{const x=(i+.5)*1920/list.length;return man({x,y,s,shadow:1,dir:1,...o})+`<text x="${x}" y="${y+48}" font-size="30" text-anchor="middle" fill="#3a2418" direction="rtl">${n}</text>`}).join('');
+document.getElementById('s').innerHTML=DEFS+RIMF()+R(0,0,1920,1080,'#efe3c8',0,0)+
+row([['بينبريدج',CAST.bainbridge],['ديكاتور',CAST.decatur],['بريبل',CAST.preble],['كاتالانو',CAST.catalano],['يوسف القرمانلي',CAST.yusuf],['بو قبعة (خيالي)',CAST.quba]],490,1.12)+
+row([['حارس',guard(0)],['حارس',guard(1,{aR:[40,70],hold:scimitar(20)})],['بحار',sailor(0)],['بحار',sailor(1)],['بحار',sailor(2)],['رجل من المدينة',townman(0)],['امرأة',townwoman(0)],['طفل',childP(0)]],990,1.1)</script>

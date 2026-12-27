@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="node_modules/@fontsource/alexandria/900.css"><link rel="stylesheet" href="node_modules/@fontsource/alexandria/800.css">
+<style>body{margin:0}svg{display:block}</style><svg id="s" width="2560" height="1800" viewBox="0 0 2560 1800"></svg>
+<script>const DUR=10,ST=[0];</script><script src="lib.js"></script><script src="sets2.js"></script><script src="bu-nasser.js"></script><script>
+function draw(){T=0;gid=0;let o=DEFS+RIMF()+grad('#f6ead2','#e7d0a8',g=>R(0,0,2560,1800,g,0,0));
+ const title=(x,y,t,sz=44)=>X(x,y,t,sz,'#3a2418');
+ o+=R(0,0,2560,110,'#3a2418',0,0)+X(1280,78,'بو ناصر الحكواتي — ورقة الشخصية — قناة حكاية',52,'#ffd76a');
+ // turnaround
+ o+=R(30,135,1570,820,'#fff7e6',30,5);
+ [[300,{view:'front'},'من الأمام'],[800,{view:'q'},'ثلاثة أرباع'],[1300,{view:'side',aN:[10,18]},'من الجنب']].forEach(([x,p,t])=>{o+=E(x,882,150,16,'#3a2418',0,'opacity=".2"')+bn({x,fy:880,s:1.12,shadow:0,...p})+title(x,935,t,38)});
+ // props
+ o+=R(1630,135,900,820,'#fff7e6',30,5)+title(2080,195,'الأغراض');
+ o+=dallah(1700,360,1.55)+title(1830,520,'الدلّة',34)+dallah(2130,370,1.55,{lid:1})+lidShape(2380,300,1.55,-24)+title(2290,520,'الغطا ينشال',34);
+ o+=bookC(1840,660,1.3,-5)+title(1840,820,'الكتاب مسكّر',34)+bookO(2250,665,1.15)+title(2250,820,'الكتاب مفتوح',34)+finjan(2040,880,1.5)+title(2170,895,'الفنجال',32);
+ // expressions
+ const ex=[['مبسوط',{mood:'happy',aN:{pos:[-146,-128],b:-1},hN:'thumb',haN:180}],['مصدوم',{mood:'shocked',aF:{pos:[118,-190],b:1},aN:{pos:[-118,-190],b:-1},hF:'open',hN:'open',armsFront:1}],
+  ['يوشوش',{mood:'whisper',aN:{pos:[-108,-186],b:-1},hN:'open',hrN:-15}],['حزين',{mood:'sad'}],['فخور',{mood:'proud',aN:{pos:[-6,-100],b:1},hN:'open',haN:-10}],
+  ['خايف على الدلّة',{mood:'panic',aN:{pos:[-84,-96],b:-1},holdN:'dallah',aF:{pos:[112,-140],b:1},hF:'open',armsFront:1,lid:.3}],['يتكلم',{eyes:'open',mouth:'A',brow:[8,0],aN:{pos:[-150,-100],b:-1},hN:'open',hrN:-35}],['يشرح',{eyes:'open',mouth:'smile',brow:[6,0],look:[.5,0],aN:{pos:[-150,-150],b:-1},hN:'point',hrN:-30}]];
+ ex.forEach(([t,p],i)=>{const x=30+(i%4)*632.5,y=985+(i>3?405:0),id='cl'+i;o+=R(x,y,603,385,'#cfe3e0',26,5)+`<clipPath id="${id}"><rect x="${x}" y="${y}" width="603" height="385" rx="26"/></clipPath><g clip-path="url(#${id})">`+bnAt({x:x+292,y:y+438,s:.95,shadow:0,...p})+'</g>'+R(x,y,603,385,'none',26,5)+R(x+603-(t.length*19+70),y+14,t.length*19+55,58,'#3a2418',29,0)+X(x+603-(t.length*19+70)+(t.length*19+55)/2,y+55,t,30,'#ffd76a')});
+ document.getElementById('s').innerHTML=o}
+draw()</script>

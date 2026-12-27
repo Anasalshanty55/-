@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0;background:#000}#st{position:relative;width:1920px;height:1080px;overflow:hidden}canvas,svg,.o{position:absolute;inset:0}#tx{background:url(tex.png);mix-blend-mode:multiply;opacity:.13}</style>
+<div id="st"><canvas id="c0" width="1920" height="1080"></canvas><svg id="s0" width="1920" height="1080"></svg><canvas id="c1" width="1920" height="1080"></canvas><svg id="s1" width="1920" height="1080"></svg><canvas id="c2" width="1920" height="1080"></canvas><svg id="s2" width="1920" height="1080"></svg><div class="o" id="tx"></div><div class="o" id="gr"></div></div>
+<script>const DUR=10,ST=[0];</script><script src="lib.js"></script><script src="sets2.js"></script><script src="hk3d.js"></script><script src="people.js"></script><script src="frames.js"></script>
+<script>
+function draw(n){T=1;gid=0;const F=FRAMES[n],$=i=>document.getElementById(i);const r=HK.render(F.set.bind(F),[$('c0'),$('c1'),$('c2')]);LK={rim:'#ffe2a6',sh:'#26306e',so:.42,sd:1,...F.lk};
+ const d=F.draw(r.pr,r);$('s0').innerHTML=DEFS+RIMF()+(d[0]||'');$('s1').innerHTML=d[1]||'';$('s2').innerHTML=d[2]||'';$('gr').style.background=F.grade||'radial-gradient(ellipse at center,transparent 62%,rgba(20,8,30,.42) 118%)'}
+</script>
