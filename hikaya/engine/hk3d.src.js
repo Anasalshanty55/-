@@ -57,12 +57,13 @@ void main(){vec2 p=vP.xz;float dist=length(cameraPosition-vP);float fade=1./(1.+
  float crest=smoothstep(.72,1.05,vP.y/(uAmp*1.02+.01))*smoothstep(.56,.82,det(p*1.6))*step(.3,uAmp);float foam=crest*.45*fade*1.6;
  for(int i=0;i<16;i++){vec4 f=uFoam[i];if(f.z<=0.)continue;vec2 q=(p-f.xy)/f.zw;float r=length(q);float nz=vn(p*3.+uT*vec2(.6,.4))*.6+vn(p*8.-uT)*.4;foam=max(foam,uFoamA[i]*smoothstep(1.35,.55,r+(nz-.5)*1.1)*smoothstep(.28,.62,nz+(1.-r)*.3));}
  col=mix(col,uFoamC*(.82+.18*det(p*3.)),clamp(foam,0.,.95));
- col=mix(col,uFogC,smoothstep(uFogN,uFogF,dist));gl_FragColor=vec4(col,1.);
+ float band=vn(p*vec2(.035,.22)+vec2(uT*.09,uT*.04))*.65+vn(p*vec2(.11,.6)-uT*.13)*.35;col*=1.+(band-.5)*.55*(1.-fade);
+ vec3 haze=mix(uFogC,uShal*.9+uSkyH*.12,.55);col=mix(col,haze,smoothstep(uFogN,uFogF*1.25,dist)*.82);gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
 const col3=c=>new THREE.Color(c);
-function sea(p,o){const g=new THREE.PlaneGeometry(300,260,360,320);g.rotateX(-Math.PI/2);g.translate(0,0,-(o.back??90));
+function sea(p,o){const g=new THREE.PlaneGeometry(300,260,...(api.seaSeg||[240,220]));g.rotateX(-Math.PI/2);g.translate(0,0,-(o.back??90));
  const env=p.userData.env||{},fog=env.fog||['#cccccc',60,200];
  const u={uT:{value:0},uAmp:{value:o.amp??.25},uChop:{value:o.chop??.22},uReflK:{value:o.reflK??.9},uDeep:{value:col3(o.color)},uShal:{value:col3(o.light||o.color)},uSkyH:{value:col3(o.skyH||fog[0])},uSkyZ:{value:col3(o.skyZ||env.sky?.[0]?.[1]||'#3366aa')},
   uSunD:{value:new V(...(o.glintDir||env.key?.[2]||[0,1,0])).normalize()},uSunC:{value:col3(o.glint||env.key?.[0]||'#fff')},uFogC:{value:col3(fog[0])},uFogN:{value:fog[1]},uFogF:{value:fog[2]},uFoamC:{value:col3(o.foamC||'#e8f4f4')},uRefl:{value:null},
@@ -83,14 +84,24 @@ function points(p,n,o={}){const g=new THREE.BufferGeometry(),P=new Float32Array(
  const q=new THREE.Points(g,m);q.frustumCulled=false;q.renderOrder=o.order??5;if(o.layer)q.layers.set(o.layer);p.add(q);const c=new THREE.Color();
  return{obj:q,n,set(i,x,y,z,s,a,col){P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;S[i]=s;A[i]=a;c.set(col);C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b},done(){for(const k of['position','aS','aA','aC'])g.attributes[k].needsUpdate=true}}}
 const fr=x=>x-Math.floor(x);
+const waterFS=`uniform float uT,uS,uA;varying vec2 vU;
+float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 u=vU;float n=vn(vec2(u.x*5.+uS,u.y*4.-uT*2.6))*.6+vn(vec2(u.x*13.-uS,u.y*9.-uT*5.))*.4;float st=vn(vec2(u.x*17.+uS*2.,u.y*2.2-uT*3.));
+ float x=(u.x-.5)*2.+(n-.5)*.7*(.3+u.y);float w=mix(.95,.2,smoothstep(0.,.75,u.y))+.16*sin(u.y*9.+uS);float d=w-abs(x)+(n-.5)*.9;
+ float a=smoothstep(0.,.35,d)*(1.-smoothstep(.55,1.,u.y+(st-.5)*.7))*smoothstep(0.,.06,u.y);a*=.55+.6*st;if(a*uA<.01)discard;
+ vec3 c=mix(vec3(.34,.55,.64),vec3(.83,.92,.95),clamp(u.y*.9+st*.55-.15,0.,1.));c=mix(c,vec3(1.),smoothstep(.62,.9,n)*.7);c*=.86+.28*u.x;gl_FragColor=vec4(c,clamp(a*uA,0.,.94));}`;
 // water burst: mist column + droplets on ballistic arcs. t0 = start; loop = repeat period (0 = once)
 function splash(p,o){const{x,y=0,z,s=1,seed=1,layer=2,col='#eef9fc',loop=0,t0=0,life=1.5}=o;
- const mist=points(p,190,{nz:1.1,layer,order:6,hard:.1}),drop=points(p,230,{hard:.55,layer,order:7}),ring=points(p,30,{nz:1.0,layer,order:4,hard:.2});
+ const mist=points(p,190,{nz:1.1,layer,order:6,hard:.1}),drop=points(p,230,{hard:.2,layer,order:7}),ring=points(p,30,{nz:1.0,layer,order:4,hard:.2});
+ const jets=[0,1,2,3,4,5].map(i=>{const g=new THREE.PlaneGeometry(1,1);g.translate(0,.5,0);const m=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uS:{value:seed*3.1+i*5.7},uA:{value:0}},vertexShader:flVS,fragmentShader:waterFS,transparent:true,depthWrite:false});const q=new THREE.Mesh(g,m);q.renderOrder=6;q.frustumCulled=false;if(layer)q.layers.set(layer);p.add(q);return q});
  return t=>{let k=(t-t0)/life;if(loop)k=fr((t-t0)/loop)*loop/life;const on=k>0&&k<1.25;
+  jets.forEach((q,i)=>{const d=rn(seed+i*31),kk=Math.min(1,Math.max(0,k*(1+d*.3)-i*.025)),up=Math.max(0,4*kk*(1-kk*.78)),hh=(i?1.2+d*1.5:3.1)*s*up,ww=(i?.55+d*.5:1.25)*s*(.6+kk*.9),a=i*1.26;
+   q.position.set(x+(i?Math.cos(a)*(.25+kk*.8)*s:0),y-.08,z+(i?Math.sin(a)*(.2+kk*.3)*s:0));q.scale.set(ww,Math.max(.001,hh),1);q.rotation.z=i?-Math.cos(a)*(.18+kk*.4):0;q.visible=on&&hh>.04;q.material.uniforms.uT.value=t;q.material.uniforms.uA.value=.95*(1-Math.max(0,kk-.55)/.45)});
   for(let i=0;i<190;i++){const r=rn(seed+i),a=rn(seed+i*3)*6.28,h=rn(seed+i*7),kk=Math.min(1,Math.max(0,k*(1+h*.25))),up=4*kk*(1-kk*.72),rad=(.15+r*.85)*(.35+kk*1.1)*(1.15-h*.75);
-   mist.set(i,x+Math.cos(a)*rad*s*.8,y+(h*3.1*up*.85+.08)*s,z+Math.sin(a)*rad*s*.45,(.32+rn(seed+i*11)*.62)*s*(1.1-h*.45)*(.6+kk*.7),on?Math.max(0,.62*(1-kk*kk*kk))*(1-h*.3):0,h<.28?'#93bccb':h<.6?'#cfe6ee':'#ffffff')}
+   mist.set(i,x+Math.cos(a)*rad*s*.8,y+(h*3.1*up*.85+.08)*s,z+Math.sin(a)*rad*s*.45,(.32+rn(seed+i*11)*.62)*s*(1.1-h*.45)*(.6+kk*.7),on?Math.max(0,.34*(1-kk*kk*kk))*(1-h*.55):0,h<.28?'#93bccb':h<.6?'#cfe6ee':'#ffffff')}
   for(let i=0;i<230;i++){const a=rn(seed+i*5)*6.28,sp=.3+rn(seed+i*13)*1.7,vy=2.2+rn(seed+i*17)*3.6,tt=Math.max(0,k*life*(.8+rn(i+seed)*.4)),yy=vy*tt-4.2*tt*tt;
-   drop.set(i,x+Math.cos(a)*sp*tt*1.4*s,y+yy*s,z+Math.sin(a)*sp*tt*.8*s,(.045+rn(seed+i*19)*.11)*s,on&&yy>-.05?.95*(1-Math.max(0,k-.6)):0,col)}
+   drop.set(i,x+Math.cos(a)*sp*tt*1.4*s,y+yy*s,z+Math.sin(a)*sp*tt*.8*s,(.03+rn(seed+i*19)*.075)*s,on&&yy>-.05?.6*(1-Math.max(0,k-.6)):0,col)}
   for(let i=0;i<30;i++){const a=i/30*6.28,rr=(.4+Math.min(1,Math.max(0,k))*1.3)*s;ring.set(i,x+Math.cos(a)*rr,y+.08,z+Math.sin(a)*rr*.55,(.6+rn(i+seed)*.5)*s,on?.6*(1-k*.7):0,col)}
   mist.done();drop.done();ring.done()}}
 // soft foam puffs hugging a waterline: list of [x,y,z] (world)
@@ -218,16 +229,17 @@ function billow(root,t,k=.09){root.traverse(o=>{const u=o.userData.sail;if(!u)re
 // ---------- renderer: scene cached per key, planar mirror pass, 3 depth layers ----------
 const api={THREE,group,box,cyl,sph,rod,M,B,add,setSky,lamp,sea,wave,frigate,boat,house,minaret,palm,crenWall,bastion,cannon,castle,city,gate,rocks,planks,sheer,deckY,hw,L2,rn,points,splash,wash,flames,smoke,embers,glows,gun,billow,ctex,fbm};
 let R,RT,cur={};
-api.render=(key,build,t,cv)=>{if(!R){R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:true});R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.localClippingEnabled=true;RT=new THREE.WebGLRenderTarget(960,540,{colorSpace:THREE.SRGBColorSpace})}
+api.render=(key,build,t,cv)=>{if(!R){R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:true});R.setSize(1920*(api.scale||1),1080*(api.scale||1),false);R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.localClippingEnabled=true;RT=new THREE.WebGLRenderTarget(960*(api.scale||1),540*(api.scale||1),{colorSpace:THREE.SRGBColorSpace})}
+ R.shadowMap.needsUpdate=true;
  if(cur.key!==key){if(cur.s){cur.s.traverse(o=>{o.geometry?.dispose()});cur.s.background?.dispose?.()}const s=new THREE.Scene(),r=build(s,api);cur={key,s,r,cam:new THREE.PerspectiveCamera(40,16/9,.1,600),mir:new THREE.PerspectiveCamera(40,16/9,.1,600),sea:s.getObjectByName('sea')}}
- const{s,r,cam,mir,sea:S}=cur;r.update?.(t);const C=typeof r.cam==='function'?r.cam(t):r.cam;
+ const{s,r,cam,mir,sea:S}=cur;r.update?.(t);let C=typeof r.cam==='function'?r.cam(t):r.cam;if(api.camHook)C=api.camHook(C,t);
  cam.fov=C.fov;cam.updateProjectionMatrix();cam.up.set(0,1,0);cam.position.set(...C.p);cam.lookAt(...C.l);if(C.roll)cam.rotateZ(C.roll);cam.updateMatrixWorld();s.updateMatrixWorld();R.toneMappingExposure=r.exposure??1.05;
- s.traverse(o=>{if(o.isLight)o.layers.enableAll();if(o.isPoints)o.material.uniforms.uK.value=1080/(2*Math.tan(C.fov*Math.PI/360))});
+ s.traverse(o=>{if(o.isLight)o.layers.enableAll();if(o.isPoints)o.material.uniforms.uK.value=1080*(api.scale||1)/(2*Math.tan(C.fov*Math.PI/360))});
  const used=[1,0,0];s.traverse(o=>{if(o.isMesh||o.isPoints){if(o.layers.isEnabled(1))used[1]=1;if(o.layers.isEnabled(2))used[2]=1}});
  const bg=s.background,fog=s.fog;
  if(S){const u=S.material.uniforms;u.uT.value=t;mir.fov=C.fov;mir.updateProjectionMatrix();mir.position.set(C.p[0],-C.p[1],C.p[2]);mir.up.set(0,1,0);mir.lookAt(C.l[0],-C.l[1],C.l[2]);if(C.roll)mir.rotateZ(-C.roll);mir.layers.enableAll();S.visible=false;s.background=null;R.clippingPlanes=[new THREE.Plane(new V(0,1,0),0)];
   s.traverse(o=>{if(o.isPoints)o.material.uniforms.uK.value*=.5});u.uRefl.value=null;R.setRenderTarget(RT);R.setClearColor(0,0);R.clear();R.render(s,mir);R.setRenderTarget(null);s.traverse(o=>{if(o.isPoints)o.material.uniforms.uK.value*=2});u.uRefl.value=RT.texture;S.visible=true;s.background=bg}
- cv.forEach((c,i)=>{const g=c.getContext('2d');g.clearRect(0,0,1920,1080);if(!used[i])return;s.background=i?null:bg;cam.layers.set(i);R.setClearColor(0,0);R.clippingPlanes=i?[new THREE.Plane(new V(0,1,0),-(r.wl??0))]:[];R.clear();R.render(s,cam);g.drawImage(R.domElement,0,0)});s.background=bg;
+ cv.forEach((c,i)=>{const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(!used[i])return;s.background=i?null:bg;cam.layers.set(i);R.setClearColor(0,0);R.clippingPlanes=i?[new THREE.Plane(new V(0,1,0),-(r.wl??0))]:[];R.clear();R.render(s,cam);g.drawImage(R.domElement,0,0,1920,1080)});s.background=bg;
  // screen position + pixels per world unit of a point (optionally local to an object)
  const pr=(x,y,z,obj)=>{const v=new V(x,y,z);if(obj){obj.updateWorldMatrix(true,false);v.applyMatrix4(obj.matrixWorld)}const d=v.distanceTo(cam.position),q=v.project(cam);return{x:(q.x+1)*960,y:(1-q.y)*540,u:1080/(2*Math.tan(cam.fov*Math.PI/360))/d}};
  return{...r,pr}};

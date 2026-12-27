@@ -68,7 +68,12 @@ function head(o){const sk=o.skin,f=o.face||'calm',fr=o.view==='front',hr=o.hair,
  return s}
 // head-and-shoulders close-up pieces share man(); expressions: calm happy sad tired stern worry smirk shock shout closed
 const hand=(x,y,sk)=>C(x,y,15,sk,5.5)+L(`M${x+2} ${y-8} q10 2 9 11`,INK,3);
-function man(o){
+// small stable secondary motion so nobody stands frozen: phase comes from who the character is, not where
+const phOf=o=>{const k=[o.kind,o.hat,o.hair,o.skin,o.shirt,o.vest,o.wrap,o.shape,o.nose,o.seed].join();let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return(h%628)/100};
+function alive(o){if(o.still)return o;const p=o.ph??phOf(o),S=(f,a,d=0)=>Math.sin(T*f+p+d)*a,talk=(o.talk||0)>.05;
+ const arm=(a,d)=>a?[a[0]+S(1.35,3,d),a[1]+S(1.9,4.5,d+1.3)]:[d?14+S(1.35,3,d):-14+S(1.35,3,d),10+S(1.9,4.5,d+1.3)];
+ return{...o,aL:arm(o.aL,0),aR:arm(o.aR,2.1),lean:(o.lean||0)+S(.95,1.1),tilt:(o.tilt||0)+S(1.4,2.6,1)+(talk?S(6.8,2.2):0),drop:(o.drop||0)+S(2.2,1.8,.6),blink:o.blink??blink(T,p*7|0),sy:1+S(2.2,.008,.6)}}
+function man(o){o=alive(o);
  const {x=960,y=900,s=1,dir=1,rot=0,lean=0,aL=[-14,10],aR=[14,10],lL=[-5,0],lR=[5,0],kind='sailor'}=o;
  const sk=o.skin||SKIN.tan,legL=62,hip=-118,sh=-208;
  const limb=(ox,oy,a,l1,l2)=>fk(ox,oy,a[0],a[1],l1,l2);
@@ -104,7 +109,15 @@ function man(o){
  if(o.cuffs!==0&&kind==='officer')g+=[A,Bm].map(a=>L(`M${a.q[2]-(a.q[2]-a.q[0])*.12} ${a.q[3]-(a.q[3]-a.q[1])*.12} L${a.q[2]} ${a.q[3]}`,'#8e2a30',27,'style="stroke-linecap:butt"')).join('')+hand(A.q[2]+(A.q[2]-A.q[0])*.14,A.q[3]+(A.q[3]-A.q[1])*.14,sk)+hand(Bm.q[2]+(Bm.q[2]-Bm.q[0])*.14,Bm.q[3]+(Bm.q[3]-Bm.q[1])*.14,sk);
  if(o.hold){const q=(o.holdL?A:Bm).q,hx=q[2]+(q[2]-q[0])*.14,hy=q[3]+(q[3]-q[1])*.14;g+=G(hx,hy,1,o.hold)+hand(hx,hy,sk)}
  const H=a=>[x+dir*s*(a[2]*1.14-a[0]*.14),y+s*(a[3]*1.14-a[1]*.14)];man.L=H(A.q);man.R=H(Bm.q);
- return CHR(`<g transform="rotate(${lean})">${g}</g>`,{x,Y:y,s:s*(kind==='child'?.66:1),dir,rot,ft:0,q:0,k:o.outline!==0,sh:!!o.shadow&&!rot})}
+ return CHR(`<g transform="rotate(${lean}) scale(1 ${o.sy||1})">${g}</g>`,{x,Y:y,s:s*(kind==='child'?.66:1),dir,rot,ft:0,q:0,k:o.outline!==0,sh:!!o.shadow&&!rot})}
+
+// a man lying flat on his front on a deck or shelf: legs, back, folded arms, face towards us. (x,y)=ground under the chest, head towards +dir
+function prone(o){const{x,y,s,dir=1,rot=0}=o,p=o.ph??phOf(o),sk=o.skin||SKIN.tan,top=o.shirt||(o.kind==='officer'?'#1f2f5e':'#31558a'),leg=o.trou||'#cfc7b0',br=Math.sin(T*2+p)*1.8;
+ const limb=(d,w,c)=>L(d,INK,w+10)+L(d,c,w),shoe=(a,b,r)=>E(a,b,17,11,'#2a1c16',6,`transform="rotate(${r} ${a} ${b})"`);
+ let g=E(-40,0,140,13,'#000',0,'opacity=".35"')+limb('M-52 -30 Q-96 -30 -140 -24',23,leg)+shoe(-160,-27,-25)+limb('M-50 -14 Q-92 -6 -138 -9',25,leg)+shoe(-160,-10,8);
+ g+=P(`M-66 -4 C-70 -40 -30 ${-58-br} 14 ${-54-br} C44 -50 54 -30 46 -6 C10 4 -34 4 -66 -4Z`,top,7)+(o.striped?[-40,-18,4,24].map(v=>L(`M${v} -5 q-8 -22 4 ${-42-br}`,'#e8e2d0',7)).join(''):L('M-40 -12 Q-20 -40 14 -46',INK,3,'opacity=".5"'));
+ g+=limb('M26 -34 L52 -8 L98 -9',19,top)+hand(108,-10,sk)+G(66,-44-br*.6,.66,head({...o,view:'front',blink:o.blink??blink(T,p*5|0)}),(o.tilt??6)+Math.sin(T*.8+p)*4)+limb('M10 -30 L40 -6 L76 -8',17,top)+hand(84,-9,sk);
+ return CHR(g,{x,Y:y,s,dir,rot,ft:0,q:0,k:o.outline!==0,sh:false})}
 
 // ---------- effects ----------
 const scimitar=(r=0)=>G(0,0,1,L('M0 8 v-22',INK,12)+L('M-13 -14 h26',INK,10)+L('M-13 -14 h26','#e2b84a',5)+P('M-6 -16 C-6 -70 8 -104 46 -124 C24 -92 12 -60 9 -16Z','#dfe6ee',5)+L('M2 -30 Q4 -76 34 -112','#fff',3),r);

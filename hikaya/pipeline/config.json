@@ -1,0 +1,9 @@
+{
+ "take": "../01-philadelphia/voice/voice-full-raw.flac",
+ "words": "../01-philadelphia/voice/words.json",
+ "script": "../01-philadelphia/voice/voice-script-plain.txt",
+ "tempo": 1.08,
+ "gain_db": -3,
+ "pad_after": {"21": 0.8, "47": 1.2, "54": 2.0, "69": 0.6, "71": 3.0},
+ "replacements": "../01-philadelphia/voice/replacements"
+}

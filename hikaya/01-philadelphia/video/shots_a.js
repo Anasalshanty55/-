@@ -1,6 +1,8 @@
 // shots 1-27 (numbering = script-v2 lines). SHOTS[n]=fn(scene,HK); timing comes from timeline.js (DURS[n]).
 const SHOTS={},DURS=window.TL?Object.fromEntries(TL.shots.map(x=>[x.n,x.dur])):{};const dur=n=>DURS[n]||4;
-const LKS={day:{rim:'#ffe2a6',sh:'#26306e',so:.36,sd:1},dusk:{rim:'#ffd08a',sh:'#232a5a',so:.45,sd:1},night:{rim:'#9ab8ff',sh:'#060a2a',so:.6,sd:-1,out:'#7f98d8'},fire:{rim:'#ff9a3c',sh:'#170a2e',so:.6,sd:-1,out:'#c85a34'},grey:{rim:'#eef2ff',sh:'#2a2c48',so:.44,sd:1},warm:{rim:'#ffd9a0',sh:'#3a1a3a',so:.42,sd:1,out:'#e8c090'}};
+const LKS={day:{rim:'#ffe2a6',ro:.7,sh:'#26306e',so:.34,sd:1,out:'#6a4a36',oo:.5},dusk:{rim:'#ffc47a',ro:.65,sh:'#232a5a',so:.45,sd:1,out:'#8a5236',oo:.55},
+ night:{rim:'#7f9ae8',ro:.55,sh:'#060a2a',so:.62,sd:-1,out:'#2c3c78',oo:.75},fire:{rim:'#ff8a30',ro:.75,sh:'#170a2e',so:.55,sd:1,out:'#8a3418',oo:.65},
+ grey:{rim:'#e8e4d8',ro:.4,sh:'#2a3048',so:.4,sd:1,out:'#4a4a58',oo:.5},warm:{rim:'#ffc472',ro:.65,sh:'#3a1420',so:.45,sd:1,out:'#8a4c28',oo:.55}};
 const vg=(c='rgba(20,8,30,.42)',a=62)=>`radial-gradient(ellipse at center,transparent ${a}%,${c} 118%)`;
 const NG=vg('rgba(2,4,18,.68)',55),FG=vg('rgba(14,4,20,.68)',50);
 // the burning frigate: layered flames, smoke column, embers, gun-port glow, light on the water
@@ -28,7 +30,7 @@ SHOTS[2]=(s,H)=>{const S=ocean(s,H,'night');const sh=ship(s,H,S,{pos:[1,0,-2],ro
   draw(pr,t){let m='';for(let i=0;i<4;i++){const u=fr(t*.22+i*.27);m+=at(pr,-4.6+i*2.2,.3+u*1.4,1.95,{...sailor(i),shirt:'#141a30',trou:'#1a2038',noLegs:0,dir:1,aL:[150+Math.sin(t*6+i)*14,20],aR:[130-Math.sin(t*6+i)*14,30],lL:[-20,30],lR:[20,-40],face:'stern'},sh.g)}
    return['',m,at(pr,-.9,.0,0,{...CAST.decatur,noLegs:1,dir:1,face:'stern',aR:[70,50]},boat.g)+at(pr,.8,0,0,{...sailor(1),noLegs:1,dir:1,...rowP(t,1),hold:oar(-55,60)},boat.g)]}}};
 SHOTS[3]=(s,H)=>{majlisSet(s,H);return{cam:move([[0,3.4,13],[0,2.3,0],40],[[0,3.2,10],[0,2.4,0],36],dur(3)),lk:LKS.warm,grade:vg('rgba(30,8,10,.55)',55),
-  draw(pr,t){const open=ease(clamp((t-.5)/1)),dive=ease(clamp((t-dur(3)+1.3)/1.2));const p=pr(0,.1,.6);let g=bn({x:p.x,fy:p.y+40,s:p.u/125,view:'q',dir:1,mood:'happy',talk:talkw(t),blink:blink(t,2),holdN:open>.5?'bookopen':'book',haN:open*8,look:[2,1],armsFront:1,shadow:1});
+  draw(pr,t){const open=ease(clamp((t-.5)/1)),dive=ease(clamp((t-dur(3)+1.3)/1.2));const p=pr(0,.1,.6);let g=bn({x:p.x,fy:p.y+40,s:p.u/125,view:'q',dir:1,mood:'happy',talk:mouth(3,t),blink:blink(t,2),holdN:open>.5?'bookopen':'book',haN:open*8,look:[2,1],armsFront:1,shadow:1});
    if(dive>0){const r=40+dive*1500;g+=`<defs><clipPath id="dv"><circle cx="${p.x+40}" cy="${p.y-200}" r="${r}"/></clipPath></defs><g clip-path="url(#dv)">${R(0,0,1920,1080,'#1f7a86',0,0)}${[0,1,2,3,4,5,6].map(i=>L(`M-60 ${190+i*140+Math.sin(t*3+i)*18} q120 -60 240 0 t240 0 t240 0 t240 0 t240 0 t240 0 t240 0 t240 0 t240 0`,'#cfeff0',14,'opacity=".55"')).join('')}</g>`+C(p.x+40,p.y-200,r,'none',0,`stroke="#f0d9a8" stroke-width="18"`)}return['','',g]}}};
 SHOTS[4]=(s,H)=>{const S=ocean(s,H,'dawn');farCity(s,H,{},-34);
  return{cam:move([[-4,8.5,34],[0,3,-30],42],[[0,3,9],[0,3.2,-34],42],dur(4)),update(){},lk:LKS.dusk,draw(pr,t){let g='';for(let i=0;i<7;i++)g+=gull(300+i*230+t*(40+i*9),180+rnd(i)*240+Math.sin(t*3+i)*18,.7+rnd(i+1)*.7);return['','',g]}}};
@@ -63,7 +65,14 @@ const chest=()=>R(-56,-36,112,66,'#7a4a2a',9,7)+L('M-56 -8 h112 M-30 -36 v66 M30
 SHOTS[9]=(s,H)=>{gateShot(s,H,{sky:'noon'});return{cam:move([[0,3.6,15],[0,2.6,0],40],[[-.6,3,10.5],[-.6,2.2,0],38],dur(9)),lk:LKS.day,wl:-9,draw(pr,t){const k=ease(clamp(t/2));let g=at(pr,1.4,0,3.4,{...guard(0),dir:-1,blink:blink(t,1),aR:[60+sway(t,5,8),50],aL:[20,60],shadow:1})+at(pr,2.9,0,2.2,{...guard(2),dir:-1,shadow:1});
    g+=at(pr,-1.5,0,4,{...CONSUL,dir:1,face:t%3>2?'closed':'tired',sweat:t*.6,aL:t>2.4?[40,130]:[52,45],aR:[58,36],shadow:1,...(t>2.4?{}:{hold:chest()})})+(t>2.4?G(pr(.1,.35,4).x,pr(.1,.35,4).y,pr(0,0,4).u*1.9/340,chest()):'');
    for(let i=0;i<5;i++){g+=C(820+Math.sin(t*9+i*2)*60+i*22,380+Math.cos(t*11+i)*34,4,'#22180f',0)}return[g,'','']}}};
-function hallShot(s,H,o){hallSet(s,H,o);return{wl:-9,lk:LKS.warm,grade:vg('rgba(34,12,10,.55)',55)}}
+function hallShot(s,H,o){hallSet(s,H,o);const{box,cyl,sph,rod,M,B}=H;
+ for(const lx of[-3.6,3.6]){rod(s,[lx,9,-1.6],[lx,5.35,-1.6],.02,M('#4a3418'));cyl(s,.34,.12,.3,M('#d9a53f',{metalness:.6,roughness:.35}),lx,5.2,-1.6);cyl(s,.12,.3,.3,M('#d9a53f',{metalness:.6,roughness:.35}),lx,4.6,-1.6);sph(s,.2,B('#ffdf9a'),lx,4.92,-1.6);H.lamp(s,lx,4.9,-1.4,7,'#ffc070',9,false)}
+ for(const lx of[-9,9]){cyl(s,.07,.24,2.2,M('#c9973a',{metalness:.55,roughness:.4}),lx,1.1,-2.6);cyl(s,.2,.1,.18,M('#d9a53f',{metalness:.6,roughness:.35}),lx,2.28,-2.6);sph(s,.12,B('#ffd88a'),lx,2.46,-2.6)}
+ if(o?.divan){const dx=o.dx||0;box(s,3.6,.5,1.6,M('#7a1f28'),dx,.3,-2.9);box(s,3.7,.14,1.7,M('#d9a53f'),dx,.6,-2.9);box(s,3.4,1.9,.3,M('#8a2430'),dx,1.6,-3.6);box(s,3.6,.16,.4,M('#d9a53f'),dx,2.6,-3.6);for(const [k,c]of[[-1.1,'#1f6b52'],[0,'#d9a53f'],[1.1,'#1f6b52']])box(s,.95,.9,.35,M(c),dx+k,1.15,-3.35);for(const k of[-1.85,1.85]){cyl(s,.09,.09,2.7,M('#d9a53f',{metalness:.55,roughness:.4}),dx+k,1.35,-3.55);sph(s,.17,M('#d9a53f',{metalness:.6,roughness:.3}),dx+k,2.78,-3.55)}}
+ return{wl:-9,lk:LKS.warm,grade:vg('rgba(34,12,10,.55)',55),shafts:1}}
+// attendants standing back along the wall, and the daylight falling in through the arches
+const hallFolk=(pr,t)=>[[-4.9,-3.3,0,1,'townman'],[-3.5,-3.7,5,1,'guard'],[-1.3,-3.9,2,1,'townman'],[.6,-3.9,7,-1,'townman'],[4.9,-3.3,1,-1,'guard'],[6,-3.9,4,-1,'townman']].map(([x,z,i,d,k])=>at(pr,x,0,z,{...(k=='guard'?guard(i):townman(i)),dir:d,shadow:1,seed:i,...(k=='guard'?{aR:[24,60],hold:L('M0 60 V-200',INK,14)+L('M0 60 V-200','#7a5030',8)+P('M-9 -200 L0 -244 L9 -200Z','#aab4c4',5)}:{tilt:d*4})})).join('');
+const shafts=pr=>[-7.2,0,7.2].map(x=>{const a=pr(x-1.6,5.6,-5.2),b=pr(x+1.6,5.6,-5.2),c=pr(x+4.4,0,1.6),d=pr(x+.6,0,1.6),id='sf'+gid++;return `<defs><linearGradient id="${id}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff2c8" stop-opacity=".26"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></linearGradient></defs><path d="M${a.x} ${a.y} L${b.x} ${b.y} L${c.x} ${c.y} L${d.x} ${d.y}Z" fill="url(#${id})" style="mix-blend-mode:screen"/>`}).join('');
 const court=(pr,t,skip)=>[[-8.2,-1.4,0,1],[-6.9,-1.8,1,1],[7.2,-1.6,2,-1],[8.6,-1.2,3,-1]].slice(0,skip||4).map(([x,z,i,d])=>at(pr,x,0,z,{...(i%2?townman(i):guard(i)),dir:d,blink:blink(t,i),shadow:1})).join('');
 // 1801 consul: unnamed, deliberately a different face from Lear (who negotiated in 1805)
 const CONSUL={...CAST.lear,hair:'#5a3a24',shape:'round',nose:'button'};
@@ -71,10 +80,10 @@ const envoy=(pr,t,o,x=-1.9,z=.6)=>at(pr,x,0,z,{...CONSUL,dir:1,blink:blink(t,3),
 const pasha=(pr,t,o,x=1.9,z=.4)=>at(pr,x,0,z,{...CAST.yusuf,dir:-1,blink:blink(t,4),shadow:1,...o});
 const letter=r=>G(0,0,1,R(-34,-46,68,92,'#f4ead0',6,5)+L('M-22 -28 h44 M-22 -12 h44 M-22 4 h44 M-22 20 h28','#7a6a4a',4)+C(16,32,11,'#a8262f',4),r||0);
 SHOTS[10]=(s,H)=>({...hallShot(s,H,{divan:1,dx:4.6}),cam:move([[-.5,3.8,15],[0,2.6,0],40],[[0,2.7,7.4],[0,1.8,0],38],dur(10)),draw(pr,t){const k=ease(clamp((t-.6)/.8)),read=t>2;
-  return[court(pr,t)+pasha(pr,t,{aL:[20,10],aR:read?[24,30]:[30+k*54,30-k*18],face:'stern',talk:t<2.4?talkw(t):0,...(read?{}:{hold:letter(8)})},1.9)+envoy(pr,t,{aR:read?[66,52]:[20,10],aL:read?[52,70]:[-8,8],face:read?(t>2.8?'shock':'worry'):'calm',tilt:read?8:0,...(read?{hold:letter(-6)}:{})}),'','']}});
+  return[hallFolk(pr,t)+court(pr,t)+pasha(pr,t,{aL:[20,10],aR:read?[24,30]:[30+k*54,30-k*18],face:'stern',talk:t<2.4?talkw(t):0,...(read?{}:{hold:letter(8)})},1.9)+envoy(pr,t,{aR:read?[66,52]:[20,10],aL:read?[52,70]:[-8,8],face:read?(t>2.8?'shock':'worry'):'calm',tilt:read?8:0,...(read?{hold:letter(-6)}:{})}),'','']}});
 SHOTS[11]=(s,H)=>{const r=hallShot(s,H,{divan:0});H.box(s,2.2,.14,1.2,H.M('#7a4a2a'),0,1.15,.6);for(const x of[-.9,.9])H.box(s,.14,1.1,.9,H.M('#4a2c1a'),x,.55,.6);
  return{...r,cam:move([[-3.5,3.4,11],[-.3,2,0],40],[[3.5,3.4,11],[.3,2,0],40],dur(11)),draw(pr,t){const turn=t>dur(11)*.55,p=pr(turn?.4:-.1,1.26,.9),k=p.u*1.9/340;
-  return[court(pr,t)+envoy(pr,t,{aR:turn?[40,20]:[70,18],talk:turn?0:talkw(t),face:turn?'worry':'calm'},-2.1,.1)+pasha(pr,t,turn?{dir:1,face:'closed',aL:[-10,30],aR:[14,30]}:{aR:[72,30],aL:[10,10],face:'stern'},2.2,.1)+G(p.x,p.y,[k,k*.4],letter(turn?18:0)),'','']}}};
+  return[hallFolk(pr,t)+court(pr,t)+envoy(pr,t,{aR:turn?[40,20]:[70,18],talk:turn?0:talkw(t),face:turn?'worry':'calm'},-2.1,.1)+pasha(pr,t,turn?{dir:1,face:'closed',aL:[-10,30],aR:[14,30]}:{aR:[72,30],aL:[10,10],face:'stern'},2.2,.1)+G(p.x,p.y,[k,k*.4],letter(turn?18:0)),'','']}}};
 SHOTS[12]=(s,H)=>{gateShot(s,H,{sky:'noon'});const pole=H.group(s,.6,0,3.4);H.cyl(pole,.11,.15,7,H.M('#8a5a34'),0,3.5,0);const flag=H.add(pole,new H.THREE.PlaneGeometry(2,1.2),new H.THREE.MeshStandardMaterial({color:'#b8313a',side:2}),1.05,6.3,0);
  const stars=H.add(pole,new H.THREE.PlaneGeometry(.9,.65),H.M('#22346b',{side:2}),.5,6.58,.02);
  const hit=[.6,1.3,2,2.6],fall=t=>ease(clamp((t-2.8)/1.3));
