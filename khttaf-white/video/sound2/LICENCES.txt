@@ -1,0 +1,3 @@
+Music: composed here (score.py). Played with FluidR3_GM.sf2 (Ubuntu package fluid-soundfont-gm), MIT licence, commercial use allowed. Soundfont not committed. Player: FluidSynth (LGPL tool; does not affect the output).
+Effects: sfx/*.mp3 from SFXMint "CC0 Sound Effects" (huggingface.co/datasets/flreey/sfxmint-cc0-sound-effects, rev ce2c4ab), published as CC0 1.0. They are AI-generated (Stable Audio 3); the CC0 status is the publisher's statement.
+Voice samples: Supertonic-3 (code MIT, model OpenRAIL-M). Commercial use allowed; Attachment A requires stating clearly that the voice is machine generated.
