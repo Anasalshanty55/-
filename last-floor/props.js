@@ -1,0 +1,54 @@
+const S={};const NIN=['#0e1538','#3a3a78'];
+const kf=o=>{const s=o.s??1;return khttaf({...o,s,y:(o.fy??900)-215*s})};          // feet on fy
+const kb=(x,hy,s,o={})=>khttaf({...o,x,s,y:hy+246*s});                              // head centre on hy
+const kh=(x,y,s,o={},r=0)=>G(x,y,s,C(0,0,107.5,o.rim||'#a9b8ff',0)+kHead(o),r);     // head only
+const gf=(fn,o)=>fn({...o,s:o.s??1,y:(o.fy??900)-136*(o.s??1)});
+const sal=o=>guy({top:'#e0a02f',pants:'#4a4038',shoe:'#6b4a35',...o,acc:{tuft:'#2b1d18',ph:1.4,...o.acc}});
+const apron='#6b4a35';
+const mgr=o=>guy({top:'#d9453f',pants:'#2b2f3d',shoe:'#2a2024',...o,acc:{mustache:'#3a2a22',cap:'#d9453f',ph:.4,...o.acc}});
+const lord=o=>guy({top:'#5a3b6d',pants:'#2b2f3d',shoe:'#2a2024',...o,acc:{beard:'#3a2a22',ph:.9,...o.acc}});
+const serv=o=>guy({top:'#fff',coat:'#23232e',sleeve:'#23232e',pants:'#23232e',shoe:'#111',...o,acc:{mustache:'#22202a',tie:'#c93a44',ph:2.2,...o.acc}});
+const noah=o=>guy({top:'#8a5a3c',pants:'#4a4038',shoe:'#3a2c24',sleeve:'#e9dcc0',...o,acc:{glasses:'#c99a4b',gray:'#e4e4ea',beard:'#e4e4ea',browC:'#b9bcc4',ph:1.1,...o.acc}});
+const dad=o=>guy({top:'#5b7a9a',pants:'#3a4152',...o,acc:{mustache:'#3a2a22',tuft:'#3a2a22',ph:.3,...o.acc}});
+const mum=o=>guy({top:'#4f8a7b',skirt:'#3f6f63',shoe:'#3a2c24',...o,acc:{hijab:'#e8c58a',browC:'#5a3a2a',ph:1.9,...o.acc}});
+const boy=o=>guy({top:'#e2574c',pants:'#3a5a8a',s:.62,hs:1.2,...o,acc:{tuft:'#6b4a2a',ph:.6,...o.acc}});
+const col0=(a,b)=>grad(a,b,g=>R(-500,-500,2920,2100,g,0,0));
+const cl=t=>clamp(t);
+const lab=(x,y,t,k=1,sz=60)=>{const w=t.length*sz*.52+70;return G(x,y,back(k),R(-w/2,-sz*.85,w,sz*1.55,'#fff',sz*.6,7)+X(0,sz*.28,t,sz,INK))};
+const face=(x,y,r,h,m,o={})=>C(x,y,r*1.12,o.ring||'#8a6a3a',9)+C(x,y,r,o.on?'#fff3c4':'#efe3c6',7)+Array.from({length:12},(_,i)=>L(`M${x+Math.sin(i*.5236)*r*.76} ${y-Math.cos(i*.5236)*r*.76} L${x+Math.sin(i*.5236)*r*.9} ${y-Math.cos(i*.5236)*r*.9}`,INK,r*(i%3?.035:.07))).join('')+L(`M${x} ${y} L${x+Math.sin((h+m/60)*.5236)*r*.48} ${y-Math.cos((h+m/60)*.5236)*r*.48}`,INK,r*.1)+L(`M${x} ${y} L${x+Math.sin(m*.10472)*r*.74} ${y-Math.cos(m*.10472)*r*.74}`,INK,r*.065)+C(x,y,r*.08,'#c93a44',4);
+const tower0=(x,y,s=1,o={})=>G(x,y,s,P('M-150 0 L-130 -640 H130 L150 0Z','#b59a78',9)+P('M40 0 L50 -640 H130 L150 0Z','#947a5c',0)+[-560,-430,-300,-170,-60].map((b,i)=>L(`M${-120+i%2*70} ${b} h70 M${20+i%2*20} ${b+50} h60`,'#7a6248',5)).join('')+R(-175,-960,350,330,'#c4a884',8,9)+R(-195,-640,390,36,'#8a6a3a',6,8)+R(-195,-985,390,36,'#8a6a3a',6,8)+P('M-210 -985 L0 -1210 L210 -985Z','#a8453f',9)+L('M0 -1210 v-60','#c99a4b',12)+C(0,-1280,14,'#ffd76a',5)+(o.door!==0?P('M-60 0 V-110 Q0 -190 60 -110 V0Z',o.open?'#ffd98a':'#5a3a26',8)+(o.open?'':L('M0 -150 V0','#3a2418',5)+C(18,-60,7,'#ffd76a',4)):'')+face(0,-795,118,o.h??4,o.m??10,{on:o.on}));
+const rings=(x,y,t,c='#ffd76a',n=3)=>Array.from({length:n},(_,i)=>{const k=(t-i*.22);return k>0&&k<1.3?C(x,y,130+k*620,'none',0,`stroke="${c}" stroke-width="${16*(1-k/1.3)+2}" opacity="${1-k/1.3}"`):''}).join('');
+const bills=(t,n=26,sp=330)=>Array.from({length:n},(_,i)=>{const y=((rnd(i+9)*1300+t*(sp+rnd(i)*120))%1300)-110,x=80+rnd(i)*1760+Math.sin(t*2+i)*30;return G(x,y,1,R(-38,-20,76,40,'#7cc47f',5,5)+C(0,0,11,'#d6f0d0',4),t*90+i*50)}).join('');
+const conf=(t,n=30)=>Array.from({length:n},(_,i)=>{const y=((rnd(i+9)*1200+t*320)%1200)-60,x=60+rnd(i)*1800;return G(x,y,1,R(-8,-12,16,24,['#f2b632','#e2574c','#5bb4e8','#7ad08a'][i%4],3,3),t*200+i*40)}).join('');
+let stack=(x,y,n=6,s=1)=>G(x,y,s,Array.from({length:n},(_,i)=>R(-70+(i%2)*6,-34*(i+1),140,34,'#7cc47f',5,5)+R(-16+(i%2)*6,-34*(i+1),32,34,'#f6e6b0',2,4)).join(''));
+let pbox=(x,y,s=1,r=0)=>G(x,y,s,R(-130,-22,260,44,'#e8cfa0',6,7)+X(0,14,'بيتزا',34,'#c93a44'),r);
+let pizza=(x,y,s,miss=0)=>G(x,y,s,R(-200,-200,400,400,'#e8cfa0',14,9)+R(-178,-178,356,356,'#d9b980',8,4)+[...Array(8).keys()].filter(i=>i>=miss).map(i=>{const a=i*.7854,b=a+.7854,q=(r,z)=>`${Math.cos(z)*r} ${Math.sin(z)*r}`;return P(`M0 0 L${q(165,a)} A165 165 0 0 1 ${q(165,b)}Z`,'#e0a24a',6)+P(`M0 0 L${q(138,a+.03)} A138 138 0 0 1 ${q(138,b-.03)}Z`,'#f7d060',0)+C(Math.cos(a+.39)*95,Math.sin(a+.39)*95,19,'#d9453f',4)}).join(''));
+let sand=(x,y,s=1,r=0)=>G(x,y,s,P('M-60 26 L-50 -34 Q0 -58 50 -34 L60 26Z','#e8b96a',6)+P('M-64 26 q16 -18 32 0 q16 -18 32 0 q16 -18 32 0 q16 -18 32 0 v12 h-128z','#7cc45f',4)+R(-60,36,120,14,'#f7d060',3,4)+R(-62,48,124,26,'#d9a353',10,6),r);
+const gear=(x,y,r,n,a,c='#b58a45')=>G(x,y,1,Array.from({length:n},(_,i)=>`<g transform="rotate(${i*360/n})">${R(-r*.13,-r*1.2,r*.26,r*.36,c,4,6)}</g>`).join('')+C(0,0,r,c,8)+C(0,0,r*.68,'#8a6634',6)+C(0,0,r*.2,'#e0c080',6)+[0,1,2,3].map(i=>`<g transform="rotate(${i*90+45})">${R(-r*.07,-r*.66,r*.14,r*.48,c,0,4)}</g>`).join(''),a);
+const works0=(t)=>col('#2b1d2a','#4a3028')+gear(330,260,230,14,t*18)+gear(690,120,150,10,-t*26+9,'#c99a4b')+gear(1560,250,260,16,-t*15,'#a87c3a')+gear(1230,90,130,9,t*30,'#c99a4b')+gear(120,720,170,11,-t*22,'#a87c3a')+gear(1810,700,190,12,t*20)+R(-500,860,2920,60,'#8a5a38',0,8)+R(-500,920,2920,600,'#5d3a28',0,0)+Array.from({length:12},(_,i)=>L(`M${-200+i*210} 930 V1500`,INK,4,'opacity=".35"')).join('');
+let dHead=(o={})=>P('M-120 60 Q-150 -70 -40 -110 Q30 -140 90 -80 Q210 -70 220 10 Q220 90 90 96 Q-40 110 -120 60Z','#6cc05a',9)+P('M60 70 Q160 80 214 22 Q216 88 96 94 Q80 92 60 70Z','#a9e08a',0)+[0,1,2].map(i=>P(`M${-116+i*44} ${-46-i*28} l-26 -40 l54 8z`,'#f2853a',6)).join('')+(o.eyes==='happy'?L('M-24 -36 q22 -30 44 0',INK,9):C(0,-44,34,'#fff',6)+C(8+(o.lx||0)*12,-42,14,INK,0)+C(13+(o.lx||0)*12,-48,5,'#fff',0))+L('M60 44 Q140 66 204 26',INK,8)+C(186,-20,8,INK,0)+(o.tongue?P(`M110 54 Q${150+o.tongue*60} ${80+o.tongue*70} ${130+o.tongue*110} ${120+o.tongue*40} Q${80+o.tongue*60} ${130+o.tongue*40} 84 56Z`,'#f0708a',7):'')+E(-20,30,22,12,'#f58c8c',0,'opacity=".5"');
+const tag=(x,y,dir=1)=>G(x,y,[dir,1],R(-62,-26,124,54,'#ffd76a',14,6)+X(0,15,'فلفل',40,INK));
+let dino=(x,y,s=1,o={})=>{const d=o.dir||1,b=wob(T,.8,5);return G(x,y,[s*d,s],P(`M-100 -60 Q-260 -30 ${-340} ${-120+wob(T,.9,26)} Q-240 -140 -120 -190Z`,'#5dae4c',9)+R(-90,-70,60,70,'#5dae4c',20,8)+R(30,-70,60,70,'#6cc05a',20,8)+P(`M-130 -90 Q-150 -260 -20 -290 L10 -400 L120 -390 L110 -220 Q150 -40 0 -36 Q-110 -36 -130 -90Z`,'#6cc05a',9)+P('M40 -240 Q110 -200 96 -90 Q70 -50 20 -60 Q60 -140 40 -240Z','#a9e08a',0)+L('M80 -210 q50 0 46 40 M80 -210 q50 0 46 40',INK,24)+L('M80 -210 q50 0 46 40','#6cc05a',14)+[0,1,2].map(i=>P(`M${-120+i*36} ${-200-i*34} l-34 -30 l56 -6z`,'#f2853a',6)).join('')+L('M2 -372 Q60 -340 118 -368','#c93a44',20)+G(66,-440+b,1,dHead(o),o.hr||0)+(o.shades?G(66,-440+b,1,P('M-44 -70 h110 q6 50 -46 52 q-58 0 -64 -52z','#1d1b26',7)):'')+tag(64,-326,d))};
+const palR0=()=>room({w1:'#7a3a6a',w2:'#572a55',f1:'#d9b26a',f2:'#a8813f',base:'#ffd76a',dots:1})+[260,1660].map(x=>R(x-46,-200,92,1010,'#f3e3c0',10,8)+R(x-70,770,140,44,'#ffd76a',8,7)+L(`M${x-18} -200 V770 M${x+18} -200 V770`,'#d9c59a',6)).join('')+G(960,60,1,L('M0 -200 V0','#c99a4b',12)+P('M-170 0 H170 L120 60 H-120Z','#ffd76a',8)+[-140,-70,0,70,140].map(a=>C(a,-22,17,'#fff7cf',5)).join(''));
+const gbed=(hd,o={})=>bedF(hd,{col:'#7a3fb0',gold:1,...o})+[590,1330].map(x=>C(x,330,38,'#ffd76a',8)).join('')+P('M860 330 l-20 -80 l60 40 l60 -70 l60 70 l60 -40 l-20 80z','#ffd76a',8);
+const palace2D=(x,y,s=1)=>G(x,y,s,R(-520,-330,1040,330,'#f6e6c8',0,9)+[-520,400].map(a=>R(a-20,-520,160,520,'#efd9b0',0,9)+P(`M${a-50} -520 Q${a+60} -680 ${a+170} -520Z`,'#ffcf4a',8)+C(a+60,-640,14,'#ffd76a',5)+R(a+28,-440,64,110,'#8fd3f7',32,7)+R(a+28,-250,64,110,'#8fd3f7',32,7)).join('')+R(-190,-470,380,470,'#f6e6c8',0,9)+P('M-230 -470 Q0 -760 230 -470Z','#ffcf4a',9)+L('M0 -625 v-70','#c99a4b',10)+P('M0 -695 l70 22 l-70 22z','#1a5bea',5)+P('M-80 0 V-170 Q0 -290 80 -170 V0Z','#8a4a2a',9)+C(50,-80,10,'#ffd76a',4)+[-360,-280,240,320].map(a=>P(`M${a-26} -120 V-210 Q${a} -250 ${a+26} -210 V-120Z`,'#8fd3f7',7)).join('')+[-130,110].map(a=>R(a,-420,24,420,'#fff',4,6)).join(''));
+let bike=(x,y,s=1,dir=1)=>G(x,y,[s*dir,s],[-120,130].map(a=>C(a,0,72,'none',10)+[0,1,2].map(i=>`<g transform="rotate(${T*260+i*60} ${a} 0)">${L(`M${a-68} 0 h136`,'#8a8f9c',3)}</g>`).join('')).join('')+L('M-120 0 L-40 -110 L90 -110 L10 0 L-120 0 M10 0 L-50 -140 M130 0 L84 -150','#c93a44',13)+R(-86,-156,72,18,INK,8,3)+L('M84 -150 q36 -14 40 14',INK,11)+R(-210,-230,130,110,'#d9453f',10,7));
+const badge=(n,x=1700,y=130)=>G(x,y,1,R(-170,-62,340,124,'#17131c',24,7)+X(0,-14,'كذبات',34,'#ffd76a')+X(0,44,n,58,'#fff',{ltr:1}));
+let book=(x,y,s,inner='')=>G(x,y,s,P('M-520 -300 Q-260 -350 0 -290 Q260 -350 520 -300 V300 Q260 250 0 310 Q-260 250 -520 300Z','#6b3f26',10)+P('M-490 -290 Q-250 -330 0 -270 V290 Q-250 230 -490 280Z','#f6ead0',6)+P('M490 -290 Q250 -330 0 -270 V290 Q250 230 490 280Z','#efe0c0',6)+inner);
+let bag=(x,y,s=1,c='#a8693f')=>G(x,y,s,L('M-30 -90 q0 -34 30 -34 q30 0 30 34',INK,10)+R(-80,-90,160,90,c,12,7)+R(-80,-60,160,12,'#7a4a2d',0,4));
+const rain=(t,n=70,o=.4)=>Array.from({length:n},(_,i)=>{const y=((rnd(i+3)*1500+t*1500)%1500)-200,x=rnd(i)*2200-100-y*.12;return L(`M${x} ${y} l-9 60`,'#bcd6ff',4,`opacity="${o}"`)}).join('');
+const shop0=()=>room({w1:'#8a6a4a',w2:'#6b4e38',f1:'#7a5236',f2:'#4f3524'})+[[300,260,90,2,40],[560,200,60,9,5],[780,300,76,6,25],[1620,250,96,11,50],[1390,190,58,3,15]].map(([x,y,r,h,m])=>clock(x,y,r,h,m+T*3)).join('')+shelf(1180,470,560,12,40);
+let desk=(x,y,w=700,h=250,f='#a06d46')=>R(x,y,w,34,f,8,7)+R(x+30,y+34,w-60,h,'#8a5a38',4,7);
+const crowd=(y,n=9,s=.8,o={})=>Array.from({length:n},(_,i)=>guy({x:120+i*(1700/(n-1)),y:y+(i%2)*46,s,top:['#e2574c','#5b86d6','#f2b632','#7a62b0','#4fa3a5'][i%5],face:{eyes:'happy',mouth:'grin',...(o.face||{})},acc:{tuft:i%3?'#3a2a22':0,hijab:i%3?0:'#d9a3c7',ph:i*.3},aF:[140+wob(t0(i),2.4,16),18],aN:[-140-wob(t0(i),2.4,16),-18],armsFront:1,...o.g})).join('');
+const t0=i=>T+(i%4)*.13;
+const door0=(x,y,o=0)=>R(x-130,y-440,260,440,o?'#ffe2a0':'#7a4a2d',6,9)+(o?'':R(x-95,y-400,190,150,'#8f5a38',4,5)+R(x-95,y-220,190,170,'#8f5a38',4,5)+C(x+92,y-210,12,'#ffd76a',5));
+const tick=(t,a=0)=>{const k=t-a;return k>0&&k<.6?shk(k,0,16,.6):{}};
+// sets and props shared by every story
+const stairs=()=>{BG.o.stairs=1;return''};
+const hall=()=>setB('room',{k:'hall'});
+const pgate=()=>setB('gate',{});
+const wet=()=>setB('city',{sky:'wet'});
+let table=(x,y)=>R(x-380,y,760,40,'#a06d46',8,9)+R(x-340,y+40,60,260,'#8a5a38',4,8)+R(x+280,y+40,60,260,'#8a5a38',4,8);
+let candle=(x,y)=>R(x-14,y-60,28,60,'#f6ead0',4,6)+P(`M${x} ${y-110+wob(T,3,4)} q20 26 0 46 q-20 -20 0 -46z`,'#ffb83a',5);
+const quill=(x,y)=>L(`M${x} ${y} L${x+70} ${y-120}`,INK,8)+P(`M${x+24} ${y-44} Q${x+30} ${y-150} ${x+110} ${y-190} Q${x+110} ${y-90} ${x+24} ${y-44}Z`,'#f6f6fb',6);
+const NB=(x,y)=>P(`M${x-190} ${y} Q${x-90} ${y-34} ${x} ${y-6} Q${x+90} ${y-34} ${x+190} ${y} V${y+22} H${x-190}Z`,'#f6ead0',7);
