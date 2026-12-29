@@ -16,15 +16,15 @@ const P2=(q,x,y,z,r=5,x2)=>push(q,x,y,z,r);
 // ---- characters
 const K=(x,o={})=>kf({x,fy:o.fy??995,s:o.s??1,...o});
 const KB_=(o={},x=960,y=520,s=2.3)=>kb(x,y,s,o);
-const gd=(x,o={})=>gf(guy,{x,fy:o.fy??995,s:o.s??1.5,top:'#6b7a4a',coat:'#8a5a3c',sleeve:'#8a5a3c',pants:'#4a4038',shoe:'#3a2c24',...o,acc:{glasses:'#c99a4b',gray:'#eceef4',beard:'#eceef4',browC:'#cfd2da',ph:1.1,...o.acc}});
+const gd=(x,o={})=>gf(guy,{x,fy:o.fy??995,s:o.s??1.7,top:'#6b7a4a',coat:'#8a5a3c',sleeve:'#8a5a3c',pants:'#4a4038',shoe:'#3a2c24',...o,acc:{glasses:'#c99a4b',gray:'#eceef4',beard:'#eceef4',browC:'#cfd2da',ph:1.1,...o.acc}});
 const gdSit=(x,o={})=>gd(x,{...sit,fy:o.fy??955,...o});
 const gdHead=(x,y,s,o={})=>gd(x,{fy:y+410*s/1.0,s,noLegs:1,...o});
-const nd=(x,o={})=>gf(sal,{x,fy:o.fy??995,s:o.s??1.18,...o});
+const nd=(x,o={})=>gf(sal,{x,fy:o.fy??995,s:o.s??1.25,...o});
 const ndTall=(x,o={})=>{const s=o.s??1.95;const g=gf(sal,{x,fy:o.fy??1000,...o,s});const h=guy.H;return g+L(`M${h[0]-24*s} ${h[1]+17*s} q${-9*s} ${-6*s} ${-15*s} ${-1*s} M${h[0]-19*s} ${h[1]+19*s} v${-7*s} M${h[0]-14*s} ${h[1]+17*s} q${9*s} ${-7*s} ${17*s} ${-2*s}`,'#2b1d18',3.5*s)};
-const mm=(x,o={})=>gf(mum,{x,fy:o.fy??995,s:o.s??1.45,...o});
-const dd=(x,o={})=>gf(dad,{x,fy:o.fy??995,s:o.s??1.55,...o});
-const us=(x,o={})=>gf(guy,{x,fy:o.fy??995,s:o.s??1.38,top:'#c96a8a',skirt:'#a4506e',shoe:'#4a2a3a',...o,acc:{hijab:'#7fb8c9',glasses:'#6a4a38',browC:'#8a6a5a',ph:2.6,...o.acc}});
-const teach=(x,o={})=>gf(guy,{x,fy:o.fy??995,s:o.s??1.7,top:'#3c4a6b',pants:'#2b2f3d',shoe:'#222',...o,acc:{glasses:'#222',tuft:'#222',tie:'#c93a44',...o.acc}});
+const mm=(x,o={})=>gf(mum,{x,fy:o.fy??995,s:o.s??1.65,...o});
+const dd=(x,o={})=>gf(dad,{x,fy:o.fy??995,s:o.s??1.75,...o});
+const us=(x,o={})=>gf(guy,{x,fy:o.fy??995,s:o.s??1.55,top:'#c96a8a',skirt:'#a4506e',shoe:'#4a2a3a',...o,acc:{hijab:'#7fb8c9',glasses:'#6a4a38',browC:'#8a6a5a',ph:2.6,...o.acc}});
+const teach=(x,o={})=>gf(guy,{x,fy:o.fy??995,s:o.s??1.9,top:'#3c4a6b',pants:'#2b2f3d',shoe:'#222',...o,acc:{glasses:'#222',tuft:'#222',tie:'#c93a44',...o.acc}});
 const oldK=(x,o={})=>{const s=o.s??1.32;return khttaf(old({x,y:(o.fy??1010)-215*s,s,lean:13,tilt:-6,dir:-1,aN:[-34,-20],hN:'fist',...o}))+(o.nocane?'':cane())};
 const F_=(eyes,mouth,x={})=>({face:{eyes,mouth,...x}});
 const absent={eyes:'tired',mouth:'none'};  // the autopilot: heavy grey look
@@ -50,7 +50,7 @@ const detective=(h)=>lit(G(h[0],h[1]-86,1,E(0,0,150,34,'#8a6a3a',8)+P('M-96 -6 Q
 const lens=(x,y,s=1)=>G(x,y,s,L('M46 46 l70 70',INK,34)+L('M46 46 l70 70','#8a5a38',22)+C(0,0,66,'#cfe9ff',14,'opacity=".55"'));
 const ticket=(x,y,s=1,r=0)=>lit(G(x,y,s,R(-110,-56,220,112,'#fdf6e4',10,7)+X(0,-8,'مباراة',40,'#c93a44')+C(0,28,18,'#fff',5)+C(0,28,6,INK,0),r));
 const btn=(x,y,s=1,glow=0)=>(glow?C(x,y,(74+wob(T,2,8))*s,'#ffd76a',0,`opacity="${.45*glow}"`):'')+lit(G(x,y,s,C(0,0,50,'#eef1fb',7)+C(0,0,37,glow?'#ffd76a':'#d8dcec',4)+X(0,17,'١٠',46,INK,{ltr:1})));
-const palm=(x,y,s=1,inner='',old_=0)=>lit(G(x,y,s,P('M-220 60 Q-260 -40 -140 -60 Q0 -90 150 -50 Q240 -20 200 70 Q120 150 -40 140 Q-180 140 -220 60Z','#0f0f16',10)+L('M-170 -40 q-90 -40 -150 -10 M-60 -70 q-20 -110 -90 -130','#0f0f16',52)+(old_?L('M-130 20 q70 30 150 0 M-90 70 q60 24 120 0 M-160 -10 l30 30','#8f8ba8',7):''))+G(x,y,s,inner));
+const palm=(x,y,s=1,inner='',old_=0)=>{const f=(d,w)=>L(d,INK,w+14)+L(d,'#23222f',w);return lit(G(x,y,s,f('M-120 40 L-430 130',150)+f('M60 -40 L250 -150',56)+f('M90 0 L300 -60',58)+f('M90 45 L300 30',56)+f('M70 85 L250 110',52)+f('M-90 -40 L-40 -180',62)+E(-20,30,160,120,'#23222f',9)+(old_?L('M-110 40 q70 40 160 10 M-80 90 q60 24 130 0','#8f8ba8',7):'')+inner))};
 const bub=(x,y,w,h,inner,tail=1,k=1)=>bubble(x,y,w,h,inner,tail,cl(k));
 const word=(x,y,s,txt='بعدين',k=1,col='#ffd76a')=>G(x,y,s*back(cl(k)),X(0,0,txt,120,col,{st:22}));
 const drop=(x,y,s=1)=>G(x,y,s,P('M0 -26 Q22 8 0 20 Q-22 8 0 -26Z','#6fc3ff',5));
