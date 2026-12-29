@@ -1,0 +1,32 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1798560909.7677324,
+    "seen": 1798567332.366365,
+    "ast_hash": "ed6ea49f5ab2f491bac264cd04493d16",
+    "semantic_hash": "ed6ea49f5ab2f491bac264cd04493d16"
+  },
+  ".claude/agents/hard-tasks.md": {
+    "mtime": 1798560909.7676444,
+    "seen": 1798567332.3663735,
+    "ast_hash": "623356d0eb67e093f8492e247d702f5f",
+    "semantic_hash": "623356d0eb67e093f8492e247d702f5f"
+  },
+  ".claude/agents/video-maker.md": {
+    "mtime": 1798560909.7677324,
+    "seen": 1798567332.366378,
+    "ast_hash": "9d12502c60e5aabb43cca9c8c923e1ee",
+    "semantic_hash": "9d12502c60e5aabb43cca9c8c923e1ee"
+  },
+  "CLAUDE.md": {
+    "mtime": 1798560909.7677324,
+    "seen": 1798567332.3663802,
+    "ast_hash": "7207ab95c78cf4e4f4862ba1b23d2e29",
+    "semantic_hash": "7207ab95c78cf4e4f4862ba1b23d2e29"
+  },
+  "README.md": {
+    "mtime": 1798560909.7677324,
+    "seen": 1798567332.3663826,
+    "ast_hash": "4c443c44223bf148c9dc09ca49080648",
+    "semantic_hash": "4c443c44223bf148c9dc09ca49080648"
+  }
+}
