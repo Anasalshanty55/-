@@ -13,8 +13,10 @@ L=[l.split('|')[0].strip() for l in open(A.script,encoding='utf8') if l.strip() 
 W=[w for w in json.load(open(A.words)) if w.get('type','word')=='word' and not w['text'].startswith('[') and nz(w['text'])]
 sw=[(i,j,nz(w)) for i,l in enumerate(L) for j,w in enumerate([x for x in l.split() if nz(x)])]
 T=[None]*len(sw)
-for a,b,n in SequenceMatcher(None,[x[2] for x in sw],[nz(w['text']) for w in W],autojunk=False).get_matching_blocks():
-    for k in range(n):T[a+k]=W[b+k]['start']
+for op,a,a2,b,b2 in SequenceMatcher(None,[x[2] for x in sw],[nz(w['text']) for w in W],autojunk=False).get_opcodes():
+    # words the recogniser spelled differently still take the time of the word heard in their place
+    if op in('equal','replace'):
+        for k in range(a2-a):T[a+k]=W[b+k*(b2-b)//(a2-a)]['start']
 miss=[k for k,t in enumerate(T) if t is None];known=[k for k,t in enumerate(T) if t is not None]
 if not known:raise SystemExit('no script word was found in the transcript')
 for k in miss:
