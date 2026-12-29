@@ -4,3 +4,5 @@ st/
 *.wav
 *.mp4
 *.jpg
+!vo/*.wav
+vo/*_115.wav
