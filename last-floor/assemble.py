@@ -24,12 +24,13 @@ for i,t in enumerate(takes):
             print(f'WARNING: the script lines of take {i+1} differ from vo/t{i+1}.txt: listen before trusting the timing')
         run('ffmpeg','-v','error','-y','-i',t,'-af',f'atempo=1.15,volume={ref-lufs(t):.2f}dB','-ar','48000','-ac','1',o)
         cache=f'vo/a{i+1}.words.json'
-        if not os.path.exists(cache) or os.path.getmtime(cache)<os.path.getmtime(t):run('python3','stt.py',o,cache)
+        cache=f'vo/a{i+1}.words.json'   # a1.words.json is the approved sample's timing: never re-made
+        if i and (not os.path.exists(cache) or os.path.getmtime(cache)<os.path.getmtime(t)):run('python3','stt.py',o,cache)
         w=json.load(open(cache))
         # the recogniser starts a word early after a pause: move such starts to the end of the silence
         e=run('ffmpeg','-hide_banner','-nostats','-i',o,'-af','silencedetect=n=-38dB:d=0.2','-f','null','-').stderr
         for s,end in zip(map(float,re.findall(r'silence_start: (-?[\d.]+)',e)),map(float,re.findall(r'silence_end: (-?[\d.]+)',e))):
-            for x in w:
+            for x in w if i else []:
                 if s-.1<=x['start']<end<x['end']:x['start']=end
     W+=[dict(x,start=round(x['start']+at,3),end=round(x['end']+at,3)) for x in w]
     with wave.open(o) as h:at+=h.getnframes()/h.getframerate()
