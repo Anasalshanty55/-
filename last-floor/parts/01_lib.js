@@ -3,12 +3,20 @@ let N=11,LV=0;const KEYS={},LEV={},AGE={};let AG=12;
 const TINT=['#ffb347','#ffd27a','#c77dff','#8ee6c0','#ff9ec4','#ffa14a','#6fa8ff','#b08cff','#7fc8c0','#ffd45e','#ff7b7b','#9bb4d0','#c9a27a','#8a7fd6','#d4a5ff','#ffcf8a','#ffd76a'];
 // A('first words', sub1, sub2, ...): sub-shots share the line equally (or set f.w for weights). sub(q,len,t,d) -> frame
 const A=(key,...subs)=>{const n=++N,lv=LV,a=AG;KEYS[n]=key;LEV[n]=lv;S[n]=(t,d)=>{
- const ws=subs.map(f=>f.w||1),tot=ws.reduce((x,y)=>x+y);let st=0,i=0;for(;i<subs.length-1;i++){const l=d*ws[i]/tot;if(t<st+l)break;st+=l}
- const len=d*ws[i]/tot,q=t-st,r=subs[i](q,len,t,d);
+ let use=subs;if(lv>0&&!KEEP.some(k=>key.startsWith(k))){const m=Math.max(1,Math.min(subs.length,Math.floor(d/MINSUB)));
+  if(m<subs.length)use=Array.from({length:m},(_,j)=>subs[m==1?(LAST.some(k=>key.startsWith(k))?subs.length-1:0):Math.round(j*(subs.length-1)/(m-1))])}
+ const ws=use.map(f=>f.w||1),tot=ws.reduce((x,y)=>x+y);let st=0,i=0;for(;i<use.length-1;i++){const l=d*ws[i]/tot;if(t<st+l)break;st+=l}
+ const len=d*ws[i]/tot,q=t-st,r=use[i](q,len,t,d);
  if(!r.c)r.c=push(q,960,560,1.03,4);
- if(len>3.3&&!r.hold&&q>len*.52)r.c={...r.c,z:(r.c.z||1)*1.16,x:lerp(r.c.x??960,r.fx??r.c.x??960,.8)};
+ if(len>(lv?4.3:3.3)&&!r.hold&&q>len*.52)r.c={...r.c,z:(r.c.z||1)*1.16,x:lerp(r.c.x??960,r.fx??r.c.x??960,.8)};
  const tint=r.w?`<g style="mix-blend-mode:soft-light">${full(TINT[lv],.32)}</g>`:'';
  r.o=tint+(r.o||'')+(a?age(r.age??a,1):'');return r}};
+// body pacing: an inner cut is kept only if each picture gets MINSUB seconds (the hook is left as approved)
+const MINSUB=2.5;
+// these lines need every beat (a counter flip, an impact, the reveal, a list the voice reads out)
+const KEEP=['سرير مو','الممر، والباب','هالمرة الباب انفتح','الكيكة طارت','أنت تطفي','قلت: كل هذا','ركبت الزر','قرارك سهل','الدوا المر','سكرت باب','ومد يده','نادر فتح الباب، وشافها'];
+// short lines where the last beat says it
+const LAST=['المدرس يمد','ما طالعت','والمصعد طلع','تقول: حبيبي','ونادر طلع','ودق نادر'];
 const AGEIS=a=>{AG=a};
 // frame builders
 const F=(w,o={})=>({w,...o});
@@ -17,7 +25,12 @@ const P2=(q,x,y,z,r=5,x2)=>push(q,x,y,z,r);
 const K=(x,o={})=>kf({x,fy:o.fy??995,s:o.s??1,...o});
 const KB_=(o={},x=960,y=520,s=2.3)=>kb(x,y,s,o);
 const gd=(x,o={})=>gf(guy,{x,fy:o.fy??995,s:o.s??1.7,top:'#6b7a4a',coat:'#8a5a3c',sleeve:'#8a5a3c',pants:'#4a4038',shoe:'#3a2c24',...o,acc:{glasses:'#c99a4b',gray:'#eceef4',beard:'#eceef4',browC:'#cfd2da',ph:1.1,...o.acc}});
-const gdSit=(x,o={})=>gd(x,{...sit,fy:o.fy??955,...o});
+const gdSit=(x,o={})=>gd(x,{...sit,seat:'arm',...o,fy:o.fy??995});
+// the seat is sized to whoever sits on it: hips on the cushion, soles on the floor, one contact shadow
+function seatFor(o,fy,H,s){const x=o.x??960,d=o.dir??1,sh=(cx,w)=>E(cx,fy+5,w*s,15*s,'#000',0,'opacity=".24"');
+ if(o.sit=='floor')return sh(x+70*d*s,135);
+ const k=o.seat||'stool',cx=x+18*d*s;
+ return sh(x+45*d*s,140)+(k=='stool'?stool(cx,fy,H/130):k=='arm'?armchair(cx,fy,H/110,o.seatC):k=='step'?lit(R(cx-105*s,fy-H,210*s,H,'#8a7fb0',12,8)):'')}
 const gdHead=(x,y,s,o={})=>gd(x,{fy:y+410*s/1.0,s,noLegs:1,...o});
 const nd=(x,o={})=>gf(sal,{x,fy:o.fy??995,s:o.s??1.25,...o});
 const ndTall=(x,o={})=>{const s=o.s??1.95;const g=gf(sal,{x,fy:o.fy??1000,...o,s});const h=guy.H;return g+L(`M${h[0]-24*s} ${h[1]+17*s} q${-9*s} ${-6*s} ${-15*s} ${-1*s} M${h[0]-19*s} ${h[1]+19*s} v${-7*s} M${h[0]-14*s} ${h[1]+17*s} q${9*s} ${-7*s} ${17*s} ${-2*s}`,'#2b1d18',3.5*s)};
@@ -62,6 +75,6 @@ const blueDoor=(x,fy=1000,open=0)=>lit(R(x-150,fy-570,300,570,'#d9c3a0',10,9)+R(
 const LR=(o={})=>room({d:2.4,...o}),BD=()=>bedroomF(),KT=()=>kitchen(),LF=()=>setB('room',{k:'lift'}),TN=()=>setB('room',{k:'tenth'}),HL=()=>hall(),SH=()=>shop();
 const ST_=()=>city({night:0})+road(),NT=()=>city({}),PK=()=>setB('city',{park:1,bare:1}),GD=()=>col('#20184a','#6a3a86'),SKY=()=>col('#3f7fd0','#cdeaff'),DK=()=>col('#0a0a1e','#22204a'),WARM=()=>col('#7a4a2a','#e8b46a'),STG=()=>col('#2a1840','#4a2a5a',{stage:1});
 // grandpa's corner: his chair by the window, the small table and the tea
-const corner=(o={})=>armchair(560,990,1.05)+(o.no?'':gdSit(560,{aN:o.aN??[30,40],aF:o.aF,...F_(o.eyes??'happy',o.mouth??'smile'),tilt:o.tilt}))+stool(900,995,1.15)+(o.tea===0?'':glass(900,842,.85,{steam:o.steam??1,mint:o.mint}));
+const corner=(o={})=>(o.no?armchair(560,995,1.05):gdSit(560,{aN:o.aN??[30,40],aF:o.aF,...F_(o.eyes??'happy',o.mouth??'smile'),tilt:o.tilt}))+stool(900,995,1.15)+(o.tea===0?'':glass(900,842,.85,{steam:o.steam??1,mint:o.mint}));
 const steamShip=(x,y,k,o={})=>k>0?G(0,0,1,`<g opacity="${cl(k)}">`+boat(x,y,1)+sailor(x+240,y+50,.8,o)+'</g>'):'';
 const floorY=995;

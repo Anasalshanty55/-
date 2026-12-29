@@ -71,7 +71,7 @@ function guy(o){
  const hc=[4,-128-HR*hs+14],nm={face:[44,hc[1]+24],chin:[34,hc[1]+HR*hs-4],head:[-56,hc[1]-52],top:[40,hc[1]-70],mouth:[34,hc[1]+52],hip:[36,-30],cheek:[74,hc[1]+40]};
  const arm=(a,ox)=>a.to?(()=>{const t=typeof a.to==='string'?nm[a.to]:inv(...a.to);return ik(ox,-106,t[0],t[1],64,62,a.b??-1)})():fk(ox,-106,a[0],a[1],64,62);
  const limb=(q,ox,oy,w,col)=>{const d=`M${ox} ${oy} L${q[0]} ${q[1]} L${q[2]} ${q[3]}`;return L(d,INK,w+11)+L(d,col,w)};
- const F=arm(aF,26),N=arm(aN,-26),sl=o.sleeve||top,J=ACT('g',[...F,...N,tl0],face.eyes||'open',{fy:o.noLegs?0:y+136*s,s});if(!J){guy.F=toW(...up(F[2],F[3]));guy.N=toW(...up(N[2],N[3]));guy.H=toW(...up(...hc));return''}for(let i=0;i<4;i++){F[i]=J.v[i];N[i]=J.v[i+4]}const tilt=J.v[8];
+ const F=arm(aF,26),N=arm(aN,-26),sl=o.sleeve||top,J=ACT('g',[...F,...N,tl0],face.eyes||'open',{fy:o.noLegs?0:y+(o.sit=='floor'?22:o.sit?77:136)*s,s});if(!J){guy.F=toW(...up(F[2],F[3]));guy.N=toW(...up(N[2],N[3]));guy.H=toW(...up(...hc));return''}for(let i=0;i<4;i++){F[i]=J.v[i];N[i]=J.v[i+4]}const tilt=J.v[8];
  const aS=(q,ox)=>limb(q,ox,-106,27,sl)+C(q[2],q[3],17,'#f8efe4',5.5);
  const leg=(a,ox)=>{const q=a.to?ik(ox,-6,...(()=>{const t=a.to;const A=(t[0]-x)/s*dir,B=(t[1]-Y)/s;return[A,B]})(),62,60,1):fk(ox,-6,a[0],a[1],62,60);return limb(q,ox,-6,30,pants)+P(`M${q[2]-20} ${q[3]+16} q-4 -30 18 -28 q10 0 18 10 q28 2 28 18z`,shoe,5.5)};
  let g='';
@@ -85,10 +85,10 @@ function guy(o){
  if(o.armsFront)u+=aS(F,26);u+=aS(N,-26);
  g+=`<g transform="rotate(${lean})">${u}</g>`;
  guy.F=toW(...up(F[2],F[3]));guy.N=toW(...up(N[2],N[3]));guy.H=toW(...up(...hc));
- return CHR(g,{x,Y,s,dir,rot,ft:136,q:J.q,sh:!o.noLegs&&!rot&&!o.lean&&s<1.9&&!(o.lF&&o.lF[0]>50)})}
+ return CHR(g,{x,Y,s,dir,rot,ft:o.sit=='floor'?22:o.sit?77:136,q:J.q,sh:!o.noLegs&&!rot&&!o.lean&&s<1.9&&!(o.lF&&o.lF[0]>50)})}
 const walk=(t,sp=1.7)=>{const k=Math.sin(t*sp*6.283);return{lean:4,aF:[-30*k,28],aN:[30*k,28],lF:[28*k,-Math.max(4,-42*k)],lN:[-28*k,-Math.max(4,42*k)],dy:-Math.abs(Math.cos(t*sp*6.283))*7}};
 const run=(t,sp=2.6)=>{const k=Math.sin(t*sp*6.283);return{lean:15,aF:[-58*k,85],aN:[58*k,85],lF:[48*k,-Math.max(15,-85*k)],lN:[-48*k,-Math.max(15,85*k)],dy:-Math.abs(Math.cos(t*sp*6.283))*20}};
-const sit={lF:[84,-84],lN:[92,-90]};
+const sit={lF:[84,-84],lN:[92,-90],sit:1},fsit={lF:[95,-5],lN:[101,-12],sit:'floor'};
 // cast
 const HERO={acc:{tuft:'#3b2a22'}},hero=o=>guy({...HERO,...o,acc:{...HERO.acc,...o.acc}}),kid=o=>hero({s:.74,hs:1.16,...o});
 const mom=o=>guy({top:'#8a4fa3',skirt:'#74408c',shoe:'#4a2a55',...o,acc:{hijab:'#d9a3c7',browC:'#5a3a2a',ph:1,...o.acc}});

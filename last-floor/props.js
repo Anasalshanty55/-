@@ -1,8 +1,8 @@
 const S={};const NIN=['#0e1538','#3a3a78'];
-const kf=o=>{const s=o.s??1;return khttaf({...o,s,y:(o.fy??900)-215*s})};          // feet on fy
+const kf=o=>{const s=o.s??1,fy=o.fy??900,h=o.sit=='floor'?36:o.sit?140:215;return(o.sit?seatFor(o,fy,110*s,s):'')+khttaf({...o,s,y:fy-h*s})};          // feet on fy
 const kb=(x,hy,s,o={})=>khttaf({...o,x,s,y:hy+246*s});                              // head centre on hy
 const kh=(x,y,s,o={},r=0)=>G(x,y,s,C(0,0,107.5,o.rim||'#a9b8ff',0)+kHead(o),r);     // head only
-const gf=(fn,o)=>fn({...o,s:o.s??1,y:(o.fy??900)-136*(o.s??1)});
+const gf=(fn,o)=>{const s=o.s??1,fy=o.fy??900,h=o.sit=='floor'?22:o.sit?77:136;return(o.sit?seatFor(o,fy,65*s,s):'')+fn({...o,s,y:fy-h*s})};
 const sal=o=>guy({top:'#e0a02f',pants:'#4a4038',shoe:'#6b4a35',...o,acc:{tuft:'#2b1d18',ph:1.4,...o.acc}});
 const apron='#6b4a35';
 const mgr=o=>guy({top:'#d9453f',pants:'#2b2f3d',shoe:'#2a2024',...o,acc:{mustache:'#3a2a22',cap:'#d9453f',ph:.4,...o.acc}});

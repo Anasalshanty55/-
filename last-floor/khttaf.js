@@ -34,7 +34,7 @@ function khttaf(o){
  const inv=(wx,wy)=>{const a=(wx-x)/s*dir,b=(wy-Y)/s,p=a*cr+b*sr,q=-a*sr+b*cr;return[p*c+q*n,-p*n+q*c]};
  const toW=(px,py)=>{const u=px*c-py*n,v=px*n+py*c;return[x+dir*s*(u*cr-v*sr),Y+s*(u*sr+v*cr)]};
  const arm=(a,ox)=>a.to||a.pos?ik(ox,-122,...(a.pos||inv(...a.to)),78,70,a.b??-1):fk(ox,-126,a[0],a[1],78,70);
- const F=arm(aF,40),N=arm(aN,-42),J=ACT('k',[...F,...N,tl0],o.eyes||'cool',{fy:o.noLegs?0:y+215*s,s});if(!J){khttaf.F=toW(F[2],F[3]);khttaf.N=toW(N[2],N[3]);khttaf.H=toW(6,-246);return''}for(let i=0;i<4;i++){F[i]=J.v[i];N[i]=J.v[i+4]}const tilt=J.v[8];
+ const F=arm(aF,40),N=arm(aN,-42),J=ACT('k',[...F,...N,tl0],o.eyes||'cool',{fy:o.noLegs?0:y+(o.sit=='floor'?36:o.sit?140:215)*s,s});if(!J){khttaf.F=toW(F[2],F[3]);khttaf.N=toW(N[2],N[3]);khttaf.H=toW(6,-246);return''}for(let i=0;i<4;i++){F[i]=J.v[i];N[i]=J.v[i+4]}const tilt=J.v[8];
  const dA=(q,ox,h,hr=0)=>{const an=Math.atan2(q[3]-q[1],q[2]-q[0]),wx=q[2]-Math.cos(an)*10,wy=q[3]-Math.sin(an)*10,d=`M${ox} -120 L${q[0]} ${q[1]} L${wx} ${wy}`;
   return kHand(q[2]+Math.cos(an)*12,q[3]+Math.sin(an)*12,an*180/Math.PI+hr,h)+L(d,INK,55)+L(d,HW,45)+L(d,HS,12,`transform="translate(${-5} 13)" opacity=".85"`)+L(`M${wx-Math.sin(an)*21} ${wy+Math.cos(an)*21} L${wx+Math.sin(an)*21} ${wy-Math.cos(an)*21}`,INK,5)+L(`M${q[0]-9} ${q[1]-10} q10 4 14 14`,INK,3.5)};
  const leg=(a,ox)=>{const q=fk(ox,0,a[0],a[1],84,78),an=Math.atan2(q[3]-q[1],q[2]-q[0]),d=`M${ox} 0 L${q[0]} ${q[1]} L${q[2]} ${q[3]}`,fr=(an*180/Math.PI-90)*.55+(o.foot||0),mx=(q[0]*.7+ox*.3),my=q[1]*.7;
@@ -56,4 +56,4 @@ function khttaf(o){
  if(o.armsFront&&!o.legsFront)u+=dA(F,40,o.hF,o.hrF);
  const nr=dA(N,-42,o.hN,o.hrN);if(!o.legsFront)u+=nr;const rt=v=>`<g transform="rotate(${lean})">${v}</g>`;g+=rt(u)+(o.legsFront?lg+rt((o.armsFront?dA(F,40,o.hF,o.hrF):'')+nr):'');
  khttaf.F=toW(F[2],F[3]);khttaf.N=toW(N[2],N[3]);khttaf.H=toW(6,-246);
- return CHR(g,{x,Y,s,dir,rot,ft:215,q:J.q,rim,k:1,sh:!o.noLegs&&!rot&&!o.legsFront&&!wind&&s<1.45})}
+ return CHR(g,{x,Y,s,dir,rot,ft:o.sit=='floor'?36:o.sit?140:215,q:J.q,rim,k:1,sh:!o.noLegs&&!rot&&!o.legsFront&&!wind&&!o.sit&&s<1.45})}
