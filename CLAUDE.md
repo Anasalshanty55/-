@@ -13,3 +13,7 @@ When delegating:
 - Relay the result to the user and send them the finished files.
 
 Reply in simple Libyan Arabic, briefly.
+
+# سكيل أنس
+
+For KHTTAF (خطّاف) videos use the project skill `anas` in `.claude/skills/anas` (version 1.3.0, 29 Dec 2026: new places for every story, higher picture quality, animated words). If the account plugin `anas:anas` is also listed and is older, follow the project one.
