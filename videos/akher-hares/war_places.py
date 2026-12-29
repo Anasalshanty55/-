@@ -14,12 +14,13 @@ def inst(c,x,y,z=0,rz=0,s=1,rx=0):
     o=bpy.data.objects.new('i',None);o.instance_type='COLLECTION';o.instance_collection=c;o.location=(x,y,z);o.rotation_euler=(math.radians(rx),0,math.radians(rz));o.scale=(s,)*3;return put(o)
 def soldier(cloth='#8a2430'):
     def b():
-        a=M('#7d8494','metal',r=.38);d=M('#2a2630','paint');t=M(cloth,'cloth')
-        for s in(-.11,.11):cyl(s,0,0,.075,.62,d,n=8)
-        lathe(0,0,.55,[(.2,0),(.19,.3),(.26,.58),(.12,.68)],t,n=10);cyl(0,0,.82,.215,.09,a,n=10)
-        sph(0,0,1.36,.15,M('#14121a','paint'));lathe(0,0,1.38,[(.185,0),(.19,.05),(.15,.17),(.02,.3)],a,n=12);box(0,-.155,1.36,.2,.02,.035,M('#05050a','paint'),0)
-        cyl(.34,-.03,.3,.018,1.75,WD(),n=6);lathe(.34,-.03,2.05,[(.05,0),(.001,.24)],a,n=6)
-        lathe(-.27,-.19,.92,[(.001,0),(.25,.03),(.27,.05)],M(cloth,'metal',r=.45),rot=(90,0,0),n=14);sph(-.27,-.25,.92,.055,a)
+        a=M('#8d95a8','metal',r=.38);d=M('#2a2630','paint');t=M(cloth,'paint',r=.55);au=M('#c9a23a','metal',r=.35)
+        for s in(-.13,.13):box(s,0,0,.22,.24,.66,d,.02)
+        box(0,0,.66,.54,.3,.62,t,.03);box(0,-.155,.92,.54,.02,.09,au,0)
+        for s in(-.38,.38):box(s,0,.66,.2,.24,.62,a,.02)
+        box(0,0,1.3,.42,.38,.38,M('#14121a','paint'),.05);box(0,0,1.56,.5,.46,.2,a,.05);box(0,0,1.76,.12,.34,.1,M(cloth,'paint'),.02);box(0,-.2,1.46,.3,.02,.05,M('#05050a','paint'),0)
+        box(.47,-.05,.3,.04,.04,1.75,WD(),0);box(.47,-.05,2.05,.1,.04,.2,a,.01)
+        box(-.36,-.19,.7,.42,.06,.52,M(cloth,'metal',r=.45),.03);box(-.36,-.23,.9,.12,.04,.12,au,.01)
     return coll(b)
 def army(c,x0,x1,y0,y1,dx=.85,dy=1.0,z=0,j=.04,skip=None):
     y=y0;row=0
