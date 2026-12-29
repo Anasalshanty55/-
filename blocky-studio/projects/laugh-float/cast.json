@@ -1,0 +1,10 @@
+{
+ "khattaf": { "kind": "khttaf", "skin": "#0c0c10", "hair": { "style": "bald", "color": "#000000" },
+   "outfit": { "torso": { "kind": "plain", "color": "#f1f1f4" }, "legs": { "color": "#1d1f28", "shoes": "#1d6ee8" } } },
+ "saud": { "skin": "#c98f66", "hair": { "style": "spikyTop", "color": "#17120f" },
+   "outfit": { "torso": { "kind": "stripes", "color": "#2a9d52", "color2": "#f2f2f2", "bands": 5 }, "legs": { "color": "#2b3a67", "shoes": "#141826" } } },
+ "mayor": { "skin": "#e8c6a2", "hair": { "style": "bald", "color": "#6a6e74" },
+   "outfit": { "torso": { "kind": "coat", "color": "#6a3f9c", "trim": "#e8c04a" }, "legs": { "color": "#2b2726", "shoes": "#141414" } } },
+ "mum": { "skin": "#d7a07c", "hair": { "style": "long", "color": "#3a2418" },
+   "outfit": { "torso": { "kind": "plain", "color": "#1f9e9a" }, "legs": { "color": "#35486a", "shoes": "#141826" } } }
+}
