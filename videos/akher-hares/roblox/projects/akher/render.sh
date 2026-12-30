@@ -7,7 +7,7 @@ python3 -c "import json;d=json.load(open('projects/akher/shots.json'));d.pop('au
 TOTAL=$(python3 -c "import json;print(sum(s['frames'] for s in json.load(open('projects/akher/shots.json'))['shots']['shots']))"); STEP=636
 : > ../chunks/list.txt
 for a in $(seq 0 $STEP $((TOTAL-1))); do
-  b=$((a+STEP-1)); f=../chunks/c$a.mp4
+  b=$((a+STEP-1)); [ $b -lt $TOTAL ] || b=$((TOTAL-1)); f=../chunks/c$a.mp4
   [ -s $f ] || { npx remotion render src/index.ts Final ../chunks/tmp.mp4 --props=../chunks/props.json --frames=$a-$b --gl=swangle --browser-executable=$B --concurrency=4 --timeout=240000 --crf=19 --muted > ../chunks/c$a.log 2>&1 && mv ../chunks/tmp.mp4 $f; }
   echo "file 'c$a.mp4'" >> ../chunks/list.txt; echo "done $a-$b $(date +%T)"
 done
