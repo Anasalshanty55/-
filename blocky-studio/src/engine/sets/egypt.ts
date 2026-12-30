@@ -121,21 +121,67 @@ sets.add("egKitchen", (s, p) => {
   return fx;
 });
 
-/** palace courtyard at noon: painted perimeter wall with a gate, columns, palms, basins, awnings */
-sets.add("egCourtyard", (s) => {
+/** palace courtyard at noon; `side` picks what stands behind the actors, so neighbouring shots read as different corners */
+sets.add("egCourtyard", (s, p) => {
   ground(s, blocks(0xe0c48e, 36, 36, 3, 3), 0);
-  const wall = tm(plaster("#f0dcae", 5, 2)), cap = mat(0xc8a468), W = -13;
-  for (const sx of [-1, 1]) {
-    box(s, [30, 8, 1.6], wall, [sx * 18.5, 4, W]); box(s, [30.4, 0.6, 2], cap, [sx * 18.5, 8.2, W]); box(s, [30, 1.3, 0.2], tm(frieze(14)), [sx * 18.5, 6.6, W + 0.9]); box(s, [30, 1.1, 0.2], mat(0xa83a26), [sx * 18.5, 0.55, W + 0.9]);
-    box(s, [3.4, 12, 2.6], wall, [sx * 5.2, 6, W]); box(s, [4, 0.7, 3.1], cap, [sx * 5.2, 12.3, W]); box(s, [3.4, 1.3, 0.2], tm(frieze(2)), [sx * 5.2, 9.8, W + 1.4]); flag(s, sx * 5.2, 12.6, W, sx < 0 ? 0xc0261c : 0x1f6f8b);
-    box(s, [1.6, 8, 40], wall, [sx * 24, 4, 6]);
+  const wall = tm(plaster("#f0dcae", 5, 2)), cap = mat(0xc8a468), wood = mat(0x6a4a2a), W = -13;
+  const side = (p.side as string) ?? "gate";
+  const paintedWall = (h: number) => {
+    box(s, [90, h, 1.6], wall, [0, h / 2, W]); box(s, [90, 0.6, 2], cap, [0, h + 0.2, W]); box(s, [90, 1.3, 0.2], tm(frieze(42)), [0, h - 1.4, W + 0.9]); box(s, [90, 1.1, 0.2], mat(0xa83a26), [0, 0.55, W + 0.9]);
+  };
+  const awning = (x: number, z: number, c: number) => {
+    for (const dx of [-2.6, 2.6]) { cyl(s, 0.14, 0.14, 6, wood, [x + dx, 3, z + 3]); cyl(s, 0.14, 0.14, 7, wood, [x + dx, 3.5, z]); }
+    for (let k = 0; k < 6; k++) box(s, [1, 0.18, 3.6], mat(k % 2 ? 0xf2e6c8 : c), [x - 2.5 + k, 6.5, z + 1.5], [0.3, 0, 0]);
+  };
+  const palms = () => { for (const [x, z, h] of [[-14, -18, 15], [-6, -22, 17], [1, -20, 14], [9, -19, 16], [18, -20, 14], [-22, -18, 13], [24, -19, 15]] as const) palm(s, [x, 0, z], h, x); };
+  if (side === "gate") {
+    for (const sx of [-1, 1]) {
+      box(s, [30, 8, 1.6], wall, [sx * 18.5, 4, W]); box(s, [30.4, 0.6, 2], cap, [sx * 18.5, 8.2, W]); box(s, [30, 1.3, 0.2], tm(frieze(14)), [sx * 18.5, 6.6, W + 0.9]); box(s, [30, 1.1, 0.2], mat(0xa83a26), [sx * 18.5, 0.55, W + 0.9]);
+      box(s, [3.4, 12, 2.6], wall, [sx * 5.2, 6, W]); box(s, [4, 0.7, 3.1], cap, [sx * 5.2, 12.3, W]); box(s, [3.4, 1.3, 0.2], tm(frieze(2)), [sx * 5.2, 9.8, W + 1.4]); flag(s, sx * 5.2, 12.6, W, sx < 0 ? 0xc0261c : 0x1f6f8b);
+      for (const x of [11, 16.5]) column(s, sx * x, -9);
+    }
+    box(s, [7.2, 2.2, 2.2], wall, [0, 10, W]); box(s, [7, 1.1, 0.2], tm(frieze(4)), [0, 10, W + 1.2]); box(s, [7, 9, 0.3], mat(0x3a2414), [0, 4.4, W - 0.7]);
+    for (const [x, z] of [[-9.5, -10.8], [-8, -11.2], [8.4, -11], [9.8, -10.4]] as const) jar(s, [x, 0, z], 1.3);
+    palms();
+  } else if (side === "colonnade") {
+    box(s, [90, 16, 1], tm(plaster("#b9925c", 6, 2)), [0, 8, W - 6]); box(s, [90, 1.3, 0.2], tm(frieze(42)), [0, 4, W - 5.4]);
+    for (let x = -27; x <= 27; x += 6) column(s, x, W, 10);
+    box(s, [60, 1.4, 3.4], wall, [0, 13.4, W]); box(s, [60, 1.3, 0.2], tm(frieze(28)), [0, 13.4, W + 1.8]);
+    for (let x = -24; x <= 24; x += 12) jar(s, [x, 0, W + 2.5], 1.1, 0x8c4a2a);
+  } else if (side === "awning") {
+    paintedWall(9);
+    for (const [x, c] of [[-10, 0xb8452a], [0, 0x2a7a8c], [10, 0xc8932c]] as const) {
+      awning(x, -11.6, c); box(s, [4, 0.3, 1.8], wood, [x, 1.7, -10.4]); for (const dx of [-1.7, 1.7]) box(s, [0.3, 1.6, 1.4], wood, [x + dx, 0.8, -10.4]);
+      for (let k = 0; k < 7; k++) ball(s, 0.38, mat([0xd9a45a, 0x6a9a2a, 0xc0391f][k % 3]), [x - 1.5 + k * 0.5, 2.15, -10.4 + (k % 2) * 0.4]);
+      for (const dx of [-3.8, 4]) jar(s, [x + dx, 0, -11], 1.5, dx < 0 ? 0xc07a48 : 0x8c4a2a);
+    }
+    palms();
+  } else if (side === "palms") {
+    paintedWall(5.4);
+    for (let i = 0; i < 11; i++) palm(s, [-27 + i * 5.4, 0, -16 - (i % 3) * 3], 12 + (i % 4) * 1.6, i);
+    box(s, [13, 1.1, 3.4], mat(0xc8a468), [0, 0.55, -10]); box(s, [12, 0.1, 2.6], mat(0x2f8fb8, { roughness: 0.2 }), [0, 1.14, -10]);
+    for (const x of [-9, -7.6, 7.6, 9]) jar(s, [x, 0, -10.5], 1.4);
+  } else if (side === "kitchen") {
+    box(s, [90, 8, 1.6], tm(plaster("#c9955c", 8, 2)), [0, 4, W]); box(s, [90, 0.7, 2.1], mat(0x8e5a38), [0, 8.2, W]);
+    for (let x = -30; x <= 30; x += 3) cyl(s, 0.2, 0.2, 1.4, wood, [x, 7, W + 1], [Math.PI / 2, 0, 0], 8);
+    for (const x of [-7, 7]) { box(s, [3, 5.4, 0.3], mat(0x2a1206), [x, 2.7, W + 0.75]); box(s, [3.8, 0.5, 0.5], wood, [x, 5.6, W + 0.9]); const l = new THREE.PointLight(0xff7a20, 40, 10, 1.6); l.position.set(x, 2, W + 2); s.add(l); }
+    const clay = tm(plaster("#8e5a38"));
+    for (const x of [-12.5, 0, 12.5]) { ball(s, 2, clay, [x, 0, -10.6], [1, 1.2, 0.8]); ball(s, 0.7, mat(0x150a05), [x, 0.8, -8.9], [1, 1, 0.5]); cyl(s, 0.5, 0.7, 9, clay, [x, 6, -11.6]); }
+    for (let i = 0; i < 16; i++) cyl(s, 0.25, 0.25, 2.4, wood, [3.8 + (i % 4) * 0.52, 0.3 + Math.floor(i / 4) * 0.45, -10.6], [Math.PI / 2, 0, 0], 8);
+    for (const x of [-4.4, -3, 17, -17]) jar(s, [x, 0, -10.8], 1.3, 0x8c4a2a);
+    palms();
+  } else { // "open": no wall, the building site beyond
+    for (const sx of [-1, 1]) { box(s, [28, 2.2, 1.2], wall, [sx * 24, 1.1, W]); box(s, [28.4, 0.4, 1.5], cap, [sx * 24, 2.4, W]); flag(s, sx * 10.5, 0, W, sx < 0 ? 0xc0261c : 0x1f6f8b); }
+    const stone = tm(blocks(0xdcc9a0, 6, 1, 3, 1));
+    for (let i = 0; i < 7; i++) box(s, [30 - i * 3.6, 2, 8], stone, [-3, 1 + i * 2, -48]);
+    add(s, new THREE.ConeGeometry(13, 13, 4), mat(0xb87c4c), [22, 6.5, -56], [0, Math.PI / 4, 0]);
+    for (const x of [13, 16]) for (const z of [-41, -38]) cyl(s, 0.2, 0.2, 12, wood, [x, 6, z], [0, 0, 0], 8);
+    for (const y of [4, 8, 12]) box(s, [3.6, 0.3, 3.4], wood, [14.5, y, -39.5]);
+    for (const [x, z, h] of [[-20, -22, 12], [-26, -30, 15], [27, -26, 13], [17, -20, 10]] as const) palm(s, [x, 0, z], h, x);
   }
-  box(s, [7.2, 2.2, 2.2], wall, [0, 10, W]); box(s, [7, 1.1, 0.2], tm(frieze(4)), [0, 10, W + 1.2]); box(s, [7, 9, 0.3], mat(0x3a2414), [0, 4.4, W - 0.7]);
-  for (const x of [-11, -16.5, 11, 16.5]) column(s, x, -9);
+  for (const sx of [-1, 1]) box(s, [1.6, 8, 40], wall, [sx * 24, 4, 6]);
   for (const x of [-17, 17]) { column(s, x, 1); column(s, x, 11); }
-  for (const [x, z, h] of [[-14, -18, 15], [-6, -22, 17], [9, -19, 16], [18, -20, 14], [-22, -8, 13], [22, -5, 15]] as const) palm(s, [x, 0, z], h, x);
-  for (const [x, z] of [[-9.5, -10.8], [-8, -11.2], [8.4, -11], [9.8, -10.4], [-13, -4], [13.4, -3]] as const) jar(s, [x, 0, z], 1.3);
-  for (const sx of [-1, 1]) { for (const z of [-7, -3]) cyl(s, 0.14, 0.14, 6, mat(0x6a4a2a), [sx * 9.6, 3, z]); box(s, [4, 0.2, 5], mat(sx < 0 ? 0xb8452a : 0x2a7a8c), [sx * 11.2, 5.9, -5], [0, 0, sx * 0.16]); box(s, [2.4, 1, 1.4], mat(0x8a5a32), [sx * 11.4, 0.5, -5]); }
+  for (const [x, z] of [[-13, -4], [13.4, -3]] as const) jar(s, [x, 0, z], 1.3);
 });
 
 /** a half-built pyramid at sunset: stepped courses, a long ramp, scaffolding, sledges and loose blocks */
@@ -209,4 +255,20 @@ vfx.add("burst", (p, seed) => {
     g.visible = t >= 0 && t < 60;
     for (const b of bits) { b.s.position.set(pos[0] + b.d[0] * u * 5 * Math.sqrt(p.size ?? 1), pos[1] + b.d[1] * u * 4 * Math.sqrt(p.size ?? 1) - t * t * 0.0008, pos[2] + b.d[2] * u * 4); b.s.scale.setScalar(b.k * (p.size ?? 1) * (0.5 + u)); b.s.material.opacity = Math.max(0, 0.85 - t / 65); }
   } };
+});
+
+/** a ring of spears aimed at someone's neck from all round: { pos: [x, neckY, z], count } */
+vfx.add("spearRing", (p) => {
+  const g = new THREE.Group(), [x, y, z] = p.pos as V3, n = (p.count as number) ?? 24, up = new THREE.Vector3(0, 1, 0);
+  const list = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 + 0.13, front = Math.max(0, Math.cos(a)); // the front ones come from below, under the chin
+    const tip = new THREE.Vector3(x + Math.sin(a) * 1.35, y - front * 0.5 - (i % 2) * 0.25, z + Math.cos(a) * 1.35);
+    const dir = new THREE.Vector3(-Math.sin(a), 0.32 + front * 0.4 - (i % 3) * 0.08, -Math.cos(a)).normalize();
+    const o = PROPS.spear(THREE); o.quaternion.setFromUnitVectors(up, dir); g.add(o);
+    return { o, dir, tip };
+  });
+  return { object: g, update: (f) => list.forEach((s, i) => { // thrust in over the first frames, then keep jabbing
+    const inn = 1 - Math.min(1, f / 10), jab = 0.18 * Math.max(0, Math.sin(f * 0.35 + i * 1.9));
+    s.o.position.copy(s.tip).addScaledVector(s.dir, -5.1 - inn * 2.5 - 0.25 + jab);
+  }) };
 });

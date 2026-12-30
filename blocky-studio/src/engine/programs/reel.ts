@@ -118,7 +118,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       const blink = a.blink !== false && ((k + off) % period) < 3;
       // a travelling rig takes its steps from the distance covered, so the planted foot does not slide
       if (av instanceof Rig && path) av.walk(pose, path, local, (a.clips ?? []).find((c) => c.clip === "walk" || c.clip === "runLeaning")?.clip);
-      if (av instanceof Rig && !path) { // standing people breathe and look around, each on their own beat
+      if (av instanceof Rig && (!path || local >= path[path.length - 1].f)) { // standing (or arrived) people breathe and look around, each on their own beat
         const q = local * 0.09 + ai * 2.1 + index0;
         pose.headYaw = (pose.headYaw ?? 0) + 7 * Math.sin(q * 0.7); pose.headRoll = (pose.headRoll ?? 0) + 3 * Math.sin(q);
         pose.torsoRoll = 1.6 * Math.sin(q * 0.8); pose["L.shoulderRoll"] = 4 + 4 * Math.sin(q); pose["R.shoulderRoll"] = 4 + 4 * Math.sin(q + 1);
@@ -130,6 +130,9 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       if (act && av instanceof Rig) av.act(act.v, local - act.f, act.dir);
     });
     evalCamera(camera, spec.camera, local, seed);
+    // a giant brush follows the crocodile's teeth, wherever the hand and the jaw are on this frame
+    const croc = actors.find(({ a }) => a.character === "rig:croc");
+    if (croc) for (const { av, a } of actors) if (av instanceof Rig && a.prop === "scrubber") av.scrub(croc.av as Rig, camera, local);
     for (const c of crowds) c.update(local);
     for (const v of fx) {
       if (v.follow >= 0 && actors[v.follow]) {

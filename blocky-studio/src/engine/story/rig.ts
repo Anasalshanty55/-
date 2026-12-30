@@ -91,6 +91,10 @@ export class Rig {
       this.held.push({ o, s, rot: new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)) });
     };
     const carry = { roll: 0.25, pitch: 0.25, elbow: [1.1, 0] };
+    if (kind === "sachet") { // caught between the crocodile's teeth, camera side
+      const o = PROPS.sachet(THREE); o.scale.setScalar(1.75); o.position.set(0.5, -0.42, 1.65); o.rotation.set(0.35, Math.PI / 2, 0);
+      return void this.c.parts.head.add(o);
+    }
     if (kind === "pot") {
       this.carry = { armL: { pitch: 0.7, elbow: [0.9, -0.2], hand: "open" }, armR: { pitch: 0.7, elbow: [0.9, 0.2], hand: "open" } };
       this.pose(this.carry);
@@ -111,7 +115,7 @@ export class Rig {
     this.pose(this.carry);
     if (kind === "packet") grip(-1, PROPS.packet(THREE), [0, -0.45, 0.35], [0, 0, 0.1]);
     if (kind === "brush") grip(-1, PROPS.toothbrush(THREE), [0, -0.25, 0.1], [-0.65, 0, 0.1]);
-    if (kind === "scrubber") grip(-1, PROPS.toothbrush(THREE), [0, -0.25, 0.1], [1.45, 0, -0.35]);
+    if (kind === "scrubber") { const b = PROPS.toothbrush(THREE); b.name = "scrubber"; grip(-1, b, [0, -0.25, 0.1], [1.45, 0, -0.35]); }
     if (kind === "spear" || kind === "spearShield") grip(-1, PROPS.spear(THREE), [0, -0.2, 0.15], [0.35, 0, -0.1]);
     if (kind === "shield" || kind === "spearShield") grip(1, PROPS.shield(THREE), [0.15, -0.2, 0.4]);
   }
@@ -175,6 +179,24 @@ export class Rig {
     for (const h of this.held)
       h.o.quaternion.copy(h.o.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()
         .multiply(this.c.group.getWorldQuaternion(new THREE.Quaternion())).multiply(h.rot));
+  }
+
+  /** put the bristles of a held brush on the crocodile's camera-side teeth and slide them to and fro */
+  scrub(croc: Rig, camera: THREE.Camera, t: number) {
+    const brush = this.held.find((h) => h.o.name === "scrubber")?.o;
+    if (!brush) return;
+    croc.root.updateWorldMatrix(true, true); this.root.updateWorldMatrix(true, true);
+    const head: THREE.Object3D = croc.c.parts.head;
+    const teeth = [1, -1].map((s) => head.localToWorld(new THREE.Vector3(s * 0.55, -0.08, 1.5)));
+    const i = teeth[0].distanceTo(camera.position) < teeth[1].distanceTo(camera.position) ? 0 : 1;
+    const out = teeth[i].clone().sub(teeth[1 - i]).normalize();          // away from the jaw, towards the camera side
+    const hand = brush.parent!.localToWorld(brush.position.clone());
+    const mid = teeth[i].clone().addScaledVector(out, 0.6);              // bristle tips are 0.6 in front of the brush head
+    const axis = mid.clone().sub(hand), len = axis.length(); axis.normalize();
+    const z = out.clone().negate().addScaledVector(axis, out.dot(axis)).normalize(), x = new THREE.Vector3().crossVectors(axis, z);
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, axis, z));
+    brush.quaternion.copy(brush.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));
+    brush.scale.set(1, (len + 0.3 * Math.sin(t * 0.8)) / 2.95, 1);        // the head (y = 2.95) lands on the teeth
   }
 
   /** acted gestures on top of the clip pose; t = frames since the act began, dir = which side it leans to */
