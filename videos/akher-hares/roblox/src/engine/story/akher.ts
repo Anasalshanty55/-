@@ -221,8 +221,8 @@ vfx.add("army", (p) => {
   }, g);
 });
 
-const helmet = (p: THREE.Object3D, s = 1) => {
-  const g = add(p, new THREE.Group()), steel = new THREE.MeshStandardMaterial({ color: "#c2ccdd", roughness: 0.3, metalness: 0.45 });
+const helmet = (p: THREE.Object3D, s = 1, red = false) => {
+  const g = add(p, new THREE.Group()), steel = new THREE.MeshStandardMaterial(red ? { color: "#e0141e", emissive: "#c00812", emissiveIntensity: 0.75, roughness: 0.18, metalness: 0.3 } : { color: "#c2ccdd", roughness: 0.3, metalness: 0.45 });
   const dome = add(g, new THREE.Mesh(new THREE.SphereGeometry(0.95, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), steel), 0, 0.1, 0); dome.castShadow = true;
   const inside = new THREE.Mesh(new THREE.SphereGeometry(0.9, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#07070c", side: THREE.BackSide })); add(g, inside, 0, 0.1, 0);
   add(g, new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.13, 10, 32), M("#e8b040", 0.4)), 0, 0.1, 0).rotation.x = Math.PI / 2;
@@ -258,7 +258,7 @@ vfx.add("scarecrows", (p) => {
 });
 /** a giant empty helmet for the reveal */
 vfx.add("bighelmet", (p) => {
-  const root = new THREE.Group(), h = helmet(root, p.scale ?? 2);
+  const root = new THREE.Group(), h = helmet(root, p.scale ?? 2, !!p.red);
   return fx((f) => {
     const u = Math.max(0, f - (p.at ?? 0)), a = (p.from as V), b = (p.to as V), dur = p.dur ?? 30, k = clamp(u / dur);
     h.position.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + Math.sin(k * Math.PI) * (p.arc ?? 4), a[2] + (b[2] - a[2]) * k);
@@ -380,3 +380,29 @@ look("AK_NIGHT", sky("#070c24", "#2a3a70", "#4a5a98", 0.25), "#1c2752", 0.006, [
 look("AK_IN", sky("#1a1210", "#2a1c16", "#2a1c16", 0), "#1f140e", 0.008, ["#ffd9b8", "#4a3428", 1.25], ["#ffd2a0", 1.4, [-0.3, 0.8, 0.7]]);
 look("AK_DAWN", sky("#35427e", "#ffb27a", "#ffd0b0", 0.4), "#d89a86", 0.0042, ["#cfd4ff", "#70505a", 1.2], ["#ffc08a", 2.3, [0.5, 0.5, 0.7]]);
 look("AK_GOLD", sky("#5c4a9a", "#ffb45e", "#ffe0b0", 0.45), "#eaa070", 0.004, ["#ffe6d0", "#805848", 1.25], ["#ffd090", 2.4, [-0.6, 0.55, 0.6]]);
+
+// cover: a huge fireball flying at the hero, the enemy army small on the horizon
+set("ak_cover", (s) => {
+  const glow = (c: string, x: number, y: number, z: number, size: number) => {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256; const g = cv.getContext("2d")!, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, c); gr.addColorStop(0.45, c + "66"); gr.addColorStop(1, c + "00"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); sp.scale.setScalar(size); add(s, sp, x, y, z);
+  };
+  for (let i = 0; i < 90; i++) B(s, 0.09, 0.09, 0.09, "#ffffff", (hash01(i, 1) - 0.5) * 40, 6 + hash01(i, 2) * 24, -30, 1);
+  ground(s, "#2b2250", -0.5, 4);
+  glow("#1a6cff", -2.4, 4.6, 1, 9);
+  const c = new THREE.Vector3(1.75, 4.5, 3.5), ball = (r: number, color: string, k: number, o = c, op = 1) => {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), transparent: op < 1, opacity: op, fog: false, toneMapped: false })); add(s, m, o.x, o.y, o.z); return m;
+  };
+  glow("#ff2a10", c.x, c.y, c.z - 0.5, 6.4);
+  // tail streaming away up and to the right, then the hot core facing the hero
+  for (let i = 1; i <= 26; i++) { const t = i / 26, o = new THREE.Vector3(c.x + t * 2.6 + (hash01(i, 7) - 0.5) * 0.7, c.y + t * 0.75 + (hash01(i, 8) - 0.5) * 0.7, c.z - t * 1.5); ball(0.95 * (1 - t) + 0.12, i % 3 ? "#ff3b10" : "#ff9a1a", 1, o, 0.75 - t * 0.4).rotation.set(i, i * 2, 0); }
+  ball(1.25, "#e5180c", 1); ball(1.0, "#ff5a12", 1, c.clone().add(new THREE.Vector3(-0.18, -0.06, 0.45))); ball(0.68, "#ffb41f", 1, c.clone().add(new THREE.Vector3(-0.32, -0.1, 0.8))); ball(0.34, "#fff3b0", 1, c.clone().add(new THREE.Vector3(-0.45, -0.14, 1.15)));
+  for (let i = 0; i < 22; i++) B(s, 0.14, 0.14, 0.14, "#ffc23a", c.x - 0.6 + hash01(i, 3) * 4, c.y - 1.5 + hash01(i, 4) * 2.4, c.z + (hash01(i, 5) - 0.5) * 2, 1.8).rotation.set(i, i, i);
+  add(s, new THREE.PointLight("#ff5a20", 24, 18, 1.5), c.x, c.y - 1.2, c.z + 0.6);
+  add(s, new THREE.PointLight("#3a9bff", 40, 20, 1.5), -6, 7, 6);
+  add(s, new THREE.PointLight("#ffffff", 8, 14, 1.5), -1, 1.5, 11);
+  return [];
+});
+look("AK_COVER", sky("#070b2e", "#c4478a", "#e070a8", 0.3), "#5a2a6a", 0.004, ["#c8d4ff", "#3a2850", 1.3], ["#ffffff", 1.5, [0.2, 0.7, 0.9]]);
+clips.add("cover", { tracks: { "R.shoulderPitch": [{ f: 0, v: 115 }], "R.shoulderRoll": [{ f: 0, v: 6 }], "L.shoulderRoll": [{ f: 0, v: 10 }], headYaw: [{ f: 0, v: 14 }], headRoll: [{ f: 0, v: -6 }] } });

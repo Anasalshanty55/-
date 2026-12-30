@@ -54,5 +54,8 @@ export const khttafBody = (lean: THREE.Group, hips: THREE.Group[]) => {
   box(1.9, 0.7, 0.55, "#eef0f4", 0, 3.85, -0.68, lean);              // hood lying on the back
   box(2.04, 0.1, 1.04, "#cfe4ff", 0, 4.02, 0, lean);
   for (const x of [-0.3, 0.3]) { box(0.09, 0.95, 0.06, "#1668ff", x, 3.42, 0.53, lean); box(0.15, 0.2, 0.09, "#1668ff", x, 2.9, 0.54, lean); }
-  for (const h of hips) box(1.04, 0.2, 1.12, "#f4f6fa", 0, -1.92, 0.04, h);
+  for (const h of hips) {   // blue sneakers on white soles, a step proud of the trouser leg
+    const blue = box(1.06, 0.46, 1.2, "#1668ff", 0, -1.62, 0.1, h); (blue.material as THREE.MeshStandardMaterial).emissive.set("#0a3fc0");
+    box(1.12, 0.17, 1.28, "#f4f6fa", 0, -1.93, 0.1, h);
+  }
 };
