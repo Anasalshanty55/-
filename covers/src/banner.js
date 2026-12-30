@@ -63,16 +63,16 @@ function hero(){let s='';
 const spark=(x,y,r,c='#ffd814',w=9)=>P(`M${x} ${y-r} Q${x+r*.12} ${y-r*.12} ${x+r} ${y} Q${x+r*.12} ${y+r*.12} ${x} ${y+r} Q${x-r*.12} ${y+r*.12} ${x-r} ${y} Q${x-r*.12} ${y-r*.12} ${x} ${y-r}Z`,c,w);
 const dash=(x,y,a,len=54,w=20)=>`<g transform="translate(${x} ${y}) rotate(${a})">`+P(`M0 ${-w*.25} L${len} ${-w/2} Q${len+w*.7} 0 ${len} ${w/2} L0 ${w*.25}Z`,'#ffd814',8)+`</g>`;
 function bg(){let s=`<rect width="2560" height="1440" fill="url(#bg)"/><ellipse cx="820" cy="700" rx="420" ry="420" fill="url(#cool)"/>
- <path d="M1600 0 H2560 V1440 H920Z" fill="url(#org)"/><clipPath id="oc"><path d="M1600 0 H2560 V1440 H920Z"/></clipPath><ellipse cx="1660" cy="720" rx="660" ry="480" fill="url(#warm)" clip-path="url(#oc)"/>
- <path d="M1600 0 L920 1440" stroke="#ffd23f" stroke-width="16" style="filter:drop-shadow(0 0 22px #ffb000)"/><path d="M1552 0 L872 1440" stroke="#4fb4ff" stroke-width="7" opacity=".8"/>`;
+ <path d="M1628 0 H2560 V1440 H948Z" fill="url(#org)"/><clipPath id="oc"><path d="M1628 0 H2560 V1440 H948Z"/></clipPath><ellipse cx="1660" cy="720" rx="660" ry="480" fill="url(#warm)" clip-path="url(#oc)"/>
+ <path d="M1628 0 L948 1440" stroke="#ffd23f" stroke-width="16" style="filter:drop-shadow(0 0 22px #ffb000)"/><path d="M1580 0 L900 1440" stroke="#4fb4ff" stroke-width="7" opacity=".8"/>`;
  // diagonal streaks
  [[-200,90,.07],[120,34,.10],[420,150,.05],[820,30,.09],[1100,110,.05],[1480,46,.10],[1760,170,.06],[2140,40,.12],[2320,120,.07],[2700,70,.09]].forEach(([x,w,a])=>s+=P(`M${x+820} 0 h${w} L${x+w-20} 1440 h${-w}Z`,'#fff',0,O,`opacity="${a}"`));
  for(let i=0;i<70;i++){const r=n=>{const v=Math.sin((i+1)*n)*43758.5;return v-Math.floor(v)};s+=`<circle cx="${r(12.9)*2560}" cy="${r(78.2)*1440}" r="${1.5+r(3.7)*4}" fill="#fff" opacity="${.15+r(5.1)*.4}"/>`}
  return s}
 // speed trail behind the hero
 const trail=()=>[[640,26,'#7fd0ff',560],[696,60,'#2f8bff',900],[760,44,'#ff8a1f',1000],[816,70,'#ffd23f',760],[868,48,'#ff7a12',920],[890,26,'#7fd0ff',700],[730,12,'#fff',640],[845,12,'#fff',560]]
- .map(([y,h,c,len],i)=>`<linearGradient id="tr${i}" gradientUnits="userSpaceOnUse" x1="690" x2="${720-len}" y1="0" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".2" stop-color="${c}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`+
-  P(`M690 ${y-h/2} Q${720-len*.5} ${y-h*.25} ${720-len} ${y+40} Q${720-len*.5} ${y+h*.3} 690 ${y+h/2}Z`,`url(#tr${i})`,0,O,`style="filter:drop-shadow(0 0 10px ${c})"`)).join('');
+ .map(([y,h,c,len],i)=>`<linearGradient id="tr${i}" gradientUnits="userSpaceOnUse" x1="690" x2="${720-len*1.15}" y1="0" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".2" stop-color="${c}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`+
+  P(`M690 ${y-h/2} Q${720-len*.55} ${y-h*.25} ${720-len*1.15} ${y+40} Q${720-len*.55} ${y+h*.3} 690 ${y+h/2}Z`,`url(#tr${i})`,0,O,`style="filter:drop-shadow(0 0 10px ${c})"`)).join('');
 
 function word(){const T=(x,y,fill,sw,sc,ex='')=>`<text x="${x}" y="${y}" text-anchor="middle" direction="rtl" font-family="LZ" font-size="420" fill="${fill}" ${sw?`stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round"`:''} ${ex}>اشترك</text>`;
  let s=T(0,0,'#ff8a1f',84,'#ff8a1f','style="filter:blur(30px)" opacity=".95"')+T(14,20,'#2f8bff',70,'#2f8bff','style="filter:blur(20px)" opacity=".8"');
@@ -90,7 +90,7 @@ ${lg('gl',[[0,'#fff',.85],[1,'#fff',.08]])}${lg('white',[[0,'#ffffff'],[.55,'#ee
 ${lg('glove',[[0,'#34314a'],[.5,'#100f1a'],[1,'#05040a']])}${lg('pant',[[0,'#3b374d'],[1,'#121018']])}${lg('pantD',[[0,'#282536'],[1,'#0c0b12']])}${lg('shoe',[[0,'#5a9bff'],[1,'#0f43c4']])}
 <linearGradient id="word" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-280" y2="90"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#bcc8f0"/></linearGradient>
 <linearGradient id="ext" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-200" y2="120"><stop offset="0" stop-color="#ffa42a"/><stop offset="1" stop-color="#b8400c"/></linearGradient>
-</defs>${bg()}${word()}<g id="trail">${trail()}</g><g id="hero"><g transform="translate(0 -6)">${hero()}</g></g><g id="fx"></g></svg>`;
+</defs>${bg()}<g id="zoom" transform="translate(1280 719.5) scale(.85) translate(-1251 -720.5)">${word()}<g id="trail">${trail()}</g><g id="hero"><g transform="translate(0 -6)">${hero()}</g></g><g id="fx"></g></g></svg>`;
 document.fonts.load('420px LZ','اشترك').then(()=>{
  // fit the word into the right part of the safe area
  const w=document.getElementById('wordG');
@@ -102,6 +102,6 @@ document.fonts.load('420px LZ','اشترك').then(()=>{
  document.getElementById('fx').innerHTML=spark(1266,714,34)+dash(1240,672,-115,36,16)+dash(1266,760,45,30,14)+dash(1924,600,-62)+dash(1944,642,-30,40,18)+dash(1886,588,-92,32,16)+spark(1190,884,20,'#fff',6);
  // ?layer=hero|word : that layer alone on transparency, for measuring clearances
  const only=new URLSearchParams(location.search).get('layer');
- if(only){const svg=document.querySelector('svg');for(const el of [...svg.children])if(el.tagName!=='defs'&&el.id!==(only==='hero'?'hero':'wordG')&&!(only==='word'&&el.id==='fx'))el.remove();
+ if(only){const svg=document.querySelector('svg');for(const el of [...svg.children,...document.getElementById('zoom').children])if(el.tagName!=='defs'&&el.id!=='zoom'&&el.id!==(only==='hero'?'hero':'wordG')&&!(only==='word'&&el.id==='fx'))el.remove();
   svg.querySelectorAll('[style]').forEach(e=>e.removeAttribute('style'));if(only==='word')[...w.children].slice(0,2).forEach(e=>e.remove())}
  window.done=1});
