@@ -12,6 +12,7 @@ import { evalStep } from "../core/ease";
 import { programs, type Engine, type Stage } from "../Engine";
 import { applyLook, contactShadow, looks } from "../looks";
 import { sets } from "../sets";
+import "../sets/egypt";
 import { buildCrowd } from "../avatar/crowd";
 import { vfx } from "../vfx";
 import { hash01 } from "../core/rng";
@@ -92,10 +93,17 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     scene.add(built.object);
     return built;
   });
+  const index0 = index * 1.7;
   const update = (local: number) => {
     actors.forEach(({ av, a, at, blob, path }, ai) => {
       const [x, z, dist, heading] = at(local);
-      av.root.position.set(x, 0, z); av.root.rotation.y = heading; blob.position.set(x, 0.02, z);
+      let y = a.y ?? 0;
+      if (a.path && a.path.length > 1) for (let i = 1; i < a.path.length; i++) {
+        const p = a.path[i - 1], q = a.path[i], u = q.f === p.f ? 1 : Math.min(1, Math.max(0, (local - p.f) / (q.f - p.f)));
+        y = (p.y ?? a.y ?? 0) + ((q.y ?? a.y ?? 0) - (p.y ?? a.y ?? 0)) * u;
+        if (u < 1) break;
+      }
+      av.root.position.set(x, y, z); av.root.rotation.y = heading; blob.position.set(x, y + 0.02, z);
       const pose: Pose = {};
       for (const c of [...(a.clips ?? [])].sort((p, q) => p.at - q.at)) if (local >= c.at) {
         // a walker's steps follow the ground: the loop advances with the distance covered, not with time
@@ -110,9 +118,16 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       const blink = a.blink !== false && ((k + off) % period) < 3;
       // a travelling rig takes its steps from the distance covered, so the planted foot does not slide
       if (av instanceof Rig && path) av.walk(pose, path, local, (a.clips ?? []).find((c) => c.clip === "walk" || c.clip === "runLeaning")?.clip);
+      if (av instanceof Rig && !path) { // standing people breathe and look around, each on their own beat
+        const q = local * 0.09 + ai * 2.1 + index0;
+        pose.headYaw = (pose.headYaw ?? 0) + 7 * Math.sin(q * 0.7); pose.headRoll = (pose.headRoll ?? 0) + 3 * Math.sin(q);
+        pose.torsoRoll = 1.6 * Math.sin(q * 0.8); pose["L.shoulderRoll"] = 4 + 4 * Math.sin(q); pose["R.shoulderRoll"] = 4 + 4 * Math.sin(q + 1);
+      }
       av.setPose(pose);
       av.setExpression(a.faces?.length ? evalStep(a.faces, k) : "neutralTalk", // rigs map unknown names to "normal"
          mouth || blink || a.look ? { mouth, blink, look: a.look } : undefined);
+      const act = [...(a.acts ?? [])].reverse().find((q) => local >= q.f);
+      if (act && av instanceof Rig) av.act(act.v, local - act.f, act.dir);
     });
     evalCamera(camera, spec.camera, local, seed);
     for (const c of crowds) c.update(local);

@@ -76,12 +76,12 @@ function wig(k, head, mat, trim, w, h, d) {
 }
 
 // ---- the licking tongue: a flat tapered tube from the mouth to the hand, rebuilt per lick frame
-function tongue(k, parent, mat, from, to, r) {
+function tongue(k, parent, mat, from, to, r, via) {
   const { THREE, V } = k, old = parent.getObjectByName('tongue');
   if (old) { parent.remove(old); old.traverse(o => o.geometry?.dispose()); }
   if (!to) return;
   const g = new THREE.Group(); g.name = 'tongue'; parent.add(g);
-  const mid = from.clone().lerp(to, .5).add(V(0, -.12, 0)), c = new THREE.QuadraticBezierCurve3(from, mid, to);
+  const mid = from.clone().lerp(to, .5).add(V(0, -.12, 0)), c = via ? new THREE.CatmullRomCurve3([from, ...via, to], false, 'centripetal') : new THREE.QuadraticBezierCurve3(from, mid, to);
   g.userData.keep = true;
   const tg = new THREE.TubeGeometry(c, 24, 1, 16), p = tg.attributes.position;
   for (let i = 0; i <= 24; i++) {
@@ -394,6 +394,8 @@ export function createOldCook(THREE, opts = {}) {
     dress({ hips, torso, head, tor }) {
       const { loft, loop, slab, ball, tube, capsule, cyl } = k;
       // apron: a front shell that follows the belly, straps, pocket, stains, spoon
+      // bright blue neckerchief so he never reads as one of the brown guards
+      const scarf = k.cloth(0x1f8fe0, .25); loop(tor, 1.82, .17, scarf, torso, .03); k.cone(.34, .7, scarf, torso, 0, 1.52, .72, Math.PI);
       const front = (y) => .72 + .3 * Math.exp(-(((y - .5) / .6) ** 2));
       const PIV = .32, lower = k.group(torso, 0, PIV, 0); lower.name = 'apron';
       const sheet = (y0, y1, parent, dy) => {
@@ -508,19 +510,20 @@ export function createCroc(THREE, opts = {}) {
   /** frames 0..3: raise the hand, tongue out, touch, drag up */
   function lick(i, s = 1, base = {}) {
     const rot = new THREE.Euler([.3, .42, .52, .26][i], 0, 0);
-    const palm = V(s * .35, [-.95, -.75, -.68, -.8][i], [2.6, 2.6, 2.5, 2.5][i]).applyEuler(rot).add(head.position);
+    const palm = V(s * .3, [-1.05, -.95, -.9, -.98][i], [2.5, 2.55, 2.5, 2.5][i]).applyEuler(rot).add(head.position);
     const sho = V(s * .92, 1.4, .25), Q = e => new THREE.Euler(...e);
     const fk = ([pitch, roll, ex]) => V(0, -.96, 0).applyEuler(Q([-ex, 0, 0])).add(V(0, -.85, 0)).applyEuler(Q([-pitch, 0, s * roll])).add(sho);
     const [pitch, roll, ex] = solve(fk, palm, [1.2, 0, .8], [[-.2, 2.4], [-.9, .9], [0, 2.2]]);
     setPose({ ...base, [s > 0 ? 'armL' : 'armR']: { pitch, roll, elbow: [ex, 0] }, head: [rot.x, 0, 0] });
-    face(i ? 'normal' : 'smug', { mouth: false }); jaw.rotation.x = [.1, .4, .46, .4][i]; upper.rotation.x = -.06;
+    face(i ? 'normal' : 'smug', { mouth: false }); jaw.rotation.x = [.1, .24, .28, .22][i]; upper.rotation.x = -.06;
     lids.forEach(({ lid }) => lid.rotation.set(i ? 1.55 : .75, 0, 0));
     if (i) {
       ownTongue.visible = false;
       const hp = fk([pitch, roll, ex]).sub(head.position).applyQuaternion(new THREE.Quaternion().setFromEuler(rot).invert());
-      const mouth = V(0, -.3, 1.95), dir = hp.clone().sub(mouth).normalize();
-      const tip = i === 1 ? mouth.clone().lerp(hp, .55).add(V(0, -.2, 0)) : hp.clone().addScaledVector(dir, -.2).add(V(0, [0, 0, -.1, .3][i], 0));
-      tongue(k, head, M.tongue, mouth, tip, .3);
+      const onJaw = z => V(0, .08, z).applyEuler(jaw.rotation).add(jaw.position);
+      const mouth = onJaw(.5), dir = hp.clone().sub(onJaw(2.2)).normalize();
+      const tip = i === 1 ? onJaw(2.2).lerp(hp, .5) : hp.clone().addScaledVector(dir, -.18).add(V(0, [0, 0, -.08, .18][i], 0));
+      tongue(k, head, M.tongue, mouth, tip, .2, [onJaw(1.4), onJaw(2.25)]);
     }
   }
   setPose(opts.pose); face(opts.expression || 'normal');

@@ -15,6 +15,8 @@ export const legAt = (p: number, odd: number, A: number) => {
   return { a: stance ? Math.asin(Math.sin(A) * (1 - 2 * u)) : -A + 2 * A * smooth(u), stance, up: stance ? 0 : Math.sin(Math.PI * u) };
 };
 
+const knee = (kind: string, l: { up: number; stance: boolean }, m: number) => m * (kind === "run" ? (l.stance ? 22 : 18 + 100 * l.up) : 40 * l.up);
+
 /** position on a path at frame f; while a segment moves, `seg` says how far along it is */
 export const pathAt = (path: PathKey[], f: number) => {
   let x = path[0].pos[0], z = path[0].pos[1], head = 0, seg: { d: number; len: number } | null = null;
@@ -37,6 +39,9 @@ export const gaitPose = (kind: string, d: number, len: number, leg = 2): Record<
   return {
     "L.hipPitch": L.a / R + lean, "R.hipPitch": Rr.a / R + lean, "L.hipLift": L.up * g.lift * m, "R.hipLift": Rr.up * g.lift * m,
     "L.shoulderPitch": g.fwd * m - (g.arm * m * L.a) / A, "R.shoulderPitch": g.fwd * m - (g.arm * m * Rr.a) / A,
-    torsoPitch: lean, headPitch: -lean * 0.6, rootY: leg * (Math.cos(st.a) - Math.cos(lean * R)), rootZ: -leg * Math.sin(lean * R),
+    torsoPitch: kind === "run" ? lean * 1.4 : lean, headPitch: -lean * 0.6, rootZ: -leg * Math.sin(lean * R),
+    // knees in degrees (shin goes back); a run also leaves the ground near the end of every step
+    "L.knee": knee(kind, L, m), "R.knee": knee(kind, Rr, m),
+    rootY: leg * (Math.cos(st.a) - Math.cos(lean * R)) + (kind === "run" ? 0.5 * m * Math.max(0, Math.sin((Math.PI * (p - Math.floor(p) - 0.5)) / 0.5)) : 0),
   };
 };

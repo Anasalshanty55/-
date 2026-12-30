@@ -21,7 +21,11 @@ export const actorSpec = z.object({
   /** face decal swaps: the expression shown from local frame f on */
   faces: z.array(z.object({ f: z.number(), v: z.string() }).strict()).optional(),
   /** travel across the ground: positions at local frames (linear in between). Walk and run clips step in time with the distance covered */
-  path: z.array(z.object({ f: z.number(), pos: z.tuple([z.number(), z.number()]) }).strict()).optional(),
+  path: z.array(z.object({ f: z.number(), pos: z.tuple([z.number(), z.number()]), y: z.number().optional() }).strict()).optional(),
+  /** height of the ground under the feet (studs), for actors on a ramp or a roof */
+  y: z.number().optional(),
+  /** acted gestures (rig: characters), each from local frame f until the next one: see Rig.act */
+  acts: z.array(z.object({ f: z.number(), v: z.string(), dir: z.number().optional() }).strict()).optional(),
   /** local frame ranges in which this character is speaking: the mouth moves */
   talk: z.array(z.tuple([z.number(), z.number()])).optional(),
   /** where the eyes look, as an offset of the pupils (x: + = to the viewer's right, y: + = down; about -0.05..0.05) */
@@ -30,7 +34,7 @@ export const actorSpec = z.object({
   blink: z.boolean().optional(),
   contactShadow: z.number().min(0).max(1).optional(),
   /** item carried: right hand; "hat" sits on the head, "pot" uses both hands, "shield" the left (all but spear need a rig: character) */
-  prop: z.enum(["spear", "packet", "pot", "brush", "hat", "shield"]).optional(),
+  prop: z.enum(["spear", "packet", "pot", "brush", "hat", "shield", "spearShield", "scrubber", "logs"]).optional(),
   propColor: z.string().optional(),
 }).strict();
 
