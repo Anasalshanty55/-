@@ -81,12 +81,15 @@ fx = np.tanh(fx / 0.45) * 0.45                       # loud effects are squashed
 # duck music and effects while the voice speaks, and report the measured gap
 k = int(0.05 * SR); env = np.sqrt(np.convolve(voice ** 2, np.ones(k) / k, mode="same"))
 speak = (env > 0.04).astype(np.float32); hold = int(0.25 * SR); speak = np.clip(np.convolve(speak, np.ones(hold) / hold, mode="same") * 2, 0, 1)
+h = int(0.02 * SR); w15 = int(0.15 * SR) // h   # hold the dip 150 ms around every word so onsets ("boom") are never masked
+blk = speak[: n // h * h].reshape(-1, h).max(1); blk = np.max([np.roll(blk, k) for k in range(-w15, w15 + 1)], axis=0)
+speak = np.maximum(speak, np.pad(np.repeat(blk, h), (0, n - len(blk) * h))).astype(np.float32)
 under = (bed + fx) * (1 - speak * 0.5)
 on = speak > 0.9
 gap = 20 * np.log10(np.sqrt((voice[on] ** 2).mean()) / np.sqrt((under[on] ** 2).mean() + 1e-12))
 j = int(0.5 * SR); ref = np.sqrt(np.convolve(voice ** 2, np.ones(j) / j, mode="same"))   # voice level around each moment
 ur = np.sqrt(np.convolve(under ** 2, np.ones(k) / k, mode="same") + 1e-12)
-cap = np.where(speak > 0.3, np.maximum(ref, 0.06) * 10 ** (-24 / 20), 1.0)
+cap = np.where(speak > 0.3, np.maximum(ref, 0.06) * 10 ** (-28 / 20), 0.25 * 10 ** (-18 / 20))   # gaps: effects stay light
 g = np.minimum(1.0, cap / ur); q = int(0.04 * SR); g = np.convolve(g, np.ones(q) / q, mode="same"); under = under * g
 gap = 20 * np.log10(np.sqrt((voice[on] ** 2).mean()) / np.sqrt((under[on] ** 2).mean() + 1e-12))
 w = SR // 2; per = [20 * np.log10(np.sqrt((voice[i:i + w] ** 2).mean() / ((under[i:i + w] ** 2).mean() + 1e-12))) for i in range(0, n - w, w) if on[i:i + w].mean() > 0.9]

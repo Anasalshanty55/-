@@ -4,7 +4,7 @@ B=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/ch
 FF=$(.venv/bin/python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")
 mkdir -p ../chunks
 python3 -c "import json;d=json.load(open('projects/akher/shots.json'));d.pop('audio');json.dump(d,open('../chunks/props.json','w'),ensure_ascii=False)"
-TOTAL=4452; STEP=636
+TOTAL=$(python3 -c "import json;print(sum(s['frames'] for s in json.load(open('projects/akher/shots.json'))['shots']['shots']))"); STEP=636
 : > ../chunks/list.txt
 for a in $(seq 0 $STEP $((TOTAL-1))); do
   b=$((a+STEP-1)); f=../chunks/c$a.mp4

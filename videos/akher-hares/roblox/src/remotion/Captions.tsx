@@ -40,7 +40,7 @@ const One: React.FC<{ c: Caption; frame: number }> = ({ c, frame }) => {
     </div>
   );
   if (c.k === "slam") return (
-    <div style={{ ...row, top: 1380, transform: `scale(${interpolate(t, [0, 5, 9], [2.2, 0.92, 1], { extrapolateRight: "clamp" })}) rotate(${-5 + Math.max(0, 8 - t) * Math.sin(t * 2)}deg)` }}>
+    <div style={{ ...row, top: 1480, transform: `scale(${interpolate(t, [0, 5, 9], [2.2, 0.92, 1], { extrapolateRight: "clamp" })}) rotate(${-5 + Math.max(0, 8 - t) * Math.sin(t * 2)}deg)` }}>
       <div style={{ fontFamily: "Lale", fontSize: 150, color: "#ffd23f", ...stroke(26), textShadow: "0 12px 0 #c8202c" }}>{c.w}</div>
     </div>
   );
@@ -67,9 +67,9 @@ const One: React.FC<{ c: Caption; frame: number }> = ({ c, frame }) => {
     </div>
   );
   if (c.k === "slogan") return (
-    <div style={{ ...row, top: 330, flexDirection: "column", alignItems: "center", transform: `scale(${s})` }}>
-      <div style={{ fontFamily: "Lale", fontSize: 190, color: "#fff", ...stroke(26), textShadow: "0 12px 0 #1668ff" }}>خطّاف</div>
-      <div style={{ fontFamily: "Lale", fontSize: 92, color: "#ffd23f", background: "#c8202c", borderRadius: 20, padding: "6px 40px 16px", ...stroke(10) }}>{c.w}</div>
+    <div style={{ ...row, top: 180, flexDirection: "column", alignItems: "center", transform: `scale(${s})` }}>
+      <div style={{ fontFamily: "Lale", fontSize: 160, color: "#fff", ...stroke(26), textShadow: "0 12px 0 #1668ff" }}>خطّاف</div>
+      <div style={{ fontFamily: "Lale", fontSize: 80, color: "#ffd23f", background: "#c8202c", borderRadius: 20, padding: "6px 40px 16px", ...stroke(10) }}>{c.w}</div>
     </div>
   );
   if (c.k === "cover") {
@@ -77,7 +77,7 @@ const One: React.FC<{ c: Caption; frame: number }> = ({ c, frame }) => {
     const d = (n: number, col: string) => Array.from({ length: n }, (_, i) => `0 ${i + 1}px 0 ${col}`).join(",");
     return (
       <div style={{ position: "absolute", top: 180, width: 1080, direction: "rtl", textAlign: "center", fontFamily: "Lale", transform: "perspective(1400px) rotateY(-9deg) rotate(-5deg)" }}>
-        <div style={{ fontSize: 190, color: "#fff", ...stroke(22), textShadow: d(14, "#2a2f66") }}>{a}</div>
+        <div style={{ fontSize: 160, color: "#fff", ...stroke(22), textShadow: d(14, "#2a2f66") }}>{a}</div>
         <div style={{ position: "relative", marginTop: -20 }}>
           <svg width="1000" height="270" viewBox="0 0 1000 270" preserveAspectRatio="none" style={{ position: "absolute", left: 40, top: 30 }}>
             <path d="M40 60 L180 35 L420 48 L700 20 L975 45 L940 90 L992 120 L950 150 L968 215 L720 232 L470 220 L230 250 L22 225 L62 180 L8 140 L50 112 Z" fill="#d7141f" />
@@ -89,7 +89,7 @@ const One: React.FC<{ c: Caption; frame: number }> = ({ c, frame }) => {
   }
   // sub: a short phrase, the word being said lights up and lifts
   return (
-    <div style={{ ...row, top: 1450, padding: "0 60px", width: 960, flexWrap: "wrap", columnGap: 22, transform: `scale(${pop(t, 5) * 0.3 + 0.7})` }}>
+    <div style={{ ...row, top: 1540, padding: "0 60px", width: 960, flexWrap: "wrap", columnGap: 22, transform: `scale(${pop(t, 5) * 0.3 + 0.7})` }}>
       {(c.words ?? [[c.w, c.f]]).map(([w, f], i, a) => {
         const on = frame >= f && (i + 1 >= a.length || frame < a[i + 1][1]);
         return <span key={i} style={{ fontFamily: "Alex", fontSize: 72, lineHeight: 1.45, color: on ? "#ffd23f" : "#fff", transform: on ? "translateY(-8px) scale(1.08)" : "none", ...stroke(16), textShadow: "0 7px 0 rgba(0,0,0,.45)" }}>{w}</span>;
