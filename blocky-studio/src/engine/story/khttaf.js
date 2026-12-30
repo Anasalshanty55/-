@@ -265,7 +265,7 @@ export function createKhttaf(THREE, opts = {}) {
   mesh(new THREE.SphereGeometry(1.01, 128, 96), headMat, head).receiveShadow = false;
   mesh(new THREE.CylinderGeometry(.34, .38, .4, 32), M.skin, torso, V(0, 2.0, 0));
 
-  function setExpression(name) {
+  function setExpression(name, o = {}) {
     const g = face.getContext('2d'), d = FW / 360;
     g.fillStyle = '#000'; g.fillRect(0, 0, FW, FH);
     g.save(); g.translate(FW * .25, FH / 2); g.scale(d, d); // units = degrees, (0,0) = face centre, +y down
@@ -282,13 +282,15 @@ export function createKhttaf(THREE, opts = {}) {
     };
     const arc = s => { g.lineWidth = 5.6; g.beginPath(); g.moveTo(s * X - 11, Y + 5); g.quadraticCurveTo(s * X, Y - 17, s * X + 11, Y + 5); g.stroke(); };
     for (const s of [-1, 1]) {
-      if (name === 'normal') eye(s, 11.5, 14.5);
+      if (o.blink) { g.lineWidth = 5.6; g.beginPath(); g.moveTo(s * X - 11, Y + 1); g.quadraticCurveTo(s * X, Y + 7, s * X + 11, Y + 1); g.stroke(); }
+      else if (name === 'normal') eye(s, 11.5, 14.5);
       else if (name === 'cool') eye(s, 13.5, 13.5, .36, .42);
       else if (name === 'shocked') eye(s, 13.5, 19, 0, 0, -3);
       else if (name === 'sad') eye(s, 12.5, 13, .34, -.4, 2);
       else arc(s);
     }
     const red = '#f0364a';
+    if (o.mouth) { g.fillStyle = red; g.beginPath(); g.ellipse(0, 24, 7.5, 5.5, 0, 0, Math.PI * 2); g.fill(); g.restore(); faceTex.needsUpdate = true; return; }
     if (name === 'laugh') { g.fillStyle = red; g.beginPath(); g.moveTo(-13, 17); g.quadraticCurveTo(0, 20, 13, 17); g.quadraticCurveTo(11, 36, 0, 36); g.quadraticCurveTo(-11, 36, -13, 17); g.fill(); g.fillStyle = '#ff8a94'; g.beginPath(); g.ellipse(0, 31.5, 6, 3, 0, 0, Math.PI * 2); g.fill(); }
     if (name === 'shocked') { g.fillStyle = red; g.beginPath(); g.ellipse(0, 27, 5, 7, 0, 0, Math.PI * 2); g.fill(); }
     if (name === 'happy') { g.strokeStyle = red; g.lineWidth = 3.6; g.beginPath(); g.moveTo(-8, 21); g.quadraticCurveTo(0, 29, 8, 21); g.stroke(); }

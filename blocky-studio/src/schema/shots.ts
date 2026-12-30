@@ -29,8 +29,8 @@ export const actorSpec = z.object({
   /** false = never blink (default: blinks every 2.5 to 4 seconds) */
   blink: z.boolean().optional(),
   contactShadow: z.number().min(0).max(1).optional(),
-  /** item carried in the right hand */
-  prop: z.enum(["spear"]).optional(),
+  /** item carried: right hand; "hat" sits on the head, "pot" uses both hands, "shield" the left (all but spear need a rig: character) */
+  prop: z.enum(["spear", "packet", "pot", "brush", "hat", "shield"]).optional(),
   propColor: z.string().optional(),
 }).strict();
 

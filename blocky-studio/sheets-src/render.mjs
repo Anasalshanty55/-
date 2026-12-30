@@ -13,7 +13,7 @@ body{margin:0;overflow:hidden;font-family:Cairo,sans-serif}canvas{position:absol
 const types = { '.js': 'text/javascript', '.woff2': 'font/woff2' };
 const browser = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const v of process.argv.slice(2)) {
-  const size = { cast: [2400, 1900], faces: [2350, 2100], poses: [2400, 2250] }[v];
+  const size = { cast: [2400, 1900], faces: [2350, 2430], poses: [2400, 2250], lick: [2400, 1620] }[v];
   const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 2 });
   page.on('pageerror', e => console.log('PAGE', e.message));
   page.on('console', m => m.type() === 'error' && console.log('CONSOLE', m.text()));

@@ -43,6 +43,8 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     av.root.position.set(a.pos[0], 0, a.pos[1]);
     av.root.rotation.y = THREE.MathUtils.degToRad(a.yaw ?? 0);
     scene.add(av.root);
+    if (a.prop && av instanceof Rig) av.hold(a.prop);
+    else if (a.prop && a.prop !== "spear") throw new Error(`shot ${spec.id}: prop "${a.prop}" needs a rig: character`);
     if (a.prop === "spear" && av instanceof Avatar) {
       // a pole standing on the ground beside the hand, with a small square flag (the arm stays down in the reference)
       const hand = av.handAnchor("R"), g = new THREE.Group();

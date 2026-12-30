@@ -5,7 +5,7 @@ import { createKhttaf } from '../src/engine/story/khttaf.js';
 import * as C from '../src/engine/story/cast3d.js';
 
 const view = new URLSearchParams(location.search).get('view') || 'cast';
-const [W, H] = { cast: [2400, 1900], faces: [2350, 2100], poses: [2400, 2250] }[view];
+const [W, H] = { cast: [2400, 1900], faces: [2350, 2430], poses: [2400, 2250], lick: [2400, 1620] }[view];
 await document.fonts.load('900 40px Cairo', 'خطاف');
 const { fg, makeScene, contact } = studio(W, H, document.getElementById('fg'));
 fg.setScissorTest(true);
@@ -30,6 +30,8 @@ function figure(x, y, w, h, k, { rot = -.25, cy = 4.4, height = 9.4, after, shad
 const stand = { armL: { roll: .12 }, armR: { roll: .12 } };
 const guardSpear = (k) => hold(k, -1, C.PROPS.spear(THREE), [0, 0, 0], [0, -.2, .15]);
 const guardPose = { armR: { roll: .22, elbow: [.9, 0] }, armL: { roll: .12 } };
+const shieldPose = { armR: { roll: .22, elbow: [.9, 0] }, armL: { roll: .3, elbow: [.9, 0] } };
+const shieldSpear = k => { guardSpear(k); hold(k, 1, C.PROPS.shield(THREE), [0, 0, 0], [.15, -.2, .4]); };
 const cookPose = { armR: { roll: .3, elbow: [.9, 0] }, armL: { roll: .15 } };
 const brush = (k) => { const t = hold(k, -1, C.PROPS.toothbrush(THREE), [0, 0, .12]); t.scale.setScalar(1.15); };
 
@@ -68,6 +70,9 @@ if (view === 'faces') {
     names.forEach(([n, ar], i) => { figure(30 + i * 345, 100 + j * 328, 335, 320, make(n), { rot: -.15, shadow: false, ...view_ }); if (j === 0) label(ar, 30 + i * 345 + 167, 45, 40); });
     label(who, 30 + 6 * 345 + 120, 100 + j * 328 + 130, 40);
   });
+  [['normal', { blink: true }, 'يرمش'], ['normal', { mouth: true }, 'يتكلم'], ['happy', { mouth: true }, 'يتكلم فرحان'], ['cool', { mouth: true }, 'يتكلم معصّب'], ['shocked', { blink: true }, 'يرمش مصدوم'], ['sad', { mouth: true }, 'يتكلم زعلان']].forEach(([n, o, ar], i) => {
+    const k = kh(); k.setExpression(n, o); figure(30 + i * 345, 2070, 335, 320, k, { rot: -.15, shadow: false, cy: 5.15, height: 3.5 }); label(ar, 30 + i * 345 + 167, 2370, 34);
+  });
 }
 
 if (view === 'poses') {
@@ -80,17 +85,23 @@ if (view === 'poses') {
     ['يجري', () => kh({ expression: 'shocked', pose: { armL: { pitch: -.8, elbow: [1.2, 0] }, armR: { pitch: 1.1, elbow: [1.2, 0] }, legL: { pitch: .8 }, legR: { pitch: -.7 }, torso: [.22, 0, 0] } }), { rot: -1.2, shadow: false }],
     ['شايل القدر', () => kh({ pose: { armL: { pitch: .7, elbow: [.9, -.2], hand: 'open' }, armR: { pitch: .7, elbow: [.9, .2], hand: 'open' } } }), { rot: -.35, after: (k, s) => { const p = C.PROPS.pot(THREE); p.position.set(0, 2.45, 1.75); p.scale.setScalar(1.25); k.group.add(p); } }],
     ['الفرعون قاعد', () => C.createPharaoh(THREE, { expression: 'normal', pose: { legL: { pitch: 1.57, yaw: .35 }, legR: { pitch: 1.57, yaw: .35 }, armL: { pitch: .45, roll: .25 }, armR: { pitch: .45, roll: .25 } } }), { cy: 3.0, height: 8.6, rot: -.55 }],
-    ['يلحس يده', () => C.createPharaohOrange(THREE, { expression: 'lick', pose: { armR: { pitch: 1.0, roll: -.6, elbow: [2.0, 0], hand: 'open' }, armL: { roll: .15 }, head: [.1, -.15, .08] } })],
+    ['يلحس يده', () => { const k = C.createPharaohOrange(THREE); k.lick(3); return k; }, { rot: -1.5 }],
     ['يشاور ويصرخ', () => C.createPharaoh(THREE, { expression: 'angry', pose: { armR: { pitch: 1.5, roll: .15, hand: 'point' }, armL: { roll: .7, elbow: [.1, -1.3] } } })],
     ['الوزير يوشوش', () => C.createVizier(THREE, { expression: 'shocked', pose: { armR: { pitch: .7, roll: .35, elbow: [2.1, 0], hand: 'open' }, armL: { roll: .12 }, torso: [.18, 0, -.06], head: [0, -.3, .12] } }), { rot: -.45 }],
-    ['الجيش', () => C.createGuard(THREE, { variant: 1, expression: 'angry', pose: guardPose }), { after: guardSpear }],
+    ['الجيش', () => C.createGuard(THREE, { variant: 1, expression: 'angry', pose: shieldPose }), { after: shieldSpear }],
     ['الجيش', () => C.createGuard(THREE, { variant: 2, expression: 'shocked', pose: guardPose }), { after: guardSpear }],
-    ['الجيش', () => C.createGuard(THREE, { variant: 3, expression: 'laugh', pose: { armL: { roll: 2.2 }, armR: { roll: 2.2 } } })],
-    ['الطباخ يهرب فرحان', () => C.createOldCook(THREE, { expression: 'laugh', pose: { armL: { pitch: -.6, roll: .9, hand: 'open' }, armR: { pitch: 1.2, roll: .7, hand: 'open' }, legL: { pitch: .75 }, legR: { pitch: -.65 }, torso: [.08, 0, 0] } }), { rot: -.5, shadow: false }],
-    ['التمساح يلحس يده', () => C.createCroc(THREE, { expression: 'happy', pose: { armR: { pitch: .4 }, armL: { pitch: 1.9, roll: -.1, elbow: [.9, 0] }, head: [.35, .1, 0] } }), { rot: -.8, cy: 3.0, height: 9.4, shadow: false, x0: 0 }],
+    ['الجيش', () => C.createGuard(THREE, { variant: 3, expression: 'laugh', pose: shieldPose }), { after: shieldSpear }],
+    ['الطباخ يهرب فرحان', () => C.createOldCook(THREE, { expression: 'laugh', pose: { armL: { pitch: -.7, roll: .7, hand: 'open' }, armR: { pitch: 1.2, roll: .7, hand: 'open' }, legL: { pitch: .85 }, legR: { pitch: -.8 }, torso: [.1, 0, 0], apron: [-.5, 0, .3] } }), { rot: -1.15, shadow: false }],
+    ['التمساح يلحس يده', () => { const k = C.createCroc(THREE); k.lick(3); return k; }, { rot: -1.0, cy: 2.8, height: 8.4, shadow: false, x0: .5 }],
     ['يدف القدر الفاضي', () => C.createCroc(THREE, { expression: 'smug', pose: { armL: { pitch: 1.1 }, armR: { pitch: 1.1 }, torso: [.2, 0, 0] } }), { rot: -.55, cy: 2.8, height: 9.6, shadow: false, x0: .3, after: (k) => { const p = C.PROPS.pot(THREE); p.position.set(0, .05, 3.1); p.scale.setScalar(1.3); k.group.add(p); } }],
   ];
   list.forEach(([name, make, o], i) => { const x = (i % 5) * w, y = 20 + Math.floor(i / 5) * 740; figure(x, y, w, h, make(), o); label(name, x + w / 2, y + h - 6, 36); });
+}
+if (view === 'lick') {
+  const w = 600, h = 740, steps = ['١ يطلّع يده', '٢ يمدّ لسانه', '٣ يلحس', '٤ يسحب لفوق'];
+  [['الفرعون', () => C.createPharaohOrange(THREE), { rot: -1.6 }], ['التمساح', () => C.createCroc(THREE), { rot: -1.05, cy: 2.8, height: 8.4, shadow: false, x0: .5 }]].forEach(([who, make, o], j) => {
+    steps.forEach((t, i) => { const k = make(); k.lick(i); const x = i * w, y = 30 + j * 765; figure(x, y, w, h, k, o); label(`${who}: ${t}`, x + w / 2, y + h - 14, 34); });
+  });
 }
 await document.fonts.ready;
 document.title = 'ready';

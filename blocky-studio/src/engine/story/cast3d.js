@@ -5,8 +5,106 @@ import { makeKit } from './kit.js';
 export const EXPRESSIONS = ['normal', 'happy', 'angry', 'shocked', 'sad', 'laugh', 'smug', 'lick']; // croc: 'happy' already sticks the tongue out
 let K; const kit = THREE => (K ||= makeKit(THREE));
 
+// ---- Egyptian cloth helpers
+/** material with horizontal two-colour stripes, `period` studs per pair; the geometry gets position-based uvs */
+function striped(k, c1, c2, period, o = {}) {
+  const { THREE } = k, c = document.createElement('canvas'); c.width = 4; c.height = 64;
+  const g = c.getContext('2d'), hex = n => '#' + n.toString(16).padStart(6, '0');
+  g.fillStyle = hex(c1); g.fillRect(0, 0, 4, 32); g.fillStyle = hex(c2); g.fillRect(0, 32, 4, 32);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16;
+  const m = k.soft(0xffffff, o.rim ?? .18, o.rough ?? .6, { map: t, side: THREE.DoubleSide }); m.userData.period = period; m.userData.stripes = true; return m;
+}
+function stripeUV(geo, period) {
+  const p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), p.getY(i) / period);
+  return geo;
+}
+function extrude(k, pts, depth, mat, parent, z, mirror = 1) {
+  const { THREE } = k, sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x * mirror, y)));
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelSize: .05, bevelThickness: .06, bevelSegments: 3 });
+  if (mat.userData.period) stripeUV(g, mat.userData.period);
+  return k.mesh(g, mat, parent, k.V(0, 0, z));
+}
+/** superellipsoid head shell, keeping only the triangles where keep(x, y, z) holds */
+function shell(k, w, h, d, mat, parent, keep, n = 3.2) {
+  const { THREE } = k, g = new THREE.SphereGeometry(1, 128, 96), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = 1 / Math.pow(Math.abs(x) ** n + Math.abs(y) ** n + Math.abs(z) ** n, 1 / n);
+    p.setXYZ(i, x * r * w, y * r * h, z * r * d);
+  }
+  const ix = g.index.array, out = [];
+  for (let i = 0; i < ix.length; i += 3) {
+    const c = [0, 1, 2].map(a => (p.array[ix[i] * 3 + a] + p.array[ix[i + 1] * 3 + a] + p.array[ix[i + 2] * 3 + a]) / 3);
+    if (keep(...c)) out.push(ix[i], ix[i + 1], ix[i + 2]);
+  }
+  g.setIndex(out); g.computeVertexNormals();
+  if (mat.userData.period) stripeUV(g, mat.userData.period);
+  return k.mesh(g, mat, parent);
+}
+/** broad Egyptian collar: concentric half rings lying on the chest */
+function broadCollar(k, torso, tor, mats, top, r0 = .36, step = .17, rad = .085) {
+  mats.forEach((m, i) => {
+    const R = r0 + i * step, pts = [];
+    for (let j = 0; j <= 24; j++) {
+      const a = (j / 24 - .5) * Math.PI * 1.15, y = Math.min(top, top - R * Math.cos(a) * .95);
+      const side = Math.abs(tor.at(y, Math.PI / 2).x), th = Math.asin(Math.max(-.96, Math.min(.96, R * 1.2 * Math.sin(a) / side)));
+      pts.push(tor.at(y, th, .04));
+    }
+    k.tube(pts, rad, m, torso);
+  });
+}
+/** striped headcloth: cap, flared side wings, optional chest lappets, tail at the back */
+function headcloth(k, head, mat, w, h, d, { flare = 1, lappets } = {}) {
+  shell(k, w * 1.08, h * 1.13, d * 1.1, mat, head, (x, y, z) => y > h * .6 || (z < d * .2 && y > -h * .55));
+  for (const s of [-1, 1]) {
+    extrude(k, [[w * .72, h * .92], [w * 1.2, h * .7], [w * (1.2 + .55 * flare), -h * .62], [w * (1.05 + .5 * flare), -h * .9], [w * .86, -h * .8]], .2, mat, head, -d * .34, s);
+    if (lappets) {
+      extrude(k, [[w * .84, -h * .42], [w * 1.36, -h * .7], [w * 1.08, -h * 1.66], [w * .72, -h * 1.66]], .14, mat, head, d * .6, s);
+      extrude(k, [[w * .86, -h * .3], [w * 1.45, -h * .72], [w * 1.3, -h * .86], [w * .86, -h * .78]], d * .9, mat, head, -d * .34, s);
+    }
+  }
+  extrude(k, [[-w * .8, h * .2], [w * .8, h * .2], [w * .26, -h * 1.45], [-w * .26, -h * 1.45]], .2, mat, head, -d * 1.2);
+}
+const band = (k, head, mat, w, d, y, r) => k.loop({ at: (_, th) => { const c = Math.cos(th), s = Math.sin(th), e = 1 / Math.pow(Math.abs(c) ** 3.2 + Math.abs(s) ** 3.2, 1 / 3.2); return k.V(s * e * w, y, c * e * d); } }, 0, r, mat, head, 0);
+/** short straight black wig with fringe */
+function wig(k, head, mat, trim, w, h, d) {
+  const { THREE } = k;
+  shell(k, w * 1.1, h * 1.12, d * 1.1, mat, head, (x, y) => y > h * .46);
+  const g = new THREE.CylinderGeometry(1, 1.14, h * 1.5, 64, 8, true, Math.PI * .37, Math.PI * 1.26);
+  g.scale(w * 1.1, 1, d * 1.1); g.translate(0, -h * .2, 0); stripeUV(g, mat.userData.period); k.mesh(g, mat, head);
+  band(k, head, trim, w * 1.08, d * 1.08, h * .56, .05);
+}
+
+// ---- the licking tongue: a flat tapered tube from the mouth to the hand, rebuilt per lick frame
+function tongue(k, parent, mat, from, to, r) {
+  const { THREE, V } = k, old = parent.getObjectByName('tongue');
+  if (old) { parent.remove(old); old.traverse(o => o.geometry?.dispose()); }
+  if (!to) return;
+  const g = new THREE.Group(); g.name = 'tongue'; parent.add(g);
+  const mid = from.clone().lerp(to, .5).add(V(0, -.12, 0)), c = new THREE.QuadraticBezierCurve3(from, mid, to);
+  g.userData.keep = true;
+  const tg = new THREE.TubeGeometry(c, 24, 1, 16), p = tg.attributes.position;
+  for (let i = 0; i <= 24; i++) {
+    const o = c.getPointAt(i / 24), w = r * (.8 + .3 * Math.sin(Math.PI * i / 24));
+    for (let j = 0; j <= 16; j++) { const n = i * 17 + j; p.setXYZ(n, o.x + (p.getX(n) - o.x) * w * 1.25, o.y + (p.getY(n) - o.y) * w * .7, o.z + (p.getZ(n) - o.z) * w * 1.25); }
+  }
+  tg.computeVertexNormals(); k.mesh(tg, mat, g);
+  k.ball(1, mat, g, to.x, to.y, to.z, r * 1.05, r * .62, r * 1.05);
+  g.traverse(o => { o.userData.tinted = true; });
+}
+/** coordinate descent: pose numbers that bring fk(numbers) closest to target */
+function solve(fk, target, x, lim) {
+  const clampI = (v, i) => Math.min(lim[i][1], Math.max(lim[i][0], v));
+  let best = fk(x).distanceTo(target);
+  for (let step = .5; step > .005; step *= .7) for (let it = 0; it < 6; it++) for (let i = 0; i < x.length; i++) for (const s of [1, -1]) {
+    const y = x.slice(); y[i] = clampI(y[i] + s * step, i); const e = fk(y).distanceTo(target);
+    if (e < best) { best = e; x = y; }
+  }
+  return x;
+}
+
 // ---- face painted on the skin of a rounded block head (sphere UV: front is u = .25)
-function faceHead(k, parent, { skin, w, h, d, brow, eye = 1, mouthY = 0, stubble, n = 3.2 }) {
+function faceHead(k, parent, { skin, w, h, d, brow, eye = 1, mouthY = 0, stubble, kohl, n = 3.2 }) {
   const { THREE } = k, FW = 2048, FH = 1024;
   const c = document.createElement('canvas'); c.width = FW; c.height = FH;
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
@@ -39,6 +137,14 @@ function faceHead(k, parent, { skin, w, h, d, brow, eye = 1, mouthY = 0, stubble
         g.restore();
         if (inner || name === 'smug') { g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(s * X - s * 9, Y + lid + inner * .45); g.lineTo(s * X + s * 9, Y + lid - inner * .45); g.stroke(); }
       }
+      if (kohl) {
+        const open = !(o.blink || name === 'laugh' || name === 'happy' || name === 'lick'), ry = 11 * eye * (name === 'shocked' ? 1.3 : 1);
+        g.strokeStyle = '#0c0908'; g.lineWidth = 3.2;
+        g.beginPath();
+        if (open) { g.moveTo(s * (X - 9), Y); g.quadraticCurveTo(s * X, Y - ry * (name === 'smug' ? .5 : 1.7), s * (X + 10), Y); g.moveTo(s * (X - 8), Y + ry * .8); g.quadraticCurveTo(s * (X + 4), Y + ry * 1.15, s * (X + 10), Y); }
+        else g.moveTo(s * (X + 8), Y + 2);
+        g.lineTo(s * (X + 20), Y - 3); g.stroke();
+      }
       // brows
       const by = Y - 17 - (name === 'shocked' ? 5 : 0), bi = name === 'angry' ? 6 : name === 'sad' ? -5 : 0, lift = name === 'smug' && s > 0 ? -5 : 0;
       g.strokeStyle = brow; g.lineWidth = 4.6; g.beginPath(); g.moveTo(s * (X - 9), by + bi + lift); g.quadraticCurveTo(s * X, by - 3 + lift, s * (X + 10), by - bi + lift); g.stroke();
@@ -46,8 +152,7 @@ function faceHead(k, parent, { skin, w, h, d, brow, eye = 1, mouthY = 0, stubble
     const M = 24 + mouthY, open = o.mouth ? 'talk' : name;
     g.fillStyle = '#5a1418'; g.strokeStyle = ink; g.lineWidth = 2.8;
     if (open === 'lick') {
-      g.beginPath(); g.moveTo(-11, M); g.quadraticCurveTo(0, M + 8, 11, M); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = '#f0657a'; g.beginPath(); g.moveTo(-7, M + 3); g.quadraticCurveTo(-8, M + 20, 1, M + 20); g.quadraticCurveTo(10, M + 19, 8, M + 3); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(0, M + 4, 10, 8, 0, 0, 7); g.fill(); g.stroke();
     } else if (open === 'laugh' || open === 'angry') {
       g.beginPath(); g.moveTo(-13, M - 3); g.quadraticCurveTo(0, M, 13, M - 3); g.quadraticCurveTo(10, M + 17, 0, M + 17); g.quadraticCurveTo(-10, M + 17, -13, M - 3); g.fill();
       g.fillStyle = '#fff'; g.fillRect(-8, M - 2, 16, 4); g.fillStyle = '#e8606a'; g.beginPath(); g.ellipse(0, M + 12, 6, 3.4, 0, 0, 7); g.fill();
@@ -125,7 +230,7 @@ function human(THREE, cfg, opts) {
     return a;
   }
   const headG = group(torso, 0, torsoH + (cfg.headH || .86) + .22, .02);
-  const face = faceHead(k, headG, { skin: cfg.skinCss, w: cfg.headW || .9, h: cfg.headH || .86, d: cfg.headD || .84, brow: cfg.brow, stubble: cfg.stubble, eye: cfg.eye, mouthY: cfg.mouthY });
+  const face = faceHead(k, headG, { skin: cfg.skinCss, w: cfg.headW || .9, h: cfg.headH || .86, d: cfg.headD || .84, brow: cfg.brow, stubble: cfg.stubble, eye: cfg.eye, mouthY: cfg.mouthY, kohl: cfg.kohl });
   ball(1, sk, headG, 0, -.1, (cfg.headD || .84) - .01, .12 * (cfg.nose || 1), .17 * (cfg.nose || 1), .13);
   for (const s of [-1, 1]) ball(.2, sk, headG, s * (cfg.headW || .9), -.05, 0, .55, 1, .8);
 
@@ -143,67 +248,54 @@ function human(THREE, cfg, opts) {
     const sit = (p.legL?.pitch || 0) > 1.3 && (p.legR?.pitch || 0) > 1.3;
     hips.position.y = sit ? legW * 1.05 : HIP;
     const skirt = hips.getObjectByName('skirt'); if (skirt) skirt.visible = !sit;
-    cfg.held?.(ctx);
+    const apron = torso.getObjectByName('apron'); if (apron) apron.rotation.set(...(p.apron || [0, 0, 0]));
+    tongue(k, headG, null, null, null);
+  }
+  const pink = k.soft(0xf0657a, .2, .35);
+  /** lick the palm, frames 0..3: raise the hand, tongue out, touch, drag up. s = -1 is the hand on screen left */
+  function lick(i, s = 1, base = {}) {
+    const d = cfg.headD || .84, mouth = V(0, -(cfg.headH || .86) * .52, d * .94), rot = new THREE.Euler([.16, .2, .24, .02][i], s * .55, s * -.06);
+    const headPos = headG.position;
+    const palm = mouth.clone().add(V(0, [-.5, -.18, -.14, -.26][i], [1.0, .86, .72, .72][i])).applyEuler(rot).add(headPos);
+    const E = V(0, -.75, 0), sho = V(s * (sh + armW * .9), torsoH - .36, 0);
+    const fk = ([pitch, roll, ex, ez]) => V(0, -1.9, 0).sub(E).applyEuler(new THREE.Euler(-ex, 0, ez)).add(E).applyEuler(new THREE.Euler(-pitch, 0, s * roll)).add(sho);
+    const [pitch, roll, ex, ez] = solve(fk, palm, [1.2, -.2, 1.2, 0], [[-.2, 2.2], [-.9, .9], [.2, 2.5], [-.7, .7]]);
+    setPose({ ...base, [s > 0 ? 'armL' : 'armR']: { pitch, roll, elbow: [ex, ez], hand: 'open' }, head: [rot.x, rot.y, rot.z] });
+    face(i ? 'lick' : 'smug');
+    if (i) {
+      const hp = fk([pitch, roll, ex, ez]).sub(headPos).applyQuaternion(new THREE.Quaternion().setFromEuler(rot).invert());
+      const dir = hp.clone().sub(mouth).normalize(), up = [0, -.12, -.14, .1][i];
+      const tip = i === 1 ? mouth.clone().lerp(hp, .45).add(V(0, -.1, 0)) : hp.clone().addScaledVector(dir, -.24).add(V(0, up, 0));
+      tongue(k, headG, pink, mouth.clone().add(V(0, 0, -.12)), tip, .15);
+    }
   }
   setPose(opts.pose); face(opts.expression || 'normal');
-  return { group: root, parts, hand: s => handGroups[s], setExpression: face, setPose, legLen };
-}
-
-// a ring of hanging strips (kilt / guard skirt)
-function strips(k, parent, n, rx, rz, len, mat, tip, y = 0) {
-  for (let i = 0; i < n; i++) {
-    const th = i / n * Math.PI * 2, g = k.group(parent, Math.sin(th) * rx, y, Math.cos(th) * rz); g.rotation.y = th;
-    const s = k.group(g); s.rotation.x = -.09;
-    k.slab(2 * Math.PI * Math.max(rx, rz) / n * .8, len, .05, mat, s, 0, -len / 2, 0, .06);
-    k.ball(.055, tip, s, 0, -len + .12, .06);
-  }
+  return { group: root, parts, hand: s => handGroups[s], setExpression: face, setPose, lick, legLen };
 }
 
 export function createPharaoh(THREE, opts = {}) {
   const k = kit(THREE), { V } = k;
   const M = { top: k.cloth(0x5b21a8, .2), pants: k.cloth(0x47178a, .2), seam: k.cloth(0x8b55d0, .1), trim: k.gold(), sole: k.gold(0xc8901e), strap: k.gold(),
-    gold: k.gold(), gem: k.soft(0x12c7c0, .3, .15), stripe: k.cloth(0xf3c64a, .12), hair: k.soft(0x17100d, .2, .5), bracer: k.gold() };
-  const rig = human(THREE, {
-    skin: 0xb9774a, skinCss: '#b9774a', brow: '#17100d', legLen: 1.75, legW: .5, torsoH: 2.0, sh: 1.12, waist: 1.08, depth: .66, belly: .14, armW: .46,
+    gold: k.gold(), blue: k.soft(0x1d4fc4, .3, .3), nemes: striped(k, 0xf2bc30, 0x17429e, .36), beard: striped(k, 0x17213f, 0xd9a52a, .2), bracer: k.gold() };
+  return human(THREE, {
+    skin: 0xb9774a, skinCss: '#b9774a', brow: '#17100d', kohl: true, legLen: 1.75, legW: .5, torsoH: 2.0, sh: 1.12, waist: 1.08, depth: .66, belly: .14, armW: .46,
     headW: 1.02, headH: .92, headD: .92, nose: 1.35, mouthY: 6, sleeve: 'short', bracer: true, M,
-    dress({ hips, torso, head, tor }) {
-      const { loft, loop, vline, slab, ball, tube, group, cone, cyl, capsule, crease } = k;
+    dress({ hips, torso, head, tor, sk }) {
+      const { loft, loop, slab, ball, group } = k;
       const skirtG = group(hips); skirtG.name = 'skirt';
-      const skirt = loft({ y0: -1.3, y1: .1, a: [[-1.3, 1.34], [-.5, 1.2], [.1, 1.12]], b: [[-1.3, .86], [-.5, .76], [.1, .72]], fold: (y, th) => .035 * Math.sin(th * 14) * k.smooth(.1, -.8, y), cap: false }, M.top, skirtG);
-      loop(skirt, -1.24, .055, M.gold, skirtG, .02); loop(skirt, -1.08, .022, M.gold, skirtG, .02);
-      loop(skirt, .06, .11, M.gold, skirtG, .03);
-      slab(.56, 1.2, .08, M.stripe, skirtG, 0, -.62, .92, .2); for (const y of [-.3, -.62, -.94]) slab(.44, .1, .1, M.top, skirtG, 0, y, .95, .04);
-      ball(.2, M.gem, skirtG, 0, .06, .9, 1, 1, .5);
-      // broad collar: three bands + pendants
-      for (const [y, m, r] of [[1.95, M.gold, .09], [1.8, M.gem, .08], [1.64, M.gold, .09]]) loop(tor, y, r, m, torso, .04);
-      for (let i = -3; i <= 3; i++) cone(.09, .26, M.gold, torso, i * .24, 1.45 + Math.abs(i) * .025, .76, Math.PI);
-      vline(tor, 0, .15, 1.4, .05, M.gold, torso, .01);
-      // cape
-      const cape = new THREE.CylinderGeometry(1.2, 1.85, 3.1, 48, 24, true, Math.PI * .66, Math.PI * .68), cp = cape.attributes.position;
-      for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i), f = 1 + .06 * Math.sin(x * 9) * k.smooth(1.4, -1, y); cp.setXYZ(i, x * f, y, z * .75 * f); }
-      cape.computeVertexNormals(); k.mesh(cape, M.stripe, torso, V(0, .36, -.02));
-      // head cloth: striped side lappets and back, no emblems
-      for (const s of [-1, 1]) {
-        for (let i = 0; i < 6; i++) slab(.4 + i * .025, .22, .34, i % 2 ? M.top : M.stripe, head, s * (1.04 + i * .015), .45 - i * .22, -.12, .09);
-      }
-      for (let i = 0; i < 6; i++) slab(1.7 - i * .06, .24, .3, i % 2 ? M.top : M.stripe, head, 0, .45 - i * .23, -.88, .11);
-      // big crown
-      cyl(1.03, 1.0, .34, M.gold, head, 0, .8, 0);
-      loft({ y0: .95, y1: 2.45, a: [[.95, .9], [1.8, 1.02], [2.2, .9], [2.45, .45]], b: [[.95, .82], [1.8, .92], [2.2, .8], [2.45, .4]], n: 2.6 }, M.top, head);
-      for (const y of [1.02, 1.9]) { const t = new THREE.TorusGeometry(y > 1.5 ? 1.0 : .92, .07, 12, 64); const m = k.mesh(t, M.gold, head, V(0, y, 0)); m.rotation.x = Math.PI / 2; m.scale.set(1, .9, 1); }
-      for (let i = 0; i < 8; i++) { const th = i / 8 * Math.PI * 2; ball(.14, M.gem, head, Math.sin(th) * 1.02, .8, Math.cos(th) * 1.0, 1, 1, .6); }
-      ball(.3, M.gem, head, 0, 1.45, .9, 1, 1.2, .45); const tr = new THREE.TorusGeometry(.33, .06, 12, 32); k.mesh(tr, M.gold, head, V(0, 1.45, .96)).scale.set(1, 1.2, 1);
-      ball(.24, M.gold, head, 0, 2.55, 0);
-      // moustache and chin tuft
-      for (const s of [-1, 1]) {
-        const c = new THREE.CatmullRomCurve3([V(s * .04, -.27, .99), V(s * .34, -.36, .96), V(s * .66, -.33, .84), V(s * .82, -.14, .72), V(s * .72, -.06, .77)]);
-        const g = new THREE.TubeGeometry(c, 40, 1, 12), p = g.attributes.position;
-        for (let i = 0; i <= 40; i++) { const o = c.getPointAt(i / 40), r = .115 * (1 - i / 46); for (let j = 0; j <= 12; j++) { const n = i * 13 + j; p.setXYZ(n, o.x + (p.getX(n) - o.x) * r, o.y + (p.getY(n) - o.y) * r, o.z + (p.getZ(n) - o.z) * r); } }
-        g.computeVertexNormals(); k.mesh(g, M.hair, head);
-      }
+      const skirt = loft({ y0: -1.3, y1: .1, a: [[-1.3, 1.34], [-.5, 1.2], [.1, 1.12]], b: [[-1.3, .86], [-.5, .76], [.1, .72]], fold: (y, th) => .06 * Math.abs(Math.sin(th * 17)) * k.smooth(.1, -.3, y), cap: false }, M.top, skirtG);
+      loop(skirt, -1.24, .055, M.gold, skirtG, .05); loop(skirt, .06, .12, M.gold, skirtG, .03);
+      extrude(k, [[-.22, .05], [.22, .05], [.56, -1.22], [-.56, -1.22]], .08, M.nemes, skirtG, .9);
+      ball(.2, M.gold, skirtG, 0, .06, 1.0, 1, 1, .5);
+      broadCollar(k, torso, tor, [M.gold, M.blue, M.gold, M.blue, M.gold], 2.0, .34, .16, .085);
+      headcloth(k, head, M.nemes, 1.02, .92, .92, { lappets: true });
+      band(k, head, M.gold, 1.11, 1.03, .6, .08);
+      // straight chin beard, squared at the end
+      const g = group(head, 0, -.8, .8); g.rotation.x = -.12;
+      extrude(k, [[-.13, .06], [.13, .06], [.21, -.88], [-.21, -.88]], .18, M.beard, g, -.06);
+      for (const s of [-1, 1]) k.tube([V(s * .12, -.82, .78), V(s * .7, -.5, .66), V(s * .95, -.05, .3)], .022, M.gold, head);
     },
   }, opts);
-  return rig;
 }
 
 /** cover a character in seasoning: every material turns orange, plus clumps on the head, shoulders and feet */
@@ -215,83 +307,81 @@ export function seasonOrange(THREE, rig) {
       const m = o.material.clone(); m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey;
       m.metalness *= .2; m.roughness = .9;
       // face texture stays readable (multiply), flat colours are pulled to orange
-      if (m.map) m.color.set(0xffb45a); else { const l = m.color.getHSL({}).l; m.color.lerp(orange.clone().multiplyScalar(.82 + l * .5), .94); }
+      if (m.userData.stripes) m.map = striped(k, 0xffa318, 0xd96a00, 1).map; else if (m.map) m.color.set(0xffb45a); else { const l = m.color.getHSL({}).l; m.color.lerp(orange.clone().multiplyScalar(.82 + l * .5), .94); }
       done.set(o.material, m);
     }
     o.material = done.get(o.material); o.userData.tinted = true;
   });
   const put = (parent, n, seed, fn) => { for (let i = 0; i < n; i++) { const h = j => k.hash(seed + i * 7 + j); const [x, y, z] = fn(h); k.ball(.05 + h(3) * .08, powder, parent, x, y, z, 1, .55, 1).userData.tinted = true; } };
-  put(rig.parts.head, 90, 1, h => { const a = h(1) * 6.28, r = Math.sqrt(h(2)) * .95; return [Math.sin(a) * r, 2.46 - r * r * .35, Math.cos(a) * r * .9]; });
+  put(rig.parts.head, 90, 1, h => { const a = h(1) * 6.28, r = Math.sqrt(h(2)) * .95; return [Math.sin(a) * r, 1.07 - r * r * .3, Math.cos(a) * r * .9]; });
   put(rig.parts.torso, 70, 500, h => { const a = (h(1) - .5) * 4, y = .2 + h(2) * 1.7; return [Math.sin(a) * 1.14, y, Math.cos(a) * (.7 + .12 * Math.exp(-((y - .55) ** 2)))]; });
   put(rig.parts.hips, 50, 900, h => { const a = (h(1) - .5) * 4.5, y = -h(2) * 1.1; return [Math.sin(a) * (1.14 - y * .17), y, Math.cos(a) * (.76 - y * .1)]; });
   tint();
   const set = rig.setPose; rig.setPose = p => { set(p); tint(); };
+  const lick = rig.lick; rig.lick = (...a) => { lick(...a); tint(); };
   return rig;
 }
 export const createPharaohOrange = (THREE, opts) => seasonOrange(THREE, createPharaoh(THREE, opts));
 
 export function createVizier(THREE, opts = {}) {
-  const k = kit(THREE), { V } = k;
-  const M = { top: k.cloth(0x0d6f74, .25), pants: k.cloth(0x0a565c, .2), seam: k.cloth(0x3fa3a6, .1), trim: k.cloth(0xc9d2da, .1), sole: k.soft(0x3a2c24), strap: k.soft(0x6a4a32),
-    sash: k.cloth(0x123238, .2), silver: k.gold(0xc5ccd6), hair: k.soft(0x2a2624, .25, .6) };
+  const k = kit(THREE);
+  const M = { top: k.cloth(0xf2ead8, .12), pants: k.cloth(0xe4dac2, .12), seam: k.cloth(0xcfc3a6, .1), trim: k.cloth(0x0f8f8c, .2), sole: k.soft(0xc9a06a), strap: k.soft(0x8a5a32),
+    teal: k.cloth(0x0b8f8a, .25), teal2: k.cloth(0x37c4b4, .2), gold: k.gold(), wig: striped(k, 0x1c1917, 0x0b0908, .13, { rim: .28, rough: .45 }) };
   return human(THREE, {
-    skin: 0x9a6038, skinCss: '#9a6038', brow: '#1d1512', legLen: 2.7, legW: .34, torsoH: 2.3, sh: .7, waist: .62, depth: .42, armW: .29,
-    headW: .66, headH: .9, headD: .66, nose: 1.15, eye: .9, mouthY: 4, M,
+    skin: 0x9a6038, skinCss: '#9a6038', brow: '#140e0b', kohl: true, legLen: 2.7, legW: .34, torsoH: 2.3, sh: .7, waist: .62, depth: .42, armW: .29,
+    headW: .66, headH: .9, headD: .66, nose: 1.15, eye: .9, mouthY: 4, sleeve: 'short', bracer: true, M: { ...M, bracer: M.teal },
     dress({ hips, torso, head, tor }) {
-      const { loft, loop, vline, slab, ball, group, cone, cyl, capsule, crease } = k;
-      const robe = loft({ y0: -2.0, y1: .1, a: [[-2, .98], [-1, .78], [.1, .66]], b: [[-2, .68], [-1, .54], [.1, .45]], fold: (y, th) => .05 * Math.sin(th * 9) * k.smooth(0, -1.6, y), cap: false }, M.top, hips);
-      loop(robe, -1.94, .05, M.trim, hips, .02); vline(robe, .16, -1.9, 0, .04, M.trim, hips, .02); vline(robe, -.16, -1.9, 0, .04, M.trim, hips, .02);
-      loop(tor, .2, .14, M.sash, torso, .02); slab(.24, 1.3, .08, M.sash, hips, .3, -.55, .6, .08);
-      loop(tor, 2.08, .09, M.silver, torso, .03); for (const y of [1.65, 1.3, .95, .6]) ball(.065, M.silver, torso, 0, y, .47);
-      // tall narrow cap
-      cyl(.7, .7, .3, M.sash, head, 0, .72, 0);
-      loft({ y0: .85, y1: 2.2, a: [[.85, .6], [2.0, .46], [2.2, .25]], b: [[.85, .6], [2.0, .46], [2.2, .25]], n: 2.4 }, M.top, head);
-      loop({ at: (y, th) => V(Math.sin(th) * .57, 1.15, Math.cos(th) * .57) }, 0, .05, M.silver, head, 0);
-      cone(.13, .4, M.silver, head, 0, 2.38, 0);
-      // thin drooping moustache and long pointed beard
-      for (const s of [-1, 1]) k.tube([V(s * .02, -.25, .76), V(s * .3, -.33, .72), V(s * .42, -.66, .66), V(s * .46, -.98, .62)], .035, M.hair, head);
-      loft({ y0: -1.75, y1: -.86, a: [[-1.75, .02], [-1.35, .15], [-.86, .2]], b: [[-1.75, .02], [-1.35, .1], [-.86, .13]], n: 2, fold: (y, th) => .06 * Math.sin(th * 14) }, M.hair, group(head, 0, 0, .56));
+      const { loft, loop, slab, group } = k;
+      const skirtG = group(hips); skirtG.name = 'skirt';
+      const robe = loft({ y0: -2.35, y1: .1, a: [[-2.35, .98], [-1, .76], [.1, .66]], b: [[-2.35, .72], [-1, .56], [.1, .45]], fold: (y, th) => .065 * Math.abs(Math.sin(th * 13)) * k.smooth(.1, -.5, y), cap: false }, M.top, skirtG);
+      loop(robe, -2.3, .06, M.teal, skirtG, .05);
+      loop(tor, .16, .17, M.teal, torso, .02);
+      for (const s of [-1, 1]) extrude(k, [[s * .02, .1], [s * .22, .1], [s * .36, -1.5], [s * .08, -1.55]], .07, M.teal, skirtG, .66);
+      broadCollar(k, torso, tor, [M.teal, M.gold, M.teal, M.teal2, M.teal], 2.3, .3, .15, .08);
+      wig(k, head, M.wig, M.teal2, .66, .9, .66);
     },
   }, opts);
 }
 
 const GUARDS = [
-  { skin: '#a96b40', helm: 'crest', tache: true }, { skin: '#c08455', helm: 'dome', tache: false },
-  { skin: '#85522f', helm: 'band', tache: true }, { skin: '#b4764a', helm: 'dome', tache: true },
+  { skin: '#a96b40', head: 'cloth', chest: 'scales' }, { skin: '#c08455', head: 'wig', chest: 'straps' },
+  { skin: '#85522f', head: 'cloth', chest: 'straps' }, { skin: '#b4764a', head: 'wig', chest: 'scales' },
 ];
-/** variant 0 is the guard with the lines; 1-3 fill the army */
+/** variant 0 is the guard with the lines; 1-3 fill the army. Variants 1 and 3 carry a hide shield on their sheets */
 export function createGuard(THREE, opts = {}) {
-  const k = kit(THREE), { V } = k, v = GUARDS[(opts.variant || 0) % GUARDS.length];
-  const M = { top: k.cloth(0xb3201f, .2), pants: k.cloth(0x7a1616, .2), seam: k.cloth(0x5c1010, .1), trim: k.gold(0xc98a3a), sole: k.soft(0x3b2618), strap: k.soft(0x5a3820),
-    leather: k.cloth(0x6e421f, .2), bronze: k.gold(0xb8782e), crest: k.cloth(0xd22f22, .2), hair: k.soft(0x1b120d) };
-  const rig = human(THREE, {
-    skin: parseInt(v.skin.slice(1), 16), skinCss: v.skin, brow: '#1b120d', legLen: 2.3, legW: .47, torsoH: 2.05, sh: 1.14, waist: .86, depth: .58, armW: .45,
-    headW: .84, headH: .82, headD: .8, sleeve: 'short', bracer: true, bare: true, stubble: v.tache ? 'rgba(40,22,14,.3)' : null, M: { ...M, sleeve: M.top, bracer: M.leather },
+  const k = kit(THREE), v = GUARDS[(opts.variant || 0) % GUARDS.length];
+  const skin = parseInt(v.skin.slice(1), 16), sk = k.soft(skin, .16, .55);
+  const M = { red: k.cloth(0xc0261c, .2), linen: k.cloth(0xddcfae, .15), leather: k.cloth(0x6e421f, .2), sole: k.soft(0x8a5a32), strap: k.soft(0x5a3820),
+    head: striped(k, 0xc0261c, 0xe6d3ac, .24), wig: striped(k, 0x1c1917, 0x0b0908, .13, { rim: .28 }) };
+  return human(THREE, {
+    skin, skinCss: v.skin, brow: '#1b120d', kohl: true, legLen: 2.3, legW: .47, torsoH: 2.05, sh: 1.14, waist: .86, depth: .58, armW: .45,
+    headW: .84, headH: .82, headD: .8, sleeve: 'short', bracer: true, bare: true,
+    M: { ...M, top: sk, sleeve: sk, pants: M.red, seam: M.leather, trim: M.leather, bracer: M.leather },
     dress({ hips, torso, head, tor }) {
-      const { loft, loop, vline, slab, ball, cone, cyl, tube, capsule } = k;
-      loft({ y0: -.95, y1: 0, a: [[-.95, 1.06], [0, .9]], b: [[-.95, .64], [0, .57]], cap: false }, M.top, hips);
-      strips(k, hips, 14, .98, .66, 1.05, M.leather, M.bronze, .04);
-      loop(tor, .08, .13, M.leather, torso, .03); slab(.44, .34, .09, M.bronze, torso, 0, .08, .68, .1);
-      // breastplate and crossed belts
-      const plate = loft({ y0: .85, y1: 1.85, a: [[.85, 1.02], [1.5, 1.14], [1.85, .9]], b: [[.85, .64], [1.5, .66], [1.85, .52]] }, M.bronze, torso);
-      loop(plate, .9, .035, M.trim, torso); loop(plate, 1.8, .035, M.trim, torso); vline(plate, 0, .9, 1.78, .03, M.leather, torso);
-      for (const s of [-1, 1]) {
-        ball(.52, M.bronze, torso, s * 1.5, 1.95, 0, 1.05, .6, 1.1); ball(.07, M.leather, torso, s * 1.5, 2.26, .2);
-        tube([V(s * .95, 1.9, .52), V(0, 1.35, .72), V(-s * .85, .25, .66)], .055, M.leather, torso);
+      const { loft, loop, tube, V } = k;
+      const skirtG = k.group(hips); skirtG.name = 'skirt';
+      const kilt = loft({ y0: -1.05, y1: .08, a: [[-1.05, 1.08], [.08, .9]], b: [[-1.05, .72], [.08, .58]], fold: (y, th) => .055 * Math.abs(Math.sin(th * 15)) * k.smooth(.1, -.4, y), cap: false }, M.red, skirtG);
+      loop(kilt, -1.0, .045, M.linen, skirtG, .05);
+      extrude(k, [[-.3, .05], [.3, .05], [.5, -.9], [0, -1.18], [-.5, -.9]], .09, M.leather, skirtG, .72);
+      loop(tor, .1, .13, M.leather, torso, .03);
+      if (v.chest === 'scales') {
+        const { THREE } = k, c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+        g.fillStyle = '#6d1c12'; g.fillRect(0, 0, 128, 128);
+        for (let r = -1; r < 5; r++) for (let i = -1; i < 5; i++) { g.fillStyle = '#b8462a'; g.strokeStyle = '#e8a25a'; g.lineWidth = 3; g.beginPath(); g.arc(i * 32 + (r & 1) * 16 + 16, r * 32 + 14, 16, 0, Math.PI); g.fill(); g.stroke(); }
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        const vest = loft({ y0: .25, y1: 1.72, a: [[.25, .93], [1.5, 1.18], [1.72, 1.08]], b: [[.25, .63], [1.5, .66], [1.72, .58]], cap: false }, k.soft(0xffffff, .2, .45, { map: t, side: THREE.DoubleSide }), torso);
+        const uv = torso.children.at(-1).geometry.attributes.uv, p = torso.children.at(-1).geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) uv.setXY(i, Math.atan2(p.getX(i), p.getZ(i)) * 2.6, p.getY(i) * 1.7);
+        loop(vest, .28, .05, M.leather, torso, .02); loop(vest, 1.7, .05, M.linen, torso, .02);
+        for (const s of [-1, 1]) tube([V(s * .75, 1.68, .55), V(s * .8, 2.08, .1), V(s * .7, 1.7, -.5)], .09, M.leather, torso);
+      } else {
+        for (const s of [-1, 1]) tube([V(s * .78, 2.0, .3), tor.at(1.5, s * .45, .07), tor.at(1.0, 0, .08), tor.at(.5, -s * .5, .07), tor.at(.15, -s * .9, .05)], .1, M.red, torso);
+        k.ball(.19, M.linen, torso, 0, 1.0, tor.at(1.0, 0).z + .14, 1, 1, .5);
       }
-      // helmet with neck flap
-      const dome = new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2);
-      k.mesh(dome, M.bronze, head, V(0, .38, 0)).scale.set(.98, .78, .94);
-      loop({ at: (y, th) => V(Math.sin(th) * .97, .4, Math.cos(th) * .93) }, 0, .07, M.trim, head, 0);
-      for (let i = 0; i < 5; i++) slab(1.45 - i * .04, .2, .14, i % 2 ? M.top : M.leather, head, 0, .2 - i * .19, -.84 - i * .012, .08);
-      for (const s of [-1, 1]) slab(.14, .72, .42, M.leather, head, s * .9, -.02, -.12, .06);
-      if (v.helm === 'crest') for (let i = 0; i < 9; i++) { const a = -1 + i * .25; capsule(.11, .4, M.crest, head, 0, .38 + Math.cos(a) * .95, Math.sin(a) * .85, a); }
-      else if (v.helm === 'dome') { cone(.16, .55, M.bronze, head, 0, 1.38, 0); ball(.12, M.crest, head, 0, 1.68, 0); }
-      else loop({ at: (y, th) => V(Math.sin(th) * .86, .72, Math.cos(th) * .83) }, 0, .1, M.crest, head, 0);
-      if (v.tache) for (const s of [-1, 1]) capsule(.075, .3, M.hair, head, s * .18, -.3, .83, 0, s * 1.25);
+      if (v.head === 'cloth') { headcloth(k, head, M.head, .84, .82, .8, { flare: .45 }); band(k, head, M.leather, .92, .9, .53, .06); }
+      else { wig(k, head, M.wig, M.red, .84, .82, .8); }
     },
   }, opts);
-  return rig;
 }
 
 export function createOldCook(THREE, opts = {}) {
@@ -305,16 +395,21 @@ export function createOldCook(THREE, opts = {}) {
       const { loft, loop, slab, ball, tube, capsule, cyl } = k;
       // apron: a front shell that follows the belly, straps, pocket, stains, spoon
       const front = (y) => .72 + .3 * Math.exp(-(((y - .5) / .6) ** 2));
-      const g = new THREE.PlaneGeometry(1, 1, 32, 48), p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const u = p.getX(i) * 2, t = p.getY(i) + .5, y = -.9 + t * 2.4, w = y > .75 ? .62 : 1.0;
-        p.setXYZ(i, u * w, y, front(Math.max(y, -.1)) + .1 - .24 * u * u * (w / 1.0) + .02 * Math.sin(u * 9) * (1 - t));
-      }
-      g.computeVertexNormals(); k.mesh(g, M.apron, torso);
+      const PIV = .32, lower = k.group(torso, 0, PIV, 0); lower.name = 'apron';
+      const sheet = (y0, y1, parent, dy) => {
+        const g = new k.THREE.PlaneGeometry(1, 1, 32, 32), p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const u = p.getX(i) * 2, y = y0 + (p.getY(i) + .5) * (y1 - y0), w = y > .75 ? .62 : y < PIV ? .82 : 1.0;
+          p.setXYZ(i, u * w, y - dy, front(Math.max(y, .1)) + .1 - .24 * u * u * w + .02 * Math.sin(u * 9) * (y < PIV ? 1 : .3));
+        }
+        g.computeVertexNormals(); k.mesh(g, M.apron, parent);
+      };
+      M.apron.side = k.THREE.DoubleSide;
+      sheet(PIV, 1.5, torso, 0); sheet(-.55, PIV, lower, PIV);
       for (const s of [-1, 1]) { tube([V(s * .6, 1.48, .8), V(s * .62, 2.0, .45), V(s * .45, 2.05, -.3)], .055, M.pocket, torso); tube([V(s * .98, .35, .72), V(s * 1.22, .34, 0), V(0, .3, -.9)], .055, M.pocket, torso); }
       slab(.86, .52, .07, M.pocket, torso, 0, .12, front(.12) + .14, .14);
       capsule(.05, .55, M.wood, torso, .2, .5, front(.4) + .18, 0, -.25); ball(.13, M.wood, torso, .3, .86, front(.6) + .18, 1, 1.3, .45);
-      for (const [x, y, r, m] of [[-.45, .85, .13, M.stain], [-.3, .72, .07, M.stain], [.45, -.5, .15, M.red], [-.35, -.65, .08, M.stain]]) ball(r, m, torso, x, y, front(Math.max(y, -.1)) + .08 - .2 * x * x, 1, .8, .25);
+      for (const [x, y, r, m] of [[-.45, .85, .13, M.stain], [-.3, .72, .07, M.stain], [.4, -.2, .15, M.red], [-.3, -.35, .08, M.stain]]) ball(r, m, y < .32 ? lower : torso, x, y < .32 ? y - .32 : y, front(Math.max(y, .1)) + .08 - .2 * x * x, 1, .8, .25);
       // bald crown, grey side tufts, thick moustache and round beard
       for (const s of [-1, 1]) for (let i = 0; i < 4; i++) ball(.24 - i * .02, M.hair, head, s * .86, .34 - i * .1, .18 - i * .24);
       for (let i = -3; i <= 3; i++) ball(.22, M.hair, head, i * .22, .1, -.78);
@@ -365,8 +460,8 @@ export function createCroc(THREE, opts = {}) {
   shell([[-.55, .4], [-.2, .8], [.9, .55], [1.9, .48], [2.2, .32], [2.28, .12]], [[-.55, .15], [-.2, .24], [.9, .18], [1.9, .15], [2.2, .13], [2.28, .06]], M.skin, jaw, -.2);
   slab(.86, 2.2, .04, M.mouth, jaw, 0, .0, .95, .3).rotation.x = Math.PI / 2;
   slab(.86, 2.2, .04, M.mouth, upper, 0, .0, 1.05, .3).rotation.x = Math.PI / 2;
-  const tongue = group(jaw, 0, .06, .3);
-  ball(1, M.tongue, tongue, 0, 0, .75, .34, .09, .9); tube([V(0, .085, .2), V(0, .1, 1.45)], .018, M.mouth, tongue);
+  const ownTongue = group(jaw, 0, .06, .3);
+  ball(1, M.tongue, ownTongue, 0, 0, .75, .34, .09, .9); tube([V(0, .085, .2), V(0, .1, 1.45)], .018, M.mouth, ownTongue);
   for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
     const z = .55 + i * .25, x = s * (z < 1 ? .68 - (z - .5) * .3 : .5 - (z > 2 ? .1 : 0)), big = i % 2 ? 1 : 1.45;
     cone(.085, .24 * big, M.tooth, upper, x, -.02 - .06 * big, z, Math.PI, 0, 10);
@@ -387,17 +482,17 @@ export function createCroc(THREE, opts = {}) {
       const x = o.blink || name === 'laugh' ? 1.55 : name === 'happy' ? -.05 : name === 'shocked' ? -.9 : name === 'smug' ? .75 : name === 'normal' ? -.35 : .35;
       lid.rotation.set(x, 0, name === 'angry' ? s * .45 : name === 'sad' ? -s * .45 : 0);
     });
-    tongue.position.z = o.tongue ?? (name === 'happy' ? .7 : .3); tongue.rotation.x = name === 'happy' ? .15 : 0;
+    ownTongue.position.z = o.tongue ?? (name === 'happy' ? .7 : .3); ownTongue.rotation.x = name === 'happy' ? .15 : 0;
   }
   const handGroups = {};
   const parts = { torso, head, legL: legs[0], legR: legs[1], hips };
   function arm(s, o) {
     const a = group(torso, s * .92, 1.4, .25);
     const [ex, ez] = o.elbow || [0, 0];
-    capsule(.24, .45, M.skin, a, 0, -.32, 0);
-    const fore = group(a, 0, -.65, 0); fore.rotation.set(-ex, 0, ez);
-    capsule(.2, .42, M.skin, fore, 0, -.28, 0);
-    const h = group(fore, 0, -.72, 0); handGroups[s] = h;
+    capsule(.25, .65, M.skin, a, 0, -.42, 0);
+    const fore = group(a, 0, -.85, 0); fore.rotation.set(-ex, 0, ez);
+    capsule(.21, .66, M.skin, fore, 0, -.4, 0);
+    const h = group(fore, 0, -.96, 0); handGroups[s] = h;
     ball(.27, M.skin, h, 0, 0, 0, 1, .85, .9);
     for (let i = -1; i <= 1; i++) { capsule(.085, .16, M.skin, h, i * .17, -.22, .04); cone(.055, .16, M.tooth, h, i * .17, -.43, .04, Math.PI); }
     capsule(.08, .12, M.skin, h, -s * .25, -.02, .14, .6);
@@ -408,9 +503,28 @@ export function createCroc(THREE, opts = {}) {
     for (const [key, s] of [['armL', 1], ['armR', -1]]) { if (parts[key]) { torso.remove(parts[key]); parts[key].traverse(o => o.geometry?.dispose()); } parts[key] = arm(s, p[key] || {}); }
     for (const [key, s] of [['legL', 1], ['legR', -1]]) { const l = p[key] || {}; parts[key].rotation.set(-(l.pitch || 0), s * (l.yaw || 0), s * (l.roll || 0)); }
     head.rotation.set(...(p.head || [0, 0, 0])); torso.rotation.set(...(p.torso || [0, 0, 0]));
+    tongue(k, head, null, null, null); ownTongue.visible = true;
+  }
+  /** frames 0..3: raise the hand, tongue out, touch, drag up */
+  function lick(i, s = 1, base = {}) {
+    const rot = new THREE.Euler([.3, .42, .52, .26][i], 0, 0);
+    const palm = V(s * .35, [-.95, -.75, -.68, -.8][i], [2.6, 2.6, 2.5, 2.5][i]).applyEuler(rot).add(head.position);
+    const sho = V(s * .92, 1.4, .25), Q = e => new THREE.Euler(...e);
+    const fk = ([pitch, roll, ex]) => V(0, -.96, 0).applyEuler(Q([-ex, 0, 0])).add(V(0, -.85, 0)).applyEuler(Q([-pitch, 0, s * roll])).add(sho);
+    const [pitch, roll, ex] = solve(fk, palm, [1.2, 0, .8], [[-.2, 2.4], [-.9, .9], [0, 2.2]]);
+    setPose({ ...base, [s > 0 ? 'armL' : 'armR']: { pitch, roll, elbow: [ex, 0] }, head: [rot.x, 0, 0] });
+    face(i ? 'normal' : 'smug', { mouth: false }); jaw.rotation.x = [.1, .4, .46, .4][i]; upper.rotation.x = -.06;
+    lids.forEach(({ lid }) => lid.rotation.set(i ? 1.55 : .75, 0, 0));
+    if (i) {
+      ownTongue.visible = false;
+      const hp = fk([pitch, roll, ex]).sub(head.position).applyQuaternion(new THREE.Quaternion().setFromEuler(rot).invert());
+      const mouth = V(0, -.3, 1.95), dir = hp.clone().sub(mouth).normalize();
+      const tip = i === 1 ? mouth.clone().lerp(hp, .55).add(V(0, -.2, 0)) : hp.clone().addScaledVector(dir, -.2).add(V(0, [0, 0, -.1, .3][i], 0));
+      tongue(k, head, M.tongue, mouth, tip, .3);
+    }
   }
   setPose(opts.pose); face(opts.expression || 'normal');
-  return { group: root, parts, hand: s => handGroups[s], setExpression: face, setPose, legLen: 1.2 };
+  return { group: root, parts, hand: s => handGroups[s], setExpression: face, setPose, lick, legLen: 1.2 };
 }
 
 // ---- props (origin at the grip or the base)
@@ -445,6 +559,18 @@ export const PROPS = {
     k.capsule(.17, 3.0, h, g, 0, .9, 0); k.capsule(.21, .7, k.soft(0xffd23a, .2, .35), g, 0, 0, 0);
     k.slab(.56, 1.3, .24, h, g, 0, 2.95, 0, .26);
     for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) k.capsule(.065, .42, i < 2 ? tip : w, g, (j - 1) * .16, 2.45 + i * .165, .4, Math.PI / 2);
+    return g;
+  },
+  shield(THREE) { // Egyptian hide shield: arched top, flat foot; grip at the origin
+    const k = kit(THREE), g = new THREE.Group(), c = document.createElement('canvas'); c.width = 256; c.height = 384;
+    const x = c.getContext('2d'); x.fillStyle = '#e8d9b8'; x.fillRect(0, 0, 256, 384); x.fillStyle = '#7a4a26';
+    for (const [a, b, r, s] of [[60, 90, 44, 30], [190, 140, 36, 52], [80, 250, 52, 34], [200, 310, 34, 40], [150, 40, 30, 18]]) { x.beginPath(); x.ellipse(a, b, r, s, a, 0, 7); x.fill(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const sh = new THREE.Shape(); sh.moveTo(-.72, -.95); sh.lineTo(.72, -.95); sh.lineTo(.72, .45); sh.absarc(0, .45, .72, 0, Math.PI, false); sh.lineTo(-.72, -.95);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: .12, bevelEnabled: true, bevelSize: .06, bevelThickness: .05, bevelSegments: 3, curveSegments: 24 });
+    const uv = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.56 + .5, (p.getY(i) + 1) / 2.2);
+    k.mesh(geo, [k.soft(0xffffff, .15, .8, { map: t }), k.soft(0x5a3820, .15, .8)], g);
+    k.ball(.17, k.gold(0xc9892f), g, 0, .1, .16, 1, 1, .5);
     return g;
   },
   spear(THREE) { // grip at the origin
