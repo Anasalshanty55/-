@@ -15,57 +15,65 @@ const shoe=(x,y,r,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale($
  L('M-4 -18 L12 -4 M10 -24 L26 -10','#fff',7)+L('M-24 -16 Q-32 2 -26 16','#9cc4ff',7)+`</g>`;
 
 function hero(){let s='';
- // back leg (kicked up), back arm with fist
- s+=limb([[680,850,36],[590,842,30],[524,810,20]],'url(#pantD)');
- s+=shoe(498,796,-160,.9).replace('scale(0.9)','scale(0.9 -0.9)');
- s+=limb([[744,790,40],[668,752,31],[606,688,21]],'url(#sleeveD)');
- s+=L('M672 728 q6 20 -12 40 M652 718 q4 16 -8 28','#8b91b8',5);
- s+=`<g transform="translate(586 668) rotate(-132)">`+P('M-16 -26 Q16 -40 36 -20 Q48 2 34 26 Q10 40 -16 24Z','url(#glove)',9)+L('M14 -20 q18 4 24 2 M16 -2 q18 4 27 0 M12 14 q14 6 24 2','#565276',4.5)+P(seg([-22,-2,24],[-4,-2,26]),'#e8ecfb',7)+`</g>`;
- // front leg
- s+=limb([[692,868,40],[608,902,32],[532,888,21]],'url(#pant)');
- s+=L('M626 876 q-4 24 10 46 M576 880 q0 14 10 26','#565276',5);
- s+=shoe(508,886,176,.86).replace('scale(0.86)','scale(0.86 -0.86)');
- // jacket tail streaming back
- s+=P('M700 790 Q640 772 566 806 Q612 814 590 838 Q640 830 634 862 Q664 848 690 878 Z','url(#sleeveD)',9);
- // torso: tee then open white hoodie
- s+=P('M742 750 Q826 752 846 800 Q804 872 722 898 Q668 896 650 860 Q676 790 742 750Z','url(#white)',10);
- s+=P('M790 770 Q816 776 826 790 Q790 858 716 894 L690 878 Q746 840 790 770Z','#17151f',7);
- s+=P('M662 858 Q684 882 718 890 L722 898 Q674 900 652 866Z','#b7bfdd')+L('M690 812 Q720 826 722 850 M672 838 q22 2 32 18 M806 836 q-20 -2 -34 8','#9aa2c6',6);
+ const folds=(d,w=7,c='#8b93bd')=>L(d,c,w), shade=d=>P(d,'#8f98c6',0,O,'opacity=".5"'), hi=d=>L(d,'#fff',8);
+ // back (upper) leg, fully clear of the front one
+ s+=limb([[730,818,42],[668,780,32],[614,758,22]],'url(#pantD)');
+ s+=folds('M680 766 q-10 18 2 36','6','#4a4660')+shoe(588,750,192,.94).replace('scale(0.94)','scale(0.94 -0.94)');
+ // back arm with fist
+ s+=limb([[800,794,44],[708,724,33],[656,648,23]],'url(#sleeveD)');
+ s+=shade('M780 824 Q730 790 690 738 Q730 748 800 782Z')+folds('M724 702 q2 22 -22 40 M704 690 q0 16 -14 30 M760 770 q14 -10 30 -6');
+ s+=`<g transform="translate(636 621) rotate(-122) scale(1.12)">`+P('M-16 -26 Q16 -40 36 -20 Q48 2 34 26 Q10 40 -16 24Z','url(#glove)',9)+L('M14 -20 q18 4 24 2 M16 -2 q18 4 27 0 M12 14 q14 6 24 2','#6a6590',4.5)+P(seg([-22,-2,24],[-4,-2,26]),'#e8ecfb',7)+`</g>`;
+ // front (lower) leg
+ s+=limb([[730,856,42],[668,872,33],[622,868,22]],'url(#pant)');
+ s+=folds('M672 850 q-12 20 2 44','6','#6a6590');
+ s+=shoe(596,866,183,.94).replace('scale(0.94)','scale(0.94 -0.94)');
+ // jacket tails streaming back
+ s+=P('M790 772 Q714 762 628 800 Q676 808 650 830 Q700 826 690 850 Q738 838 772 862Z','url(#sleeveD)',10)+folds('M770 800 Q722 798 678 812',6);
+ // torso: hoodie, shading, tee
+ s+=P('M846 774 Q952 786 964 842 Q920 896 830 904 Q762 904 706 872 Q738 786 846 774Z','url(#white)',11);
+ s+=shade('M714 866 Q780 892 846 888 Q900 882 948 852 Q916 892 830 900 Q766 900 714 866Z');
+ s+=P('M894 806 Q926 812 938 828 Q900 880 826 898 L794 892 Q858 858 894 806Z','#17151f',8)+L('M884 822 Q858 862 812 886','#453f5c',7);
+ s+=folds('M752 824 Q788 838 792 868 M730 846 q28 4 40 24 M832 800 q-30 8 -40 30 M862 870 q-18 2 -30 18')+hi('M744 814 Q788 788 842 786');
  // hood behind the neck
- s+=P('M688 786 Q640 724 704 706 Q760 728 800 776 Q848 772 856 794 Q830 822 784 806 Q724 808 688 786Z','url(#white)',10)+P('M690 778 Q660 734 702 722 Q734 746 762 782 Q722 792 690 778Z','#aab2d4');
+ s+=P('M794 806 Q716 752 752 708 Q826 718 888 792 Q948 790 958 822 Q930 852 880 832 Q830 838 794 806Z','url(#white)',11)+P('M792 794 Q746 750 772 726 Q816 746 846 798 Q816 810 792 794Z','#8f98c6')+hi('M764 716 Q806 728 840 758');
  // head
- const hx=808,hy=658,r=122;
- s+=`<circle cx="${hx}" cy="${hy}" r="${r}" fill="${O}" style="filter:drop-shadow(0 0 3px #bfe4ff) drop-shadow(0 0 16px #6fc4ff) drop-shadow(0 0 50px #3a9bff)"/>`+
-  `<circle cx="${hx}" cy="${hy}" r="${r}" fill="url(#head)" stroke="#a9dcff" stroke-width="5"/>`+
-  P(`M${hx+112} ${hy-20} A116 116 0 0 1 ${hx-20} ${hy+114} A150 150 0 0 0 ${hx+112} ${hy-20}Z`,'#5db4ff',0,O,'opacity=".9"')+
-  P(`M${hx-92} ${hy-30} Q${hx-72} ${hy-92} ${hx-4} ${hy-104} Q${hx-52} ${hy-80} ${hx-68} ${hy-30} Q${hx-84} ${hy-6} ${hx-92} ${hy-30}Z`,'url(#gl)')+
-  `<ellipse cx="${hx-94}" cy="${hy+6}" rx="7" ry="11" fill="#fff" opacity=".5"/>`+
-  P(`M${hx+96} ${hy+56} A111 111 0 0 1 ${hx+56} ${hy+96}`,'none',7,'#ffb36b');
- // smug half-lidded eyes and smirk
- s+=P(`M${hx-48} ${hy-20} L${hx+22} ${hy+4} Q${hx+16} ${hy+44} ${hx-16} ${hy+42} Q${hx-48} ${hy+36} ${hx-48} ${hy-20}Z`,'#fff')+
-    P(`M${hx+46} ${hy+4} L${hx+101} ${hy-28} Q${hx+110} ${hy+26} ${hx+80} ${hy+36} Q${hx+52} ${hy+38} ${hx+46} ${hy+4}Z`,'#fff')+
-    P(`M${hx+2} ${hy+68} Q${hx+38} ${hy+86} ${hx+78} ${hy+52} Q${hx+62} ${hy+106} ${hx+24} ${hy+90}Z`,'#f0475a',7,'#fff');
+ const hx=902,hy=690,r=150,u=(x,y)=>`${hx+x*1.23} ${hy+y*1.23}`;
+ s+=`<circle cx="${hx}" cy="${hy}" r="${r}" fill="${O}" style="filter:drop-shadow(0 0 4px #bfe4ff) drop-shadow(0 0 18px #6fc4ff) drop-shadow(0 0 54px #3a9bff)"/>`+
+  `<circle cx="${hx}" cy="${hy}" r="${r}" fill="url(#head)" stroke="#a9dcff" stroke-width="6"/>`+
+  P(`M${u(112,-20)} A143 143 0 0 1 ${u(-20,114)} A185 185 0 0 0 ${u(112,-20)}Z`,'#5db4ff',0,O,'opacity=".9"')+
+  P(`M${u(-92,-30)} Q${u(-72,-92)} ${u(-4,-104)} Q${u(-52,-80)} ${u(-68,-30)} Q${u(-84,-6)} ${u(-92,-30)}Z`,'url(#gl)')+
+  `<ellipse cx="${hx-116}" cy="${hy+8}" rx="8" ry="13" fill="#fff" opacity=".5"/>`+
+  L(`M${u(96,56)} A137 137 0 0 1 ${u(56,96)}`,'#ffb36b',9);
+ // smug half-lidded eyes (flat relaxed lids) and a closed one-sided smirk
+ s+=P(`M${u(-50,-4)} Q${u(-14,-8)} ${u(26,0)} Q${u(24,42)} ${u(-12,42)} Q${u(-48,40)} ${u(-50,-4)}Z`,'#fff')+
+    P(`M${u(46,-2)} Q${u(74,-14)} ${u(101,-16)} Q${u(106,28)} ${u(76,32)} Q${u(48,32)} ${u(46,-2)}Z`,'#fff')+
+    L(`M${u(6,68)} Q${u(40,82)} ${u(78,50)}`,'#fff',13);
  // drawstrings flying back
- const str='M786 788 Q752 836 690 838 M806 794 Q790 850 738 872';s+=L(str,O,17)+L(str,'#2f7bff',9)+L('M690 838 l-20 -2 M738 872 l-18 8','#fff',11);
- // pointing arm: shoulder, elbow, wrist, then hand
- s+=limb([[826,806,42],[930,828,32],[1022,768,23]],'url(#sleeve)',18);
- s+=L('M806 796 Q846 786 874 802','#c3cae6',6)+L('M912 806 q22 14 20 42 M932 798 q18 12 22 34','#8b91b8',5.5)+L('M850 840 q40 12 74 8','#c3cae6',8);
- s+=`<g transform="translate(1052 746) rotate(-25)">`+P(seg([-32,0,29],[-8,0,30]),'#f6f8ff',9)+L('M-22 -24 q8 24 0 48','#aab2d4',5)+
+ const str='M872 832 Q822 892 730 880 M896 850 Q872 900 800 908';s+=L(str,O,18)+L(str,'#2f7bff',10)+L('M730 880 l-24 -4 M800 908 l-22 2','#fff',12);
+ // pointing arm
+ s+=limb([[924,842,44],[1014,858,32],[1090,798,24]],'url(#sleeve)',18);
+ s+=shade('M900 872 Q960 900 1022 884 Q1056 862 1090 816 Q1050 838 1010 862 Q960 868 900 872Z');
+ s+=folds('M996 838 q24 14 20 46 M1018 828 q18 12 24 34 M930 866 q34 14 64 8 M1050 812 q12 8 12 22')+hi('M912 816 Q956 806 1006 836');
+ s+=`<g transform="translate(1116 778) rotate(-27) scale(1.1)">`+P(seg([-32,0,29],[-8,0,30]),'#f6f8ff',9)+L('M-22 -24 q8 24 0 48','#aab2d4',5)+
    P('M-4 -30 Q28 -40 44 -20 L94 -18 Q110 -16 109 -5 Q108 6 92 6 L52 7 Q62 22 46 28 Q52 40 34 44 Q10 50 -6 30Z','url(#glove)',10)+
    P('M2 -22 Q22 -50 48 -40 Q60 -30 46 -24 Q30 -26 24 -8Z','url(#glove)',8)+
-   L('M24 8 Q40 4 52 7 M22 26 Q34 22 46 28','#6b6790',5)+L('M46 -12 L88 -11','#8d89b4',5)+`</g>`;
+   L('M24 8 Q40 4 52 7 M22 26 Q34 22 46 28','#7a75a0',5)+L('M46 -12 L88 -11','#a5a1c8',5)+`</g>`;
  return s}
 
 const spark=(x,y,r,c='#ffd814',w=9)=>P(`M${x} ${y-r} Q${x+r*.12} ${y-r*.12} ${x+r} ${y} Q${x+r*.12} ${y+r*.12} ${x} ${y+r} Q${x-r*.12} ${y+r*.12} ${x-r} ${y} Q${x-r*.12} ${y-r*.12} ${x} ${y-r}Z`,c,w);
 const dash=(x,y,a,len=54,w=20)=>`<g transform="translate(${x} ${y}) rotate(${a})">`+P(`M0 ${-w*.25} L${len} ${-w/2} Q${len+w*.7} 0 ${len} ${w/2} L0 ${w*.25}Z`,'#ffd814',8)+`</g>`;
-function bg(){let s=`<rect width="2560" height="1440" fill="url(#bg)"/><ellipse cx="1600" cy="720" rx="820" ry="520" fill="url(#warm)"/><ellipse cx="800" cy="690" rx="520" ry="430" fill="url(#cool)"/>`;
+function bg(){let s=`<rect width="2560" height="1440" fill="url(#bg)"/><ellipse cx="820" cy="700" rx="420" ry="420" fill="url(#cool)"/>
+ <path d="M1600 0 H2560 V1440 H920Z" fill="url(#org)"/><clipPath id="oc"><path d="M1600 0 H2560 V1440 H920Z"/></clipPath><ellipse cx="1660" cy="720" rx="660" ry="480" fill="url(#warm)" clip-path="url(#oc)"/>
+ <path d="M1600 0 L920 1440" stroke="#ffd23f" stroke-width="16" style="filter:drop-shadow(0 0 22px #ffb000)"/><path d="M1552 0 L872 1440" stroke="#4fb4ff" stroke-width="7" opacity=".8"/>`;
  // diagonal streaks
  [[-200,90,.07],[120,34,.10],[420,150,.05],[820,30,.09],[1100,110,.05],[1480,46,.10],[1760,170,.06],[2140,40,.12],[2320,120,.07],[2700,70,.09]].forEach(([x,w,a])=>s+=P(`M${x+820} 0 h${w} L${x+w-20} 1440 h${-w}Z`,'#fff',0,O,`opacity="${a}"`));
  for(let i=0;i<70;i++){const r=n=>{const v=Math.sin((i+1)*n)*43758.5;return v-Math.floor(v)};s+=`<circle cx="${r(12.9)*2560}" cy="${r(78.2)*1440}" r="${1.5+r(3.7)*4}" fill="#fff" opacity="${.15+r(5.1)*.4}"/>`}
  return s}
 // speed trail behind the hero
-const trail=()=>[[808,56,'#ff8a1f',900,.9],[838,30,'#ffd23f',700,.95],[888,46,'#2f8bff',840,.95],[750,26,'#7fd0ff',620,.9],[918,18,'#ff8a1f',560,.9],[716,14,'#fff',430,.8]]
- .map(([y,h,c,len,a],i)=>`<linearGradient id="tr${i}" gradientUnits="userSpaceOnUse" x1="660" x2="${700-len}" y1="0" y2="0"><stop offset=".25" stop-color="${c}" stop-opacity="${a}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`+P(`M660 ${y-h/2} Q${700-len*.4} ${y+4} ${700-len} ${y+110} Q${700-len*.4} ${y+34} 660 ${y+h/2}Z`,`url(#tr${i})`)).join('');
+const trail=()=>[[640,26,'#7fd0ff',560],[696,60,'#2f8bff',900],[760,44,'#ff8a1f',1000],[816,70,'#ffd23f',760],[868,48,'#ff7a12',920],[890,26,'#7fd0ff',700],[730,12,'#fff',640],[845,12,'#fff',560]]
+ .map(([y,h,c,len],i)=>`<linearGradient id="tr${i}" gradientUnits="userSpaceOnUse" x1="690" x2="${720-len}" y1="0" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".2" stop-color="${c}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`+
+  P(`M690 ${y-h/2} Q${720-len*.5} ${y-h*.25} ${720-len} ${y+40} Q${720-len*.5} ${y+h*.3} 690 ${y+h/2}Z`,`url(#tr${i})`,0,O,`style="filter:drop-shadow(0 0 10px ${c})"`)).join('');
+
 function word(){const T=(x,y,fill,sw,sc,ex='')=>`<text x="${x}" y="${y}" text-anchor="middle" direction="rtl" font-family="LZ" font-size="420" fill="${fill}" ${sw?`stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round"`:''} ${ex}>اشترك</text>`;
  let s=T(0,0,'#ff8a1f',84,'#ff8a1f','style="filter:blur(30px)" opacity=".95"')+T(14,20,'#2f8bff',70,'#2f8bff','style="filter:blur(20px)" opacity=".8"');
  for(let i=30;i>=0;i-=3)s+=T(i*.55,i,O,58,O);
@@ -74,22 +82,26 @@ function word(){const T=(x,y,fill,sw,sc,ex='')=>`<text x="${x}" y="${y}" text-an
  return `<g id="wordG">${s}</g>`}
 
 document.body.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440"><defs>
-${lg('bg',[[0,'#050a26'],[.3,'#0b1f66'],[.52,'#1b45b8'],[.74,'#d8571d'],[1,'#ff9a1f']],1,0)}
-<radialGradient id="warm"><stop offset="0" stop-color="#ffb52e" stop-opacity=".8"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
+${lg('bg',[[0,'#050a26'],[.25,'#0a1d6b'],[.55,'#1650e0']],1,0)}${lg('org',[[0,'#ff6a00'],[1,'#ffab1f']],1,0)}
+<radialGradient id="warm"><stop offset="0" stop-color="#ffc21a" stop-opacity=".9"/><stop offset="1" stop-color="#ffc21a" stop-opacity="0"/></radialGradient>
 <radialGradient id="cool"><stop offset="0" stop-color="#58b6ff" stop-opacity=".75"/><stop offset="1" stop-color="#58b6ff" stop-opacity="0"/></radialGradient>
 <radialGradient id="head" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#3a3850"/><stop offset=".45" stop-color="#100f1a"/><stop offset="1" stop-color="#040309"/></radialGradient>
 ${lg('gl',[[0,'#fff',.85],[1,'#fff',.08]])}${lg('white',[[0,'#ffffff'],[.55,'#eef1fd'],[1,'#b4bcde']])}${lg('sleeve',[[0,'#ffffff'],[.6,'#e9edfb'],[1,'#a9b1d6']])}${lg('sleeveD',[[0,'#d9def4'],[1,'#8a93bf']])}
 ${lg('glove',[[0,'#34314a'],[.5,'#100f1a'],[1,'#05040a']])}${lg('pant',[[0,'#3b374d'],[1,'#121018']])}${lg('pantD',[[0,'#282536'],[1,'#0c0b12']])}${lg('shoe',[[0,'#5a9bff'],[1,'#0f43c4']])}
 <linearGradient id="word" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-280" y2="90"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#bcc8f0"/></linearGradient>
 <linearGradient id="ext" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-200" y2="120"><stop offset="0" stop-color="#ffa42a"/><stop offset="1" stop-color="#b8400c"/></linearGradient>
-</defs>${bg()}${word()}<g transform="translate(106 -6)">${trail()}${hero()}</g><g id="fx"></g></svg>`;
+</defs>${bg()}${word()}<g id="trail">${trail()}</g><g id="hero"><g transform="translate(0 -6)">${hero()}</g></g><g id="fx"></g></svg>`;
 document.fonts.load('420px LZ','اشترك').then(()=>{
  // fit the word into the right part of the safe area
  const w=document.getElementById('wordG');
  const c=document.createElement('canvas').getContext('2d');c.font='420px LZ';c.direction='rtl';c.textAlign='center';const m=c.measureText('اشترك');
  const x0=-m.actualBoundingBoxLeft,x1=m.actualBoundingBoxRight,y0=-m.actualBoundingBoxAscent,y1=m.actualBoundingBoxDescent;
- const box={l:1272,r:1990,t:545,b:890},k=Math.min((box.r-box.l)/(x1-x0),(box.b-box.t)/(y1-y0));
+ const box={l:1300,r:1962,t:542,b:878},k=Math.min((box.r-box.l)/(x1-x0),(box.b-box.t)/(y1-y0)/1.1);
  const cx=(box.l+box.r)/2,cy=(box.t+box.b)/2;
- w.setAttribute('transform',`translate(${cx} ${cy}) rotate(-4) scale(${k}) translate(${-(x0+x1)/2} ${-(y0+y1)/2})`);
- document.getElementById('fx').innerHTML=spark(1260,696,36)+dash(1236,656,-115,36,16)+dash(1264,744,45,30,14)+dash(1958,588,-62)+dash(1980,630,-30,42,18)+dash(1920,572,-92,34,16)+spark(1170,892,24,'#fff',6);
+ w.setAttribute('transform',`translate(${cx} ${cy}) rotate(-4) scale(${k} ${k*1.1}) translate(${-(x0+x1)/2} ${-(y0+y1)/2})`);
+ document.getElementById('fx').innerHTML=spark(1266,714,34)+dash(1240,672,-115,36,16)+dash(1266,760,45,30,14)+dash(1924,600,-62)+dash(1944,642,-30,40,18)+dash(1886,588,-92,32,16)+spark(1190,884,20,'#fff',6);
+ // ?layer=hero|word : that layer alone on transparency, for measuring clearances
+ const only=new URLSearchParams(location.search).get('layer');
+ if(only){const svg=document.querySelector('svg');for(const el of [...svg.children])if(el.tagName!=='defs'&&el.id!==(only==='hero'?'hero':'wordG')&&!(only==='word'&&el.id==='fx'))el.remove();
+  svg.querySelectorAll('[style]').forEach(e=>e.removeAttribute('style'));if(only==='word')[...w.children].slice(0,2).forEach(e=>e.remove())}
  window.done=1});
