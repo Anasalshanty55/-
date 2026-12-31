@@ -1,4 +1,4 @@
-// Designed Arabic phrase captions: whole words appear as spoken (letters stay joined, RTL), one look per kind of moment.
+// Designed Arabic phrase captions: the whole phrase appears as its first word is spoken, the current word is coloured (letters stay joined, RTL), one look per kind of moment.
 // Kept in the top band: clear of faces and of the Shorts interface at the bottom and right edge.
 import React, { useEffect, useState } from "react";
 import { continueRender, delayRender, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
@@ -37,10 +37,9 @@ export const StoryCaptions: React.FC<{ phrases: Phrase[]; still?: boolean }> = (
     <div style={{ position: "absolute", top: 210, left: 50, width: 900, display: "flex", justifyContent: "center" }}>
       <div dir="rtl" style={{ ...s.box, transform: enter, opacity: Math.min(1, inn * 1.6), fontFamily: "Cairo", fontWeight: 900, textAlign: "center", lineHeight: 1.62, maxWidth: 880 }}>
         {p.words.map((w, i) => {
-          const on = f >= w.f - 1, now = on && (i === p.words.length - 1 || f < p.words[i + 1].f - 1);
+          const now = (i === 0 || f >= w.f - 3) && (i === p.words.length - 1 || f < p.words[i + 1].f - 3);
           return (
-            <span key={i} style={{ ...s.text, color: now ? s.hot : s.text.color, opacity: on ? 1 : 0, display: "inline-block", margin: "0 12px",
-              transform: `translateY(${on ? Math.max(0, 1 - (f - w.f + 1) / 4) * 22 : 22}px)` }}>{w.w}</span>
+            <span key={i} style={{ ...s.text, color: now ? s.hot : s.text.color, display: "inline-block", margin: "0 12px" }}>{w.w}</span>
           );
         })}
       </div>

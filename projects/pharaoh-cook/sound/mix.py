@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Narration (untouched) + effects + a quiet synthesised music bed -> ../final/mix.wav, with the levels printed.
+"""Narration (S sounds softened by deess.py) + effects + a quiet synthesised music bed -> ../final/mix.wav, with the levels printed.
 The bed is limited against the voice: at least 22 dB under it while he speaks, 17 dB under it in the gaps."""
 import json, os, subprocess, wave
 import numpy as np
@@ -122,7 +122,7 @@ music[-int(0.4 * SR):] *= np.linspace(1, 0, int(0.4 * SR))
 bg[-int(0.05 * SR):] *= np.linspace(1, 0, int(0.05 * SR))
 
 # ---- levels against the voice
-voice = load(P + '/audio/narration.wav'); voice = np.pad(voice, (0, max(0, N - len(voice))))
+voice = load(P + '/audio/narration-soft.wav'); voice = np.pad(voice, (0, max(0, N - len(voice))))
 assert np.abs(voice[N:]).max(initial=0) < 0.02, 'the video would cut off speech'
 voice = voice[:N]
 W = int(0.05 * SR)

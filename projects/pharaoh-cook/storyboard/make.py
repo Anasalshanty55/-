@@ -115,7 +115,7 @@ def style(i):
     if 18 <= i < 28 or 58 <= i < 92: return 'papyrus'
     return 'pop'
 starts = [0] + CUTS + [len(W)]
-PHRASES = [{"from": max(0, T(a) - 2), "to": T(b) - 2 if b < len(W) else END, "style": style(a), "words": [{"w": W[i]['w'], "f": T(i)} for i in range(a, b)]} for a, b in zip(starts, starts[1:])]
+PHRASES = [{"from": max(0, T(a) - 4), "to": T(b) - 4 if b < len(W) else END, "style": style(a), "words": [{"w": W[i]['w'], "f": T(i)} for i in range(a, b)]} for a, b in zip(starts, starts[1:])]
 
 shots, board, beats = [], [], []
 bounds = [max(0, T(s['first']) - 3) for s in SHOTS] + [END]
