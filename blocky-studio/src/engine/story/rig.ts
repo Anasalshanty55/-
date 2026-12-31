@@ -54,7 +54,6 @@ export class Rig {
 
   private dirty = false;
   private carry: any = {};
-  private knees = false;
 
   constructor(name: string, expression?: string) {
     const [kind, variant] = name.split(":");
@@ -124,25 +123,17 @@ export class Rig {
     const { seg } = pathAt(path, f);
     // standing at a path end or between segments: drop the looping clip's swing
     for (const k of ["L.hipPitch", "R.hipPitch", "L.shoulderPitch", "R.shoulderPitch"]) pose[k] = 0;
-    if (seg && clip) {
-      const run = clip !== "walk";
-      Object.assign(pose, gaitPose(run ? "run" : "walk", seg.d, seg.len, this.legLen));
-      if (run) { // pumping bent arms, set once per shot; a carrying arm keeps its grip and the spear tips forward
-        pose.run = 1;
-        if (!this.knees) this.pose({ armL: this.carry.armL ?? { elbow: [1.6, 0], roll: 0.18 }, armR: this.carry.armR ?? { elbow: [1.6, 0], roll: 0.18 } });
-        this.knees = true;
-      }
-    }
+    if (seg && clip) Object.assign(pose, gaitPose(clip === "walk" ? "walk" : "run", seg.d, seg.len, this.legLen));
   }
 
-  /** limbs only rotate (rebuilding geometry is kept for acts and the run's elbows) */
+  /** limbs only rotate (rebuilding geometry is kept for acts) */
   setPose(p: Record<string, number>) {
     if (this.dirty) { this.pose(this.carry); this.dirty = false; this.face = ""; }
     const { parts } = this.c;
     for (const [s, arm, leg, i] of [[1, parts.armL, parts.legL, 0], [-1, parts.armR, parts.legR, 1]] as const) {
       const side = s > 0 ? "L." : "R.";
       const carries = this.held.some((h) => h.s === s);
-      arm.rotation.set(-((p[side + "shoulderPitch"] ?? 0) * (carries ? 0.25 : p.run ? 1.25 : 1) + (carries ? 14 : 0)) * R, 0, s * (0.08 + (p[side + "shoulderRoll"] ?? 0) * R));
+      arm.rotation.set(-((p[side + "shoulderPitch"] ?? 0) * (carries ? 0.25 : 1) + (carries ? 14 : 0)) * R, 0, s * (0.08 + (p[side + "shoulderRoll"] ?? 0) * R));
       leg.rotation.set(-(p[side + "hipPitch"] ?? 0) * R, 0, 0);
       leg.position.y = this.legY[i] + (p[side + "hipLift"] ?? 0);
     }
