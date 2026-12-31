@@ -3,7 +3,8 @@ const F={};
 // floor spot [x,floorY,pixelsPerMetre] per place
 const SP={bedroom:[936,885,275],classroom:[856,1052,413],lift:[900,1035,420],kitchen:[720,981,359],bathroom:[1005,1022,451],pitch:[760,960,282],balcony:[1352,1056,399],
  balconynight:[1289,900,330],ruin:[1100,900,272],lobby:[1180,1010,345],wedding:[900,1040,294],rooftop:[852,930,260],deco:[960,1000,290],years:[960,1040,430],clocks:[960,1000,260],panel:[960,1040,400]};
-let PL='';const V=(n,o)=>(PL=n,plate(n,o));
+let PL='';const FLAT={balcony:1,balconynight:1};// deep skylines: the depth mesh smears on pans, so draw these flat
+const V=(n,o)=>(PL=n,plate(n,FLAT[n]?{fix:(PLATES[n].stand.k||Object.values(PLATES[n].stand)[0])[2],...o}:o));
 const spot=(dx=0,dy=0)=>({x:SP[PL][0]+dx,fy:SP[PL][1]+dy});
 const ks=(h=1.35)=>h*SP[PL][2]/565, as=(h=1.65)=>h*SP[PL][2]/442;
 const K=(o={})=>feet({...spot(o.dx,o.dy),s:ks(o.h),...o});
