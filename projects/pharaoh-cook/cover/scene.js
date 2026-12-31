@@ -27,12 +27,13 @@ for (let i = 0; i < 130; i++) { g.fillStyle = `rgba(255,255,255,${0.25 + rnd() *
 const bg = new THREE.Scene();
 bg.add(new THREE.HemisphereLight("#8f86e0", "#3a1c40", 1.3));
 const moon = new THREE.DirectionalLight("#ffb48a", 1.6); moon.position.set(20, 14, 6); bg.add(moon);
-const stone = mat("#6d3f86", { flatShading: true }), dark = mat("#241845"), lit = new THREE.MeshBasicMaterial({ color: "#ffc24d" });
+const stone = mat("#6d3f86", { flatShading: true }), dark = mat("#140a2c"), lit = new THREE.MeshBasicMaterial({ color: "#ffc24d" });
 for (const [x, z, s] of [[-15, -90, 14], [7, -105, 22], [22, -80, 11]]) {   // two-tone faces: the moon side lighter
   const geo = new THREE.ConeGeometry(s, s * 1.15, 4).toNonIndexed(); geo.computeVertexNormals();
-  const n = geo.attributes.normal, lightC = new THREE.Color("#9a4f8e"), darkC = new THREE.Color("#4a2468");
+  const n = geo.attributes.normal, lightC = new THREE.Color("#c4668a"), darkC = new THREE.Color("#35145c");
   geo.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: n.count }, (_, i) => (n.getX(i) > 0 ? lightC : darkC).toArray()).flat(), 3));
   add(bg, geo, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), x, s * 0.55 - 1, z);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: "#ffd9a0", toneMapped: false })); e.position.set(x, s * 0.55 - 1, z); bg.add(e);
 }
 for (const [x, w, h] of [[-10, 4, 8], [-6.5, 3.4, 5], [-2.5, 4, 6.5], [2.5, 4, 4.5], [7, 3.6, 7], [10.5, 4, 5.5]]) {
   add(bg, new THREE.BoxGeometry(w, h, 3), dark, x, h / 2, -40);
@@ -60,18 +61,18 @@ const floor = add(fg, new THREE.PlaneGeometry(200, 60), new THREE.ShadowMaterial
 const put = (rig, x, z, yaw, s) => { rig.root.position.set(x, 0, z); rig.root.rotation.y = yaw; rig.root.scale.setScalar(s); fg.add(rig.root); };
 
 const kh = new Rig("khttaf", "shocked"); kh.hold("hat"); kh.hold("packet");
-kh.pose({ armR: { pitch: 1.2, roll: 0.15, elbow: [0.8, -0.15] }, armL: { roll: 1.55, pitch: 0.45, elbow: [0.5, 1.2], hand: "open" }, head: [0, -0.06, -0.07] });
+kh.pose({ armR: { pitch: 1.2, roll: 0.15, elbow: [0.8, -0.15] }, armL: { roll: 0.15, pitch: 0.35, elbow: [1.9, -0.9], hand: "open" }, head: [0, -0.06, -0.07] });
 kh.upright();
 const packet = kh.held[0].o; packet.scale.setScalar(1.3);
 put(kh, -1.55, 3.2, 0.2, 1.03);
 
 const ph = new Rig("pharaohOrange", "happy");
-ph.pose({ armL: { roll: 0.5, pitch: 0.3, elbow: [0.4, 0], hand: "open" }, armR: { pitch: 1.0, roll: 0.15, elbow: [1.6, 0], hand: "open" }, head: [-0.05, -0.05, 0.08] });
+ph.pose({ armL: { roll: 0.12, pitch: 0.3, elbow: [0.5, 0], hand: "open" }, armR: { pitch: 1.0, roll: 0.15, elbow: [1.6, 0], hand: "open" }, head: [-0.05, -0.05, 0.08] });
 if (window.LICK) ph.act("lick", 16, -1);
-put(ph, 1.95, 0.6, -0.26, 1.0);
+put(ph, 1.8, 2.0, -0.26, 1.13);
 fg.updateMatrixWorld(true);
 
-const [kx, ky] = screen(new THREE.Vector3(-1.55, 5.2, 3.2)), [px, py] = screen(new THREE.Vector3(1.95, 4.2, 0.6));
+const [kx, ky] = screen(new THREE.Vector3(-1.55, 5.2, 3.2)), [px, py] = screen(new THREE.Vector3(1.8, 4.8, 2.0));
 glow(kx - 130, ky - 120, 560, "40,140,255", 0.8);
 glow(kx + 120, ky + 120, 420, "255,140,40", 0.5);
 glow(px, py, 500, "255,150,0", 0.95);
@@ -86,7 +87,7 @@ g.save(); g.shadowColor = "rgba(20,6,40,.55)"; g.shadowBlur = 30; g.shadowOffset
 const faces = [kh, ph].map((r) => screen(r.c.parts.head.localToWorld(new THREE.Vector3(0, r === kh ? 0 : 0.5, 0))));
 for (let i = 0; i < 420; i++) {
   const a = rnd() * 6.28, d = Math.sqrt(rnd()), x = px + Math.cos(a) * d * 330, y = py - 20 + Math.sin(a) * d * 430, r = 2 + rnd() ** 3 * 12;
-  if (faces.some(([fx, fy]) => Math.hypot(x - fx, y - fy) < 140)) continue;
+  if (faces.some(([fx, fy]) => Math.hypot(x - fx, y - fy) < 185)) continue;
   g.fillStyle = `rgba(255,${130 + Math.floor(rnd() * 100)},${Math.floor(rnd() * 40)},${0.45 + rnd() * 0.5})`;
   g.shadowColor = "#ff9500"; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
 }
