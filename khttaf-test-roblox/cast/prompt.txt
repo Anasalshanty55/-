@@ -1,0 +1,13 @@
+Use ONLY the built-in image_gen tool, exactly ONE image, one call, no retries. Then copy the result to ./cast.png in this folder. Do not draw with code.
+
+Landscape character line-up, five full-body 3D block-game avatars standing side by side, front three-quarter view, same scale, clean light grey studio background, soft shadows, thin rim light, generous gaps. NO text, letters, logos or labels.
+
+Body build for ALL FIVE, copied exactly from the attached reference sheet: rigid toy-avatar proportions: wide square box torso, thick straight rectangular box arms hanging at the sides and separate from the torso, two thick straight rectangular box legs with a gap between, softly bevelled edges, big chunky block shoes, simple block hands. NOT human anatomy, no tapered waist, no knees or elbows, not chibi, not a vinyl figure. Clothes are detailed: real folds, seams, zips, pockets.
+
+1 (centre, slightly forward): the exact character of the attached references, unchanged: perfectly round glossy black ball head, two white oval eyes, white open hoodie with hood down, blue drawstrings, blue line on the cuffs, black t-shirt, black cargo trousers with side pockets, blue sneakers with white soles, black hands. 
+The other four have rounded-cube heads with simple expressive drawn faces, each with an own identity and colour, none wearing a white hoodie, none with a black head:
+2: cautious best friend, young man, curly brown hair, round glasses, mustard-yellow knitted jumper, olive trousers, worried face.
+3: clever inventor, young woman, teal headscarf, long purple work coat with tool pockets, dark long trousers, confident smile.
+4: grumpy town guard, man with big grey moustache, dark green uniform coat with brass buttons, flat cap, crossed-looking stern face.
+5: cheeky rival, young man, spiky orange hair, black and orange racing jacket, grey trousers, smug grin.
+Original designs, same quality, materials and lighting for all.
