@@ -1,0 +1,1 @@
+{"name":"khttaf-video","version":"1.0.0","private":true,"dependencies":{"@fontsource/alexandria":"^5.3.1","@fontsource/amiri":"^6.0.1","@fontsource/aref-ruqaa":"^6.0.0","@fontsource/lalezar":"^6.0.2","@fontsource/marhey":"^6.0.1","@fontsource/playpen-sans-arabic":"^6.0.0","@fontsource/rakkas":"^6.0.1","esbuild":"^0.28.2","three":"0.188.0"}}
