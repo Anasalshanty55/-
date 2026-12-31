@@ -28,7 +28,7 @@ S[4]=(t,d)=>{plate('lift');const lf={x:900,fy:1035,s:1.0};
 // 5 a whole week flew, and the maths exam with it
 S[5]=(t,d)=>{plate('classroom');const fly=clamp((t-1.45)/2.2),px=lerp(1120,1760,ease(fly)),py=lerp(560,230,fly)+Math.sin(t*9)*30,paper=t>1.35?G(px,py,1,`<g transform="rotate(${Math.sin(t*7)*14})">`+[-1,1].map(s=>P(`M${s*52} -20 q${s*90} ${-70+Math.sin(t*22)*55} ${s*130} ${-8+Math.sin(t*22)*40} q${s*-40} 6 ${s*-70} 34 q${s*-30} -4 ${s*-60} 8z`,'#fff',5)).join('')+R(-55,-70,110,140,'#fffaf0',8,6)+X(0,-30,'اختبار',30,'#d8343c')+L('M-34 0 H34 M-34 22 H34 M-34 44 H18','#9ab0d0',5)+'</g>'):'';
  const h={...at('k',1.35,{dx:-760,dy:-60})};
- return{w:plate('classroom')+feet({...h,eyes:'happy',mouth:'grin',aF:[140,25+Math.sin(t*11)*30],hF:'open'})+paper+sign(t-.35,1180,330,'أسبوع كامل',{size:84,rope:330}),c:t<1.7?push(t,960,620,1.05,5):punch(push(t,960,600,1.1,5),t,1.7,1180,580,1.28),o:motes(14,'#fff',18,.3)}};
+ return{w:plate('classroom',{fg:0})+feet({...h,eyes:'happy',mouth:'grin',aF:[140,25+Math.sin(t*11)*30],hF:'open'})+paper+sign(t-.35,1180,330,'أسبوع كامل',{size:84,rope:330}),c:t<1.7?push(t,960,620,1.05,5):punch(push(t,960,600,1.1,5),t,1.7,1180,580,1.28),o:motes(14,'#fff',18,.3)}};
 // 6 a month without the bitter medicine
 S[6]=(t,d)=>{plate('bathroom');const q={...at('k',1.35,{dx:-120,dy:-120})},win=t>1.05;const k=feet({...q,eyes:win?'happy':'angry',mouth:win?'grin':'frown',aF:win?[155,15]:[70,30],aN:win?[-155,-15]:[-14,12],hF:win?'open':'fist',hN:win?'open':'fist',dy:win?hop(t,1.05,70,.4):0});
  return{w:plate('bathroom')+k+popIn(t-.12,1360,640,bottle(0,0,1.7),'drop'),c:push(t,1050,600,1.1,8),o:card(t-.08,400,300,400,230)+write(t-.08,400,330,'شهر!',{size:130,col:'#14605a',dur:.3})}};
