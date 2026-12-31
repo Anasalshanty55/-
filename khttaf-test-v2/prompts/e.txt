@@ -1,0 +1,2 @@
+Use ONLY the built-in image_gen tool to EDIT the attached image (never draw with code). Keep exactly the same camera, framing, size, lighting and colours. Save the result as plate.png in the current directory. Do nothing else.
+EDIT: remove the wooden pedestal and the red button completely, including their shadow; continue the wooden floor and the room behind naturally. No characters, no text.

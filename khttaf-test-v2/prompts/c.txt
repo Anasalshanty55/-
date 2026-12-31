@@ -1,0 +1,2 @@
+Use ONLY the built-in image_gen tool to EDIT the attached image (never draw with code). Keep exactly the same camera, framing, size, lighting, colours and every other object. Save the result as plate.png in the current directory. Do nothing else. No text anywhere.
+EDIT: Remove the cartoon character, the flying papers and the flying curtain. Close BOTH wooden window shutters so they completely cover the window opening, flat and symmetrical, meeting in the middle, seen straight on. Warm indoor light in the room, no blue light. Keep the red button and pedestal.
