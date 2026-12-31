@@ -514,6 +514,75 @@ def tower():  # his building at night from the street: nine lit floors and a ten
     fg();[leaves([(-9.6+R.uniform(-.7,.9),-6+R.uniform(-.2,.2),R.uniform(10.5,12.6))],.9,GR(),1,.05) for i in range(60)];fg(False)
     camera((0,-24,5.2),(0,3,8.3),36);stand('k',-2.0,0,0);stand('top',0,2.8,14.3);plate('tower',expo=.35)
 
+def _nader(open_):  # the landing outside Nader's door: warm plaster, a green door, shoes, stair rail
+    world('#d8c8b0','#fff0d8',.7);R.seed(21)
+    fl=M('#c9a882','stone',r=.3);box(0,.3,-.1,8,5,.1,fl,0)
+    for i in range(-6,7):
+        for j in range(-4,6):
+            if (i+j)%2==0:box(i*.6,j*.6,0,.6,.6,.004,M('#8a5a48','stone',r=.3),0)
+    wm=M('#e8b890','plaster',lo=.8);wall(-4,4,2.2,0,4,wm,[(-.6,.6,0,2.4),(1.9,2.9,1.2,2.5)])
+    box(-2.3,2.09,0,3.4,.05,1.0,M('#3f6f78','paint',r=.4),.01);box(2.3,2.09,0,3.4,.05,1.0,M('#3f6f78','paint',r=.4),.01)
+    frame(0,2.14,1.2,1.2,2.4,M('#f4ead0','paint'),.12,.14)
+    wd=M('#2f7a5a','paint',r=.3);br=BR()
+    if open_:
+        box(0,3.4,0,2.4,.1,2.8,M('#7a4a38','plaster'),0);box(0,2.8,0,1.2,1.2,.01,M('#a06040','wood'),0)
+        img(.15,3.3,1.55,.6,.5,'poster2',alpha=0);bulb(.0,2.9,2.45,.09,'#ffd38a',16);point((0,2.7,2.2),'#ffb860',60)
+        box(-.56,2.55,0,.07,.95,2.38,wd,.01)
+    else:
+        box(0,2.2,0,1.18,.07,2.38,wd,.012)
+        for z,h in((.2,.75),(1.15,.95)):
+            for x in(-.27,.27):box(x,2.15,z,.4,.02,h,M('#276a4e','paint',r=.3),.02)
+        sph(.45,2.11,1.1,.045,br);box(0,2.15,2.14,.24,.02,.14,br,.008)
+    img(0,1.6,.015,1.3,.55,'rug',rx=0,alpha=0,r=.95)
+    box(1.0,2.0,1.25,.1,.05,.16,br,.01);sph(1.0,1.95,1.33,.028,M('#fff2c0','emit',e=3))
+    for x,c in((-1.25,'#d8343c'),(-1.05,'#d8343c'),(-.82,'#2f6fd0')):box(x,1.75,0,.13,.28,.09,M(c,'cloth'),.04,R.uniform(-.3,.3))
+    pot(-1.75,1.8,0,1.0,'#c4633d',n=70);pot(1.6,1.85,0,.75,'#e0a84a',n=50)
+    img(2.4,2.45,1.85,1.0,1.3,M('#fff4d0','emit',e=2.6));frame(2.4,2.12,1.85,1.0,1.3,M('#7a4a26','wood'),.07,.09,bars=(1,1))
+    rail(2.0,4.0,.7,0,1.0,M('#2a1c14','metal',r=.4),.15)
+    bulb(-1.0,2.05,2.6,.09,'#ffd38a',12);point((-1.0,1.8,2.5),'#ffc070',30)
+    sun((5,-2,5),(0,1,0),'#ffdcae',2.2,4);area((-3,-2,2.5),(0,2,1),2,2,'#ffe9c8',70)
+    fg();rail(-3.6,-1.9,-1.0,-.25,.8,M('#2a1c14','metal',r=.4),.18);fg(False)
+    camera((0,-3.6,1.45),(0,2,1.2),32);stand('k',.8,1.15);stand('out',-.1,1.45);stand('in',0,2.35);stand('l',-1.45,1.3);plate('naderopen' if open_ else 'naderdoor',expo=0)
+@place
+def naderdoor():_nader(0)
+@place
+def naderopen():_nader(1)
+
+@place
+def street():  # the lane outside the building on a bright morning: shop awning, tree, painted fronts
+    world('#9fd0f0','#fff4dc',1.0);R.seed(31)
+    box(0,4,-.12,30,14,.1,M('#cbb08a','stone',r=.6),0);box(0,3.2,-.02,14,2.0,.04,M('#d8c4a0','stone',r=.4),0)
+    cols=['#e8b890','#8ac0b0','#f0d890','#d89090','#a8b8e0']
+    for i,x in enumerate((-6,-3,0,3,6)):
+        bld(x,6.2+(i%2)*.4,0,2.95,1.5,R.uniform(5,7),i,False)
+    awn=M('#d8343c','cloth');cr=M('#f8ecd0','cloth')
+    for i in range(10):box(-3.1+i*.22,4.9,2.15,.22,.9,.05,awn if i%2 else cr,.01,0,.35)
+    box(-2.1,5.4,0,1.9,.12,1.9,M('#5a3420','wood'),.02);img(-2.1,5.3,1.1,1.6,1.2,M('#ffe4a8','emit',e=1.6))
+    for i in range(14):sph(-2.8+i*.11,5.2,.95+(i%2)*.05,.07,M(['#e8842a','#d8343c','#9ac040'][i%3],'paint',r=.3))
+    tree((3.1,4.2,0),1.7,.14,M('#7a5030','wood'),GR(),3,.3,9)
+    lm=M('#2f3a44','metal',r=.4);box(1.6,3.9,0,.09,.09,3.0,lm,.02);box(1.82,3.9,2.95,.45,.06,.06,lm,.01);sph(2.05,3.9,2.85,.11,M('#fff2c0','emit',e=2))
+    st=M('#8a5a34','wood');box(2.2,3.3,.4,1.2,.4,.07,st,.02);[box(2.2+a,3.3,0,.07,.36,.4,st,.01) for a in(-.5,.5)]
+    for x in(-4.2,-.6,4.4):pot(x,4.6,0,.9,'#c4633d',n=50)
+    bunting((-4,3.6,3.1),(4,3.6,3.1),24,.35,['#d8343c','#e0a84a','#2f8a7a','#2f6fd0'])
+    sun((-4,-4,7),(1,2,0),'#ffe4b8',3.2,2);area((3,-2,3),(0,3,1),3,2,'#cfe4ff',60)
+    fg();[leaves([(3.4+R.uniform(-.4,.4),0+R.uniform(-.2,.2),2.6+R.uniform(-.35,.35))],.28,GR(),1,.02) for i in range(70)];fg(False)
+    camera((0,-4.2,1.6),(0,3,1.35),32);stand('k',-.5,2.3);stand('u',.9,2.5);stand('door',-2.1,4.6);plate('street',expo=0)
+
+@place
+def glass():  # behind the glass: a cold little room where the one who stayed watches his own life through a pane
+    world('#0a1030','#182458',.35);R.seed(41)
+    box(0,1,-.1,9,7,.1,M('#1a2248','stone',r=.15),0);wall(-5,5,3.6,0,5,M('#202a58','plaster'),[(-1.7,1.7,.5,2.9)])
+    img(0,3.95,1.7,3.6,2.6,M('#ffc878','emit',e=1.5))
+    br=M('#8a94c0','metal',r=.25);frame(0,3.55,1.7,3.4,2.4,br,.12,.18,bars=(2,0))
+    ch=M('#3a4478','cloth');chair(-1.5,2.4,0,ch,.5)
+    for i in range(16):
+        x=R.choice((-1,1))*R.uniform(2.2,3.8);z=R.uniform(.6,3.2);lathe(x,3.45,z,[(R.uniform(.14,.3),0),(.01,.04)],M('#d8d0f0','paint'),24,(1.5708,0,0))
+    for i in range(30):
+        x=R.uniform(-2.6,2.6);box(x,R.uniform(.8,3.0),.005,.22,.3,.004,M('#c8c0e0','paint'),0,R.uniform(-1.5,1.5))
+    area((0,3.2,2.0),(0,0,.5),3,2,'#ffc070',90);area((-3,-1,3),(0,2,1),2,2,'#6080ff',40);point((2.2,1.5,2.4),'#7090ff',30)
+    fg();box(-2.6,-.6,-.2,.14,.14,3.6,br,.03);box(2.6,-.6,-.2,.14,.14,3.6,br,.03);fg(False)
+    camera((0,-3.8,1.5),(0,2,1.35),32);stand('k',-.7,1.6);stand('u',.9,1.8);stand('win',0,3.4,1.7);plate('glass',expo=.1)
+
 @place
 def lobby():  # the entrance by the lift: Umm Saad's plant, mailboxes, noon light through the door
     world('#bfe8e0','#fff0d0',.8);R.seed(6)

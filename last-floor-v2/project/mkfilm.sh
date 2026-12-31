@@ -1,0 +1,1 @@
+sed -e 's#<script src="tl.js"></script>#<script src="tl2.js"></script>#' -e 's#<script src="shots.js"></script>#<script src="shots.js"></script><script src="film0.js"></script><script src="film1.js"></script><script src="film2.js"></script><script src="film3.js"></script><script src="film4.js"></script><script src="filmx.js"></script>#' places.html > film.html
