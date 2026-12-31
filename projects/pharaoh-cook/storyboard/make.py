@@ -77,7 +77,7 @@ S(113, CY, [A('pharaohOrange', .8, .6, -82, 'normal', acts=[(0, 'lick', 1)]), KI
 S(116, CY, [A('pharaohOrange', .2, .8, -35, 'smug', faces=[(0, 'normal'), (14, 'happy')]), KIT(x=-3, z=-1, yaw=45, face='shocked', prop='hat'), *army([(3.6, -3)], 'shocked')], cam(18, 25), [], note='سكتة')
 S(117, CY, [A('pharaohOrange', -.8, .6, 82, 'normal', acts=[(0, 'lick', -1)]), KIT(x=3.2, z=-2.4, yaw=-55, face='shocked', prop='hat'), *army([(-3.8, -3)], 'shocked')], cam(0, 24, .2, 0, push=1), [], travel=True, note='التانية')
 S(119, CY, [A('pharaohOrange', .8, .6, -20, 'happy', says=(119, 124), acts=[(0, 'cheer')]), KIT(x=-2.8, z=1.4, yaw=55, face='shocked', prop='hat'), A('vizier', 3.8, -3, -25, 'happy')], cam(-22, 28, 0, 0, eye=3), [], note='مية طبق')
-S(124, CY, [KIT(x=0, z=2, yaw=8, face='sad', prop='hat', acts=[(0, 'shrug')]), A('pharaohOrange', -2.6, -3, 25, 'angry'), *army([(3, -4)])], cam(10, 25, 0, .5), [prop('sachet', [1.8, .25, 3.2], rot=[-1.5, 0, .5], scale=1.6), prop('pot', [-1.8, .05, 3.2], scale=1.3)], note='ولا ذرة')
+S(124, CY, [KIT(x=0, z=2, yaw=8, face='sad', prop='hat', acts=[(0, 'shrug')]), A('pharaohOrange', -2.6, -3, 25, 'angry'), *army([(3, -4)])], cam(10, 25, 0, .5), [prop('pot', [-1.8, .05, 3.2], scale=1.3)], note='ولا ذرة')
 def chase(n=5, frames=60):
     out = [A('khttaf', 0, 0, None, 'shocked', 'hat', go=True, path=[(0, 2.4, 1.6), (frames, -10.6, 3)])]
     for k in range(n):
@@ -92,7 +92,7 @@ S(145, PY, [A('khttaf', 1, -7.2, 138, 'sad', 'hat', y=9.6, acts=[(0, 'panic')]),
     cam(172, 38, 1, -1, ty=10.5, eye=25, push=.96), [], travel=True, note='من فوق: الجيش تحت')
 S(150, NI, [A('khttaf', 0, 0, None, 'normal', 'hat', go=True, path=[(0, -7, -2), (58, -.4, 2.0)])], cam(10, 28, -1.6, 0, to=(-.8, .4)), [], travel=True, note='يتسحب على النيل')
 S(154, NI, [KIT(x=-2.4, z=1, yaw=70, face='happy', says=(157, 159), acts=[(0, 'offer')]), A('oldcook', 2.3, 1, -70, 'shocked', 'scrubber')], cam(-8, 26), [prop('hat', [-.2, 3.0, 1.4], scale=1)], note='خد الطاقية')
-S(159, NI, [KIT(x=-2.4, z=1, yaw=60, face='happy', says=(159, 161), acts=[(0, 'offer')]), A('oldcook', 2.3, 1, -60, 'happy', acts=[(0, 'offer')])], cam(12, 25), [prop('toothbrush', [-.5, 1.3, 2.8], from_=[1.2, 1.3, 2.8], f0=4, f1=20, arc=1, rot=[0, 0, -1.2]), prop('hat', [1.2, 2.8, 2], scale=.9)], note='وهات الفرشة')
+S(159, NI, [KIT(x=-2.4, z=1, yaw=60, face='happy', prop='scrubber', says=(159, 161)), A('oldcook', 2.3, 1, -60, 'happy', acts=[(0, 'offer')])], cam(12, 25), [prop('hat', [1.2, 2.8, 2], scale=.9)], note='وهات الفرشة')
 S(161, NI, [A('oldcook', 0, 0, None, 'laugh', 'hat', says=(164, 165), go=True, path=[(0, 2, 1), (14, 2, 1), (54, 6.5, 3)]), KIT(x=-1, z=-2.5, yaw=20, face='happy', prop='scrubber')], cam(0, 28, -.5, .5), [], travel=True, note='لبسها ويا فكيك')
 NILEPAIR = lambda kface, cface, ks=(0, 'scrub'), cacts=(): [KIT(x=-2.7, z=.6, yaw=82, face=kface, prop='scrubber', acts=[ks]), A('croc', 2.4, .4, -68, cface, acts=list(cacts))]
 S(165, NI, NILEPAIR('happy', 'happy'), cam(-6, 25, -.1, .5), [burst([0, 3, 1.6], 0, color='#e8f6ff', size=.25), burst([.2, 2.8, 1.8], 30, color='#e8f6ff', size=.25)], note='يغسّل ورايق')
