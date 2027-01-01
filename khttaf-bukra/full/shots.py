@@ -696,7 +696,7 @@ def s29(t, d):
     s['r0'] = world(skeleton('khttaf', q), 'W1') + np.array((66, -8))
     kh_at_desk(f, C, t, q)
     put(f, C, 'salem', t, s, 1.9)
-    counter(f, C, t, hms(7 - t), 250, 300, 1.0, True, .3)
+    counter(f, C, t, hms(7 - t), 340, 240, .9, True, .3)
     tag(f, t - 1.0, 'تعد بالعكس؟!', 1480, 190, (255, 200, 110), 90)
     return f
 
