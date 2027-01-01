@@ -165,3 +165,13 @@ Use only the built-in image_gen tool. Call it exactly once. Landscape 1536x1024.
 Use only the built-in image_gen tool. Call it exactly once. Landscape 16:9 (1536x864). An EMPTY stage for a 2D cartoon video: NO people, NO characters, NO animals, no vehicles, no text, no letters, no numbers. Rich 3D-rendered look like a high-end animated film (Blender style), soft real shadows, depth in three layers (something soft near the lens, open floor in the middle where characters will stand, a view behind). Lived-in details. The same rooftop as the attached picture, same layout and camera, now at golden sunrise: no meteor, peach and gold sky, long soft shadows. Save it as bg_rooftop_dawn.png in the current folder.
 ```
 
+
+## 33. classmates.png — المستويات: 1,2 — مرفق: rig_kids_standing.png, rig_nora.png
+```
+Landscape 1536x1024. Flat cartoon with thick dark outlines and soft cel shading, exactly the same art style as the attached character sheets. Flat uniform pure green #00FF00 background. Very wide clear green gaps between all items, nothing touching or overlapping. No floor, no shadows, no labels, no text. Human children with normal eyes. TOP ROW: four different schoolchildren (a girl in a teal headscarf, a boy with round glasses, a boy in a red shirt, a girl with two braids in a yellow dress), each sitting behind a small wooden school desk seen from the front, hands resting on the desk, calm smiling. BOTTOM ROW: exactly the same four children at the same desks in the same order and size, now shocked with wide eyes and open mouths. Save it as classmates.png in the current folder.
+```
+
+## 34. bg_kitchen_day.png — المستويات: 2 — مرفق: bg_kitchen_night.png
+```
+Landscape 1536x1024. Redraw the attached kitchen with exactly the same layout, furniture, camera angle and art style, but at bright midday: warm sunlight through the window with a blue sky instead of the night and moon, lamp switched off, cheerful daylight colours. No people, no text. Save it as bg_kitchen_day.png in the current folder.
+```

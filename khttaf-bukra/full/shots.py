@@ -344,7 +344,7 @@ def s10(t, d):  # a thousand pianos inside the meteor
 
 @shot(11)
 def s11(t, d):  # looks at his empty hand
-    f, C = scene('bg_hall_stairs', *push(t, d, (960, 600, 1.7), (960, 620, 1.9)), blur=7, tint=(.8, .74, .82))
+    f, C = scene('roof', *push(t, d, (960, 600, 1.7), (960, 620, 1.9)), blur=7, tint=(.8, .74, .82))
     q = K(860, 1500, 1.35, 'kh_q', shadow=False, lx=16 + 6 * E(t, 1.2, 1.6), ly=26, head=10, slant=35, mouth='flat', rim=(90, 150, 255), h0='open')
     u = E(t, 0, .9)
     q['a0'] = (lerp(20, 55, u), lerp(20, 105 + 6 * math.sin(t * 2), u))
@@ -924,7 +924,7 @@ def timetable(f, t, x, y):
 
 @shot(41)
 def s41(t, d):  # exam Wednesday 10: face drops
-    f, C = scene('bg_hall_stairs', *push(t, d, (900, 620, 1.4), (880, 660, 1.6)))
+    f, C = scene('class', *push(t, d, (900, 620, 1.4), (880, 660, 1.6)))
     sad = E(t, 1.5, 2.1)
     q = K(700, 1020, .76, 'kh_q', lx=lerp(26, 10, sad), ly=lerp(-10, 24, sad), head=-4 + 12 * sad, lean=5 * sad, sq=1 - .06 * sad,
           wide=int(25 * bump(t, 1.4, 2.2)), slant=int(45 * sad), mouth='smile' if t < 1.5 else 'sad', band=True)
@@ -963,12 +963,12 @@ def drumstick(f, C, x, y, rot, k=1.0):
     cv2.ellipse(f, tuple(np.int32(p[:2])), (int(38 * s), int(27 * s)), math.degrees(a), 0, 360, (25, 60, 110), 4, cv2.LINE_AA)
 
 def eating(t, x=860, g=1060, **kw):
-    q = K(x, g, .72, 'kh_q', shadow=False, legs=False, **kw)
+    q = K(x, g + 90, .72, 'kh_q', shadow=False, legs=False, **kw)
     return q
 
 @shot(42)
 def s42(t, d):  # helmet at lunch
-    f, C = scene('bg_schoolyard', *push(t, d, (880, 680, 1.55), (880, 660, 1.75)), blur=2)
+    f, C = scene('bg_kitchen_day', *push(t, d, (880, 680, 1.55), (880, 660, 1.75)), blur=2)
     q = eating(t, eye='happy', mouth='o' if math.sin(t * 7) > 0 else 'smile', mo=3, head=4 * math.sin(t * 7))
     m = E(math.sin(t * 5) * .5 + .5, 0, 1)
     spoon_at = np.array((lerp(1000, 905, m), lerp(850, 690, m)))
@@ -987,7 +987,7 @@ def s42(t, d):  # helmet at lunch
 def s43(t, d):  # the hit arrives: chicken flies, helmet bonks the ceiling
     hit = 1.9
     u = t - hit
-    f, C = scene('bg_schoolyard', 900, kf(t, (0, 680), (hit, 680), (hit + .35, 520, 'out'), (d, 640)), kf(t, (0, 1.4), (hit, 1.55), (hit + .35, 1.18, 'out')),
+    f, C = scene('bg_kitchen_day', 900, kf(t, (0, 680), (hit, 680), (hit + .35, 520, 'out'), (d, 640)), kf(t, (0, 1.4), (hit, 1.55), (hit + .35, 1.18, 'out')),
                  shake=34 * impulse(t, hit + .45, 4), t=t)
     q = eating(t, mouth='smile', eye='happy') if t < hit else K(860, 1060, .72, mouth='o', mo=8, wide=30, shadow=False)
     if t < hit:
@@ -1014,7 +1014,7 @@ def s43(t, d):  # the hit arrives: chicken flies, helmet bonks the ceiling
 
 @shot(44)
 def s44(t, d):  # knocks on the helmet
-    f, C = scene('bg_schoolyard', *push(t, d, (900, 620, 1.65), (900, 600, 1.85)), blur=5)
+    f, C = scene('bg_kitchen_day', *push(t, d, (900, 620, 1.65), (900, 600, 1.85)), blur=5)
     q = K(900, 1090, .84, eye='happy' if t > 1.5 else 'open', ly=-20 if t < 1.5 else 0, mouth='smile', head=4 * math.sin(t * 16) * (t < 1.4))
     J = skeleton('khttaf', q); n = world(J, 'neck'); top = J['c'].heads[0].shape[0] * J['c'].head_k * J['k']
     knock = abs(math.sin(t * 8))
@@ -1118,7 +1118,7 @@ def s48(t, d):  # the cat at 2 am, and the next night
 
 @shot(49)
 def s49(t, d):  # rule two: no football before an exam
-    f, C = scene('bg_hall_stairs', *push(t, d, (960, 680, 1.35), (900, 700, 1.5)))
+    f, C = scene('bg_bedroom', *push(t, d, (960, 680, 1.35), (900, 700, 1.5)))
     kick = .9
     q = K(760, 1020, .74, 'kh_side', mouth='flat' if t < 1.8 else 'smile', slant=-25 if t < 1.6 else 0, lean=-6 * bump(t, .5, 1.4))
     q['l0'] = kf(t, (0, 0), (.6, -35), (kick, 55, 'out'), (1.5, 0))
@@ -1264,7 +1264,7 @@ def exam_paper(f, t, x, y, k):
 
 @shot(56)
 def s56(t, d):
-    f, C = scene('bg_hall_stairs', *push(t, d, (900, 640, 1.35), (900, 620, 1.5)), tint=WARM)
+    f, C = scene('class', *push(t, d, (900, 640, 1.35), (900, 620, 1.5)), tint=WARM)
     u = E(t, .1, .6, 'back')
     q = K(760, 1020, .76, 'kh_q', eye='happy', mouth='laugh', mo=4, head=-6, lift=40 * abs(math.sin(t * 6)) * E(t, .8, 1.2))
     px, py = 975.0, lerp(900, 660, u)

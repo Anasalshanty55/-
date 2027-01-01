@@ -4,6 +4,9 @@ D = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(D))
 import film  # the approved sample: seated classmates, desk, wrist close-up
 from rig import *
+import layout
+from layout import centred, offset
+import engine
 
 def load_bg(name):
     p = f'{D}/gen/{name}.png' if name.startswith('bg_') else f'{D}/../gen/{name}.png'
@@ -141,6 +144,22 @@ def cat(f, C, x, y, s, t):  # small ginger cat, drawn
     for sx in (-1, 1): disc(f, C, x + (52 + sx * 13) * s, y - 40 * s, 5 * s, (30, 20, 30), ew=0)
 
 # ---------- designed text ----------
+def ink(x, y, img):  # screen box of the letters themselves (glow excluded)
+    ys, xs = np.nonzero(img[..., 3] > 150)
+    h, w = img.shape[:2]
+    return (x - w / 2 + xs.min(), y - h / 2 + ys.min(), x - w / 2 + xs.max(), y - h / 2 + ys.max())
+
+def slam(f, t, s, x, y, size, **kw):
+    if t < 0: return
+    dx, dy = offset(f'slam:{s}', ink(x, y, text(s, size, **kw)))
+    engine.slam(f, t, s, x + dx, y + dy, size, **kw)
+
+def clock_panel(f, t, value, x, y, k=1.0, red=False, alpha=1.0):
+    if alpha > .2:
+        dx, dy = offset(f'clock:{round(x / 200)}:{round(y / 200)}', centred(x, y, 500 * k, 180 * k))
+        x, y = x + dx, y + dy
+    engine.clock_panel(f, t, value, x, y, k, red, alpha)
+
 @functools.lru_cache(maxsize=128)
 def board(label, size=120, wood=(46, 100, 166), ink=(255, 240, 206), ropes=True, edge=(40, 20, 12)):
     tx = text(label, size, fill=ink, stroke=edge, sw=7)
@@ -166,6 +185,12 @@ def board(label, size=120, wood=(46, 100, 166), ink=(255, 240, 206), ropes=True,
 def sign(f, t, label, x, y, size=120, **kw):  # wooden sign swinging in on ropes
     if t < 0: return
     img = board(label, size, **kw)
+    top = 200 if kw.get('ropes', True) else 10
+    if t > .55:
+        dx, dy = offset(f'sign:{label}', (x - img.shape[1] / 2, y + top, x + img.shape[1] / 2, y + img.shape[0]))
+    else:
+        dx, dy = layout.OFF.get(f'{layout.SHOT[0]}|sign:{label}', (0, 0))
+    x, y = x + dx, y + dy
     yy = lerp(-img.shape[0], y, EASE['back'](span(t, 0, .55)))
     blit(f, M(x, yy, img.shape[1] / 2, 0, spring(t, .45, 8, 1.4, 1.7)), img)
 
@@ -183,12 +208,16 @@ def tag(f, t, label, x, y, col=(60, 200, 255), size=84, deg=-3):  # rounded labe
     d = img[y0:y0 + tx.shape[0], x0:x0 + tx.shape[1]]
     d[:] = tx + d * (1 - tx[..., 3:] / 255)
     k = kf(t, (0, .2), (.22, 1.12, 'out'), (.36, 1.0))
+    dx, dy = offset(f'tag:{label}', centred(x, y, img.shape[1], img.shape[0]))
+    x, y = x + dx, y + dy
     place(f, img, x, y + 5 * math.sin(t * 3), k, deg + spring(t, .2, 7, 3.5, 5), min(1, t / .08))
 
 def write(f, t, label, x, y, size=100, fill=(60, 40, 30), dur=.9, deg=-2, paper=True):  # handwriting revealed right to left
     if t < 0: return
     tx = text(label, size, fill=fill, stroke=(250, 245, 230), sw=3)
     w, h = tx.shape[1], tx.shape[0]
+    dx, dy = offset(f'write:{label}', centred(x, y, w + 90 if paper else w, h + 40 if paper else h))
+    x, y = x + dx, y + dy
     if paper:
         a = np.zeros((h + 40, w + 90, 4), np.uint8)
         cv2.rectangle(a, (0, 0), (w + 89, h + 39), (210, 238, 250, 255), -1)
@@ -205,11 +234,15 @@ def write(f, t, label, x, y, size=100, fill=(60, 40, 30), dur=.9, deg=-2, paper=
 def neon(f, t, label, x, y, col=(60, 235, 255), size=130, deg=-4):
     if t < 0: return
     flick = 1.0 if t > .35 else (1.0 if int(t * 24) % 2 else .35)
+    dx, dy = offset(f'neon:{label}', ink(x, y, text(label, size, fill=(255, 255, 255), stroke=(40, 20, 70), sw=7, glow=col)))
+    x, y = x + dx, y + dy
     place(f, text(label, size, fill=(255, 255, 255), stroke=col[::-1] if False else (40, 20, 70), sw=7, glow=col), x, y + 4 * math.sin(t * 3), 1 + .012 * math.sin(t * 8), deg, flick)
 
 def whisper(f, t, label, x, y, size=90, col=(235, 225, 255)):
     if t < 0: return
     u = io(span(t, 0, .9))
+    dx, dy = offset(f'whisper:{label}', ink(x, y - 40, text(label, size, fill=col, stroke=(40, 30, 70), sw=5)))
+    x, y = x + dx, y + dy
     place(f, text(label, size, fill=col, stroke=(40, 30, 70), sw=5), x, y - 40 * u - 8 * t, .95 + .05 * u, 0, u * .95)
 
 def shout(f, t, label, x, y, size=170, fill=(255, 226, 60), ecol=(190, 60, 30)):
@@ -235,9 +268,25 @@ def level_card(t, d, num, name, bgname, col=(60, 200, 255)):
     return f
 
 # ---------- classroom pieces from the sample ----------
-def kid(f, C, i, x, g, k, t, shocked=False, t_hit=0.0, look=0.0):
-    film.T_HIT2 = t_hit
-    film.draw_kid(f, C, i, x, g, k, t, shocked, look)
+@functools.lru_cache(maxsize=None)
+def mate(i, shocked):
+    return prem(sprites('classmates')[int(shocked)][i])
+
+def kid(f, C, i, x, g, k, t, shocked=False, t_hit=0.0, look=0.0):  # a seated classmate, upper body sways
+    img = mate(i, shocked)
+    h, w = img.shape[:2]
+    hop = 40 * bump(t, t_hit + .05 + i * .04, t_hit + .45 + i * .04) if shocked else 0.0
+    pad = 30
+    im = cv2.copyMakeBorder(img, 0, 0, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
+    yy, xx = np.mgrid[0:h, 0:w + 2 * pad].astype(np.float32)
+    up = np.clip((h * .62 - yy) / (h * .62), 0, 1) ** 1.6
+    amp = 7 * math.sin(t * 2.1 + i * 1.7) + 3 * math.sin(t * 4.7 + i) + look * 26
+    im = cv2.remap(im, (xx - amp * up).astype(np.float32), (yy + 3 * math.sin(t * 3 + i) * up).astype(np.float32), cv2.INTER_LINEAR)
+    k *= .95
+    shadow(f, C, x, g - 2, w * k * .5, .35)
+    A = C @ M(x, g - hop, w / 2 + pad, h - 4, 0, k, k * (1 + .012 * math.sin(t * 5 + i)))
+    layout.head(bbox(img, A @ np.array([[1., 0, pad], [0, .5, 0], [0, 0, 1]]), 0))
+    blit(f, A, im)
 
 def desk(f, C, x, g, k=1.12, deg=0.0):
     blit(f, C @ M(x, g, film.DESK.shape[1] / 2, film.DESK.shape[0] - 4, deg, k), film.DESK)
@@ -246,7 +295,7 @@ def chair(f, C, x, y, deg=0.0, k=.9):
     blit(f, C @ M(x, y, 150, 300, deg, k), film.CHAIR)
 
 def seated(t, x=960, g=1000, s=.70, **kw):
-    q = K(x, g + 55, s, legs=False, shadow=False, **kw)
+    q = K(x, g + 55 + 130 * s, s, legs=False, shadow=False, **kw)
     return q
 
 # ---------- KHTTAF's poses drawn whole (lying, curled, sitting) ----------
@@ -270,5 +319,9 @@ LIE = [(137, 92, 82), (168, 85, 76), (157, 87, 78)]  # head centre and radius in
 
 def lying(f, C, i, x, g, k, t, eye='shut', mouth='flat', deg=0.0):
     img = lie_sprite(i, eye, mouth)
+    A = C @ M(x, g, img.shape[1] / 2, img.shape[0] - 4, deg, k)
+    hx, hy, R = LIE[i]
+    p = A @ (hx, hy, 1); R *= np.linalg.norm(A[:2, 0])
+    layout.head((p[0] - R, p[1] - R, p[0] + R, p[1] + R))
     shadow(f, C, x, g + 2, img.shape[1] * k * .42, .35)
     blit(f, C @ M(x, g, img.shape[1] / 2, img.shape[0] - 4, deg, k, k * (1 + .016 * math.sin(t * 2.6))), img)

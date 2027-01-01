@@ -7,6 +7,8 @@ from engine import *
 def sheet(name):
     return pieces(key_dist(f'{D}/gen/{name}.png') if name == 'rig_salem' else key(f'{D}/gen/{name}.png'))
 
+import layout
+
 class Bone:  # a vertical limb piece drawn between two joints
     def __init__(s, piece, top=.5, bot=.5, hand=False):
         img = piece[0]; h, w = img.shape[:2]; r = (w - 6) / 2
@@ -68,6 +70,20 @@ def build_other(name, height, sh=((.24, .17), (.78, .17)), neck=(.52, .09), hip=
 def view_eyes(w, h, pts):  # eye ellipses measured on a 360x440 preview -> head pixels
     return [(x * w / 360, y * h / 440, rx * w / 360, ry * h / 440) for x, y, rx, ry in pts]
 
+def patch_sleeve(b, upto):  # paint skin pixels in the top part of a sleeve with the cloth colour
+    img = (b.img / np.maximum(b.img[..., 3:] / 255, 1e-3)).clip(0, 255).astype(np.uint8)
+    hsv = cv2.cvtColor(img[..., :3], cv2.COLOR_BGR2HSV)
+    skin = (hsv[..., 0] >= 5) & (hsv[..., 0] < 24) & (hsv[..., 1] > 70) & (hsv[..., 2] > 140) & (b.img[..., 3] > 30)
+    skin[int(img.shape[0] * upto):] = False
+    cloth = (hsv[..., 0] > 28) & (hsv[..., 0] < 60) & (b.img[..., 3] > 250)
+    if skin.any() and cloth.any():
+        col = np.median(b.img[cloth][:, :3], axis=0)
+        m = cv2.dilate(skin.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        for x in (b.img, b.inner):
+            a = x[..., 3][m][:, None] / 255
+            x[..., :3][m] = col * a
+    return b
+
 @functools.lru_cache(maxsize=None)
 def char(name):
     if name in ('khttaf', 'kh_q', 'kh_side'):
@@ -77,6 +93,7 @@ def char(name):
         E = [((197, 190, 27, 32), (297, 188, 17, 31)), ((197, 188, 27, 32), (297, 186, 17, 31)), ((195, 192, 27, 30), (298, 190, 17, 29)), ((200, 186, 28, 34), (298, 184, 18, 33))]
     elif name == 'mom':
         c = build_other('rig_mom', 1040, sh=((.26, .13), (.74, .13)), neck=(.52, .10), hip=((.36, .62), (.66, .62)), head_k=.86, leg_w=.7)
+        c.arm = [(patch_sleeve(u, 1.0), patch_sleeve(f, .45), h) for u, f, h in c.arm]
         E = [((233, 172, 28, 17), (312, 170, 18, 17)), None, ((223, 175, 28, 18), (310, 172, 18, 17)), ((212, 165, 29, 27), (305, 163, 18, 26))]
     elif name == 'salem':
         c = build_other('rig_salem', 830, sh=((.17, .13), (.72, .13)), neck=(.49, .05), hip=((.37, .68), (.68, .68)), head_k=.95)
@@ -112,6 +129,11 @@ def build_simple(kind, sheet_name, row, order, height):  # forearm pieces alread
     c.unit = height / -(c.neck[1] - h1[0].shape[0] * c.head_k * .9)
     return c
 
+def long_leg(piece, want):  # stretch the trousers only; the shoe keeps its shape
+    img = piece[0]; h = img.shape[0]; cut = int(h * .68); extra = int(want - h)
+    top = cv2.resize(img[:cut], (img.shape[1], cut + extra), interpolation=cv2.INTER_CUBIC)
+    return (np.vstack([top, img[cut:]]), piece[1])
+
 def build_khttaf(name):
     front, q34 = sheet('rig_khttaf_front'), sheet('rig_khttaf_34_side')
     ball, rest = front[0][0], front[1]
@@ -126,25 +148,28 @@ def build_khttaf(name):
         tk = .77
     else:
         tk = 1.0
-    t = cv2.resize(torso[0], None, fx=tk, fy=tk, interpolation=cv2.INTER_AREA) if tk != 1 else torso[0]
-    if tk != 1:  # the turned torsos are smaller than the front one, so shorten the sleeves to match
-        uL, fL, uR, fR = [(cv2.resize(p[0], None, fx=.84, fy=.84, interpolation=cv2.INTER_AREA), p[1]) for p in (uL, fL, uR, fR)]
+    # proportions of khttaf_sheet.png: jacket about 30% of his height, trousers and shoes about 45%
+    tk *= .86
+    ak = .95 if name != 'khttaf' else 1.05
+    t = cv2.resize(torso[0], None, fx=tk, fy=tk, interpolation=cv2.INTER_AREA)
+    uL, fL, uR, fR = [(cv2.resize(p[0], None, fx=ak, fy=ak, interpolation=cv2.INTER_AREA), p[1]) for p in (uL, fL, uR, fR)]
     c.torso = prem(t); th, tw = c.torso.shape[:2]
     c.heads = [ball[0]]
     c.arm = [(Bone(uL, .55, .5), Bone(fL, .5, .3), None), (Bone(uR, .55, .5), Bone(fR, .5, .3), None)]
+    legL, legR = long_leg(legL, 510), long_leg(legR, 510)
     c.leg = [Bone(legL, .5, .15), Bone(legR, .5, .15)]
-    c.leg_k = .78 if name == 'kh_side' else .66  # the cargo legs are long on the sheet
-    legh = c.leg[0].len * c.leg_k
-    c.hipy = -(legh + 45)
-    hipf = .80
-    c.tpos = P(-tw / 2, c.hipy - th * hipf)
+    sole = legL[0].shape[0] - c.leg[0].p1[1]  # shoe below the ankle joint
+    c.leg_k = 1.0
+    c.hipy = -(c.leg[0].len + sole + (9 if name != 'kh_side' else 15))
+    hipf = .82
+    c.tpos = P(-tw / 2, c.hipy - th * hipf + 10)
     at = lambda fx, fy: c.tpos + (tw * fx, th * fy)
     sh = {'khttaf': ((.17, .30), (.83, .30)), 'kh_q': ((.27, .36), (.78, .33)), 'kh_side': ((.46, .36), (.50, .36))}[name]
     c.sh = [at(*sh[0]), at(*sh[1])]
     c.neck = at(.52 if name != 'kh_side' else .5, .14)
     hx = {'khttaf': .24, 'kh_q': .18, 'kh_side': .06}[name]
     c.hip = [at(.5 - hx, hipf), at(.5 + hx, hipf)]
-    c.head_k = 1.22; c.leg_w = .86
+    c.head_k = 1.08; c.leg_w = .95
     c.unit = 900 / -(c.neck[1] - ball[0].shape[0] * c.head_k * .93)
     c.eyes = None
     return c
@@ -156,10 +181,12 @@ def hands():  # KHTTAF hand poses: wrist (cuff) at the bottom, fingers up
         row = sheet('khttaf_hands')[0]
         assert len(row) == 8, len(row)
         HANDS = {n: prem(p[0]) for n, p in zip(names, row)}
+        # a relaxed hand hangs half closed: the curled side view, a little smaller
+        HANDS['relax'] = cv2.resize(HANDS['gripside'], None, fx=.9, fy=.9, interpolation=cv2.INTER_AREA)
     return HANDS
 
-HAND_WRIST = {'open': (.5, .95), 'fist': (.5, .93), 'point': (.27, .84), 'thumb': (.4, .92), 'pencil': (.62, .86), 'grip': (.48, .93), 'gripside': (.25, .84), 'push': (.25, .88)}
-HAND_ANG = {'point': 38, 'thumb': 0, 'gripside': 35, 'push': 25, 'pencil': -30}  # finger direction on the sheet, degrees clockwise from up
+HAND_WRIST = {'relax': (.25, .84), 'open': (.5, .95), 'fist': (.5, .93), 'point': (.27, .84), 'thumb': (.4, .92), 'pencil': (.62, .86), 'grip': (.48, .93), 'gripside': (.25, .84), 'push': (.25, .88)}
+HAND_ANG = {'relax': 35, 'point': 38, 'thumb': 0, 'gripside': 35, 'push': 25, 'pencil': -30}  # finger direction on the sheet, degrees clockwise from up
 
 # ---------- KHTTAF's face, drawn on the plain ball ----------
 @functools.lru_cache(maxsize=1024)
@@ -219,7 +246,7 @@ def pose(**kw):
              a0=(10, 6), a1=(10, 6),       # (shoulder, elbow) degrees: 0 = hanging, + = away from the body / forward
              r0=None, r1=None,             # world point the hand must reach (overrides the angles)
              e0=None, e1=None,             # elbow side for a reach (+1/-1)
-             h0='open', h1='open', legs=True, l0=0.0, l1=0.0, sit=0.0,
+             h0='relax', h1='relax', legs=True, l0=0.0, l1=0.0, sit=0.0,
              head=0.0, hx=0.0, hy=0.0, eye='open', wide=0, slant=0, lx=0.0, ly=0.0, mouth='smile', mo=0,
              expr='calm', expr0=None, mix=1.0, blink=None, shadow=True, tint=(1, 1, 1), rim=None, band=False, seed=0.0)
     q.update(kw)
@@ -343,9 +370,11 @@ def actor(f, C, name, q, only_hand=None):
         layers = [l for l in layers if l[2] == f'hand{only_hand}']
     if q['shadow'] and only_hand is None:
         k = clamp(1 - q['lift'] / 420)
-        shadow(f, C, q['x'], q['g'] + 4, 200 * q['s'] * (.5 + .5 * k), .45 * k)
+        shadow(f, C, q['x'], q['g'] - 2, 200 * q['s'] * (.5 + .5 * k), .45 * k)
     T = []
     for img, A, tag in layers:
+        if tag == 'head' and only_hand is None:
+            layout.head(bbox(img, C @ G @ A, 0))
         if isinstance(img, str) and img == 'band':
             E, W = A
             P0, P1 = (C @ G @ (*(E + (W - E) * .66), 1))[:2], (C @ G @ (*(E + (W - E) * .9), 1))[:2]
