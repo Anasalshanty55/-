@@ -2,11 +2,11 @@
 import {THREE,V,col,toonMat,inked,ball,Loft,LIGHT,bez} from './core.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 export const CAM={D:7,h:1.074,f:1890};
-export function projected(tex,hole){return new THREE.ShaderMaterial({uniforms:{map:{value:tex},cool:LIGHT.cool},
+export function projected(tex,hole){return new THREE.ShaderMaterial({uniforms:{map:{value:tex},op:{value:1},cool:LIGHT.cool},
   vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-  fragmentShader:`uniform sampler2D map;uniform float cool;varying vec3 w;void main(){float d=7.-w.z;vec2 q=vec2(960.+1890.*w.x/d,520.+1890.*(1.074-w.y)/d);
+  fragmentShader:`uniform sampler2D map;uniform float cool,op;varying vec3 w;void main(){float d=7.-w.z;vec2 q=vec2(960.+1890.*w.x/d,520.+1890.*(1.074-w.y)/d);
   ${hole?'if((q.x>83.&&q.x<383.&&q.y>264.&&q.y<808.)||distance(q,vec2(233.,264.))<150.&&q.y<=264.)discard;':''}
-  vec3 c=texture2D(map,vec2(q.x/1920.,1.-q.y/1080.)).rgb;float l=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(l)*vec3(.88,.96,1.14),cool);gl_FragColor=vec4(c,1.);}`})}
+  vec3 c=texture2D(map,vec2(q.x/1920.,1.-q.y/1080.)).rgb;float l=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(l)*vec3(.88,.96,1.14),cool);gl_FragColor=vec4(c,op);}`})}
 const rbox=(w,h,d,c,r=.025,o={})=>inked(new RoundedBoxGeometry(w,h,d,3,r),toonMat(c,o),.009);
 const cyl=(r1,r2,h,c,o={},seg=28)=>inked(new THREE.CylinderGeometry(r1,r2,h,seg),toonMat(c,o),.008);
 const at=(m,x,y,z,p)=>{m.position.set(x,y,z);p.add(m);return m};

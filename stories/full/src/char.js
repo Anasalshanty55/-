@@ -130,6 +130,7 @@ export class Humanoid{
       let foot,fy;if(W_[i]){foot=V(W_[i][0],W_[i][1],W_[i][2]);fy=W_[i][3]}else{foot=root.clone().add(w(V(F[i][0],F[i][1],F[i][2])));fy=yaw+F[i][3]}
       const hp=hip.clone().add(V(sd*o.hipW,-.01,0).applyQuaternion(Qs)),ank=foot.clone().add(V(0,o.ankle,0));
       const [knee,end]=ik(hp,ank,o.thigh,o.shin,w(V(sd*(p.knees??.18),0,1)));
+      (this.legs||(this.legs=[]))[i]=[hp,knee,end];
       const lp=joint(hp,knee,end),bend=1-clamp(hp.distanceTo(end)/(o.thigh+o.shin));
       this.leg[i].set(lp,k=>{const r=lerp(o.legR[0],o.legR[1],k)+(k>.82?(o.flare||0)*(k-.82)/.18:0),fold=1+Math.max(0,Math.sin((k-.38)*38))*Math.exp(-((k-.5)**2)*90)*.2*Math.min(1,bend*6);return[r*fold,r*fold]},w(V(0,0,1)),.35);
       const sh=this.shoe[i];sh.position.copy(foot).add(end.clone().sub(ank));const tip=p.tip?p.tip[i]:0;sh.rotation.set(tip,fy,0,'YXZ');this.foot[i]=sh.position.clone();

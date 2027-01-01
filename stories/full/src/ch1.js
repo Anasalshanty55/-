@@ -42,7 +42,7 @@ S[34]=[
    A(K,u=>{const p=stand(K,.22,.1,-.5,{},u);const chok=u>1.2?kick(u,1.2,.08,4,6):0;p.squash=chok;p.face=u<1.2?em('worried',[-1,.3]):F('tiny','frown',[.3,1,.3,1],[0,-1]);p.collar=on;p.head=[0,u>1.2?-.22:0,0];return p});
    if(on){const n=K.f.neck;const q=add(kCollar);q.position.copy(n).add(V(0,.04,0))}else{const a=handPos(SA,0).lerp(handPos(SA,1),.5);const q=add(kCollar);q.position.copy(a)}
    cam([.2-c.k*.2,1.3,3.1-c.k*.4],[-.15,1.05,0],36);return slam(c.u-1.2,'طق!',1500,300,150,'#fff','#7a4a10',8,.7)}],
- [.6,c=>{camp();saleh(0,0,.05,{},(p,u)=>{p.hL=[-.1,.06,.34];p.point=[1,0];p.curl=[.1,1];p.face=talk(em('stern'),u,.2)});cam([-.35,1.5,2.1],[0,1.45,0],30-c.k*4);return pop(c.u-.25,'قانون واحد',960,940,110,'#ffd23f')}]];
+ [.6,c=>{camp();saleh(0,0,.05,{},(p,u)=>{p.hL=[-.1,.06,.34];p.point=[1,0];p.curl=[.1,1];p.face=talk(em('stern'),u,.2)});cam([-.35,1.5,2.1],[0,1.45,0],30-c.k*4);return pop(c.u-.25,'قانون واحد',1540,330,100,'#ffd23f')}]];
 const kCollar=(()=>{const g=new THREE.Group(),m=R.toonMat('#c89a62');m.side=THREE.DoubleSide;g.add(new THREE.Mesh(new THREE.CylinderGeometry(.16,.175,.13,28,1,true),m));for(const y of[-.065,.065]){const q=R.inked(new THREE.TorusGeometry(y<0?.175:.16,.012,8,36),R.toonMat('#a87c48'),.004);q.rotation.x=Math.PI/2;q.position.y=y;g.add(q)}return g})();
 const column=(c,z,o={})=>{saleh(0,z+2.1,o.yaw??0);hind(0,z+1.05,0);A(K,u=>{const p=stand(K,0,z,0,{},u);if(o.k)o.k(p,u);return p});badr(0,z-1.15,0,{},hugPot);potAt();rope([waist(SA),waist(HI),waist(K),waist(BA)],o.sag??.16)};
 S[35]=[
@@ -146,7 +146,7 @@ S[54]=[
  [0,c=>{const s=zahf(60,{glow:false});const q=c.u*1.6,mv=i=>{const ph=(q+i*.5)%2;return clamp(ph<1?ph*3:1-(ph-1)*3+0,0,1)};
    [[0,-1.0,58],[1,1.0,61],[2,-1.0,64],[3,1.0,67]].forEach(([i,x,z])=>s.slab(i,x+(x<0?1:-1)*(EZ.io(mv(i))*1.6)+(x<0?-.2:.2),z,0));
    const runD=(ch,x,dz,sp)=>A(ch,u=>{const p=move(ch,[x,0],[x+Math.sin(u*3+dz)*.9,40],55+dz+sp*u-0,{run:true,em:'terror',S:.5},u);p.z=55+dz+sp*u;return move(ch,[x,0],[x,1000],55+dz+sp*u,{run:true,em:'terror',S:.5},u)});
-   runD(K,-.5,2.5,1.6);runD(HI,.5,1.6,1.6);runD(SA,-.2,.4,1.6);runD(BA,.5,-.6,1.6);cam([0,7.5,54+c.k*2],[0,0,60.5+c.k*2],46);let sdots='';return slam(c.u-.9,'تك!',330,300,120,'#d8c8ff','#2a0a5a',-9,.5)+slam(c.u-2,'تاك!',1600,700,120,'#d8c8ff','#2a0a5a',9,.5)}]];
+   runD(K,-.5,2.5,1.6);runD(HI,.5,1.6,1.6);runD(SA,-.2,.4,1.6);runD(BA,.5,-.6,1.6);P.zahf.slabs.forEach(b=>b.scale.y=.3);cam([0,4.4,52.2+c.u*1.6],[0,.2,56.7+c.u*1.6],46);F_.filter='brightness(1.9) saturate(1.1)';let sdots='';return slam(c.u-.9,'تك!',330,300,120,'#d8c8ff','#2a0a5a',-9,.5)+slam(c.u-2,'تاك!',1600,700,120,'#d8c8ff','#2a0a5a',9,.5)}]];
 const dodge=(mode)=>u=>{const z=80+2.9*u;const p=move(K,[0,0],[0,1000],z,{run:true,S:.6,em:'determined'},u);return p};
 S[55]=[
  [0,c=>{const k=c.u/c.d;const sp=2.9,z=80+sp*c.u;const s=zahf(z,{wave:4});const x=Math.sin(clamp(c.u/1.4)*Math.PI*2)*.75;s.slab(0,-1.2,82.5,0);s.slab(1,1.25,85.5,0);

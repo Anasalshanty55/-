@@ -1,6 +1,6 @@
 // opening + level 1 (the door) + level 2 (first wall)
 import * as R from './common.js';
-const {THREE,V,clamp,lerp,span,kick,EZ,kf,mix,K,G,MU,BK,BO,B2,TN,CAT,KIT,P,F_,use,A,cam,shake,view,cat,add,kite,phone,handPos,houseWindow,smell,inked,toonMat,ball,
+const {THREE,V,clamp,lerp,span,kick,EZ,kf,mix,K,G,MU,BK,BO,B2,TN,CAT,KIT,P,F_,use,A,cam,shake,view,cat,add,kite,phone,handPos,smell,inked,toonMat,ball,
   stand,move,sit,kneel,turn,glance,em,talk,blink,F,txt,grp,rect,slam,pop,stepCounter,speed,clock,zzz,bubble,tally,stamp,nameTag,chalk,flash,AR,L,T,seg,kRun,rRun,rn}=R;
 const S={};
 // ---- the step counter runs through the whole cold open
@@ -52,7 +52,7 @@ S[6]=[
    if(c.k<.55)LIE();else{A(K,u=>lie(u,1),{shadow:false});const g=K.group;g.position.set(-1.78,.7,-1.5);g.rotation.z=1.44}view(560,600,1.9+c.k*.15);shake(c.d*.55,.06);return nameTag(c.u-.2,'وطيارة ورق','صفرا',1500,880)}]];
 S[7]=[
  [0,c=>{sleeping(0);A(K,u=>wakeSit(u));withPhone();A(G,u=>{const p=stand(G,-.72,-.72,-1.6,{},u);p.hR=[.3,.1,-.28];p.curl=[.8,.1];p.point=[0,1];p.face=talk(em('surprised'),u,0,1.6);p.lean=.14;p.head=[.55,-.12,0];return p});
-   view(700,610,2.0);return bubble(c.u-.15,1420,330,'شوف وش برا!',80,3)}],
+   view(700,610,2.0);return bubble(c.u-.15,1530,210,'شوف وش برا!',80,3)}],
  [.52,c=>{sleeping(0);const pull=seg(0,.25,c.u,'out')*(1+.35*Math.sin(c.u*14));A(K,u=>{const p=wakeSit(u);p.side=pull*.07;p.hL[0]-=pull*.12;return p});withPhone();
    A(G,u=>{const p=stand(G,-.93,-.8,-1.45,{},u),y=Math.sin(u*14)*.5;p.hL=[-.02,-.08,.36-y*.07];p.hR=[.2,-.1,.3-y*.07];p.curl=[.9,.9];p.lean=-.16-y*.06;p.face=em('plead');p.head=[.2,-.12,.05];return p});
    view(640,600,2.5-c.k*.2);return bubble(c.u-.4,1480,420,'بعدين',120,5)+pop(c.u-1.2,'رقبتك ما تتحرك',960,980,60,'#ffd23f')}]];
@@ -84,12 +84,12 @@ const apronDad=(mod)=>A(BK,u=>{const p=stand(BK,-2.4,-.5,.5,{},u);p.hR=[.1,-.05,
 const pullingBoy=()=>A(BO,u=>{const y=Math.sin(u*9);const p=stand(BO,-1.72,-.35,-1.2,{},u);p.hL=[-.05,-.02,.32-y*.04];p.hR=[.08,-.05,.34-y*.04];p.lean=-.14-y*.04;p.curl=[.9,.9];p.head=[.15,-.4,0];p.face=talk(em('plead'),u,.2,99);return p});
 S[12]=[
  [0,c=>{use('gate');crowd();A(K,u=>stand(K,1.5,-.4,2.7,{head:[.25*Math.sin(u),-.18,0],face:blink(em('surprised'),u)},u));view(900+c.k*80,660,1.3);return pop(c.u-.2,'الكل يصور',1560,240,90,'#ffd23f')+(c.u%1.1<.12?rect('#fff',.35):'')}],
- [.5,c=>{use('gate');apronDad();phone(filming(BK),BK.f.yaw,0,1.6);pullingBoy();view(330,590,2.2+c.k*.2);return bubble(c.u-.15,760,250,'يا بابا!',96,-3)}]];
-const mumAt=(x,z,emo,say)=>{houseWindow(x,z+.04,0);A(MU,u=>{const p=stand(MU,x,z-.14,0,{},u);p.y=.24;p.wL[1]=p.wR[1]=.24;const w=Math.sin(u*8);p.hR=[.34,-.05+w*.07,.3];p.hL=[-.24,-.3,.3];p.curl=[.3,0];p.head=[0,.08,.05];p.face=say?talk(em(emo),u):blink(em(emo),u);return p},{shadow:false})};
+ [.5,c=>{use('gate');apronDad();phone(filming(BK),BK.f.yaw,0,1.6);pullingBoy();view(330,590,2.2+c.k*.2);return bubble(c.u-.15,1500,300,'يا بابا!',96,4)}]];
+const mumAt=(x,z,emo,say)=>{A(MU,u=>{const p=stand(MU,-3.77,-3.9,.15,{},u);p.y=1.9;p.wL[1]=p.wR[1]=1.9;const w=Math.sin(u*8);p.hR=[.34,-.05+w*.07,.3];p.hL=[-.24,-.3,.3];p.curl=[.3,0];p.head=[0,.08,.05];p.face=say?talk(em(emo),u):blink(em(emo),u);return p},{shadow:false})};
 S[13]=[
- [0,c=>{use('gate');mumAt(-2.1,-.9,'stern',true);view(330,590,2.3);return bubble(c.u-.15,1350,280,'لا تتأخرون!',96,3)+bubble(c.u-1.5,1420,560,'الخبز على النار!',66,-3)}],
+ [0,c=>{use('gate');mumAt(-2.1,-.9,'stern',true);view(520,330,2.25);return bubble(c.u-.15,1350,280,'لا تتأخرون!',96,3)+bubble(c.u-1.5,1420,560,'الخبز على النار!',66,-3)}],
  [.62,c=>{use('gate');mumAt(-2.6,-1.6,'calm');A(K,u=>{const p=stand(K,-.5,.2,-.15,{},u);const s=seg(.2,.9,u);p.head=[-.15,-.2*s,.06*s];p.lean=-.08*s;p.face=s>.5?F('happy','smile',[.6,0,.6,0]):em('calm');p.squash=.03*Math.sin(u*5)*s;return p});
-   smell([-2.4,1.5,-1.3],[-.52,1.22,.48],.16,.028,seg(0,1,c.u));view(700,580,2.0);return ''}]];
+   smell([-3.4,2.8,-3.5],[-.52,1.22,.48],.16,.028,seg(0,1,c.u));view(640,500,1.42);return ''}]];
 S[14]=[
  [0,c=>{use('gate');const k=seg(.4,2.2,c.u,'lin'),x=lerp(2.75,1.7,k),z=lerp(-2.2,-.9,k),yaw=Math.atan2(-1.05,1.3);cat(CAT,{x,z,yaw,walk:k*1.7,moving:k<1,carry:k<.98,tailUp:1});if(k>=.98)cat(KIT,{x:x-.28,z:z+.24,yaw:2.2,sit:1,look:Math.sin(c.u*5)*.4});
    view(1420,720,2.4);return pop(c.u-1.8,'ميااو',1500,300,90,'#ffd23f')}],

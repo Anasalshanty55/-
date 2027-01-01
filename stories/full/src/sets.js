@@ -5,7 +5,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 export const rn=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
 export const load=new THREE.LoadingManager();const TL=new THREE.TextureLoader(load);
 const T={};export const tex=(f,rep)=>{if(!T[f]){const t=T[f]=TL.load(f);if(rep){t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;t.anisotropy=8}}return T[f]};
-['wall.jpg','floor.jpg'].forEach(f=>tex(f,1));['room.jpg','1-gate.jpg','3-fountain.jpg'].forEach(f=>tex(f));
+['wall.jpg','floor.jpg'].forEach(f=>tex(f,1));['room.jpg','1-gate.jpg','3-fountain.jpg','lawn.jpg','lawn2.jpg','square.jpg','roof.jpg','high.jpg','high2.jpg'].forEach(f=>tex(f));
 export const box=(w,h,d,c,r=.03,o={})=>inked(new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.2,h/2.2,d/2.2)),toonMat(c,o),.009);
 export const cyl=(r1,r2,h,c,o={},s=24)=>inked(new THREE.CylinderGeometry(r1,r2,h,s),toonMat(c,o),.008);
 export const put=(p,m,x,y,z,ry=0)=>{m.position.set(x,y,z);m.rotation.y=ry;p.add(m);return m};
@@ -64,11 +64,6 @@ export function maze(o){
   const plane=(w,h,m,x,y,z,rx,ry)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.set(rx,ry,0);p.frustumCulled=false;scene.add(p);return p};
   plane(2*W+12,300,fm,0,0,130,-Math.PI/2,0);
   const side=[-1,1].map(s=>{const g=new THREE.Group();scene.add(g);const w=new THREE.Mesh(new THREE.PlaneGeometry(300,H),wm);w.position.set(s*W,H/2,130);w.rotation.y=-s*Math.PI/2;g.add(w);
-    // buttresses, ledges and dark niches break the repetition
-    for(let i=0;i<22;i++){const z=-9+i*3.4+rn(i*7+s+seed)*2,h=1+rn(i+s*3+seed)*6,k=i%4;
-      if(k<2){const b=new THREE.Mesh(new THREE.BoxGeometry(.18+rn(i)*.16,h,.35+rn(i+1)*.6),wm);b.position.set(s*(W-.02),h/2,z);g.add(b);if(W>1.5)put(g,box(.34,.14,.4+rn(i+1)*.6,'#5c687c',.03),s*(W-.04),h,z)}
-      else if(k==2){if(W>1.5)put(g,box(.2,.16,1.1+rn(i)*.8,'#55637a',.04),s*(W-.06),1.2+rn(i+2)*2.6,z);}
-      else{const q=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.1),basic('#0b1020'));q.position.set(s*(W-.012),.9+rn(i)*1.2,z);q.rotation.y=-s*Math.PI/2;g.add(q)}}
     const n=o.ivy??1900;leaves(lm,n,i=>{const c=Math.floor(i/14),j=i%14,z=-12+rn(c+s*7+seed)*62,top=.8+rn(c*3+s+seed)*6.8,y=top-j*.15*(.6+rn(c))-rn(i)*.1;
       return mat4(s*(W-.05-rn(i*5)*.16-(c%5==0?.12:0)),Math.max(.05,y),z+Math.sin(j*.9+c)*.2+(rn(i*3)-.5)*.3,(rn(i*7)-.5)*.6,-s*Math.PI/2+(rn(i*9)-.5),(rn(i*11)-.5)*1.4,(.55+rn(i*13)*.9)*(c%3==0?1.25:.85))},g);
     for(let i=0;i<14;i++){const z=-6+i*4.1+rn(i+s+seed)*3;vine(g,U,lm,s*(W-.09-rn(i)*.04),z,rn(i*5+s)<.5?0:1.2+rn(i)*2,2+rn(i*3+seed)*5,i*17+s*5+seed,-s)}
@@ -100,7 +95,7 @@ export function maze(o){
   const motes=leaves(lm,220,()=>mat4(0,-9,0,0,0,0,1),scene);
   const glow=glowSprite(scene),towers=[-1,1].map(()=>{const b=new THREE.Mesh(new THREE.BoxGeometry(W,14,1.4),stoneMat(U,tex('wall.jpg',1),.72));scene.add(b);return b});
   const S={scene,U,W,cam:camP(),sh,puffs,stones,side,risers,cracks,doors,slabs,wave,glow,towers,light:o.light,bg:o.bg,
-    reset(){S.motesOn=false;side.forEach(g=>{g.visible=true;g.userData.off=false});[...risers,...cracks,...slabs,wave,glow,...towers,motes].forEach(x=>x.visible=false);doors.forEach(d=>d.g.visible=false);stones.hide();sh.begin();U.goal.value=999;puffs.puff(-9,[])},
+    reset(){S.motesOn=false;side.forEach(g=>{g.visible=true;g.userData.off=false});[...risers,...cracks,...slabs,wave,glow,...towers,motes].forEach(x=>x.visible=false);slabs.forEach(x=>x.scale.y=1);doors.forEach(d=>d.g.visible=false);stones.hide();sh.begin();U.goal.value=999;puffs.puff(-9,[])},
     // up 0..1.1 ; k = which riser
     rise(k,z,up,x=0,ry=0){const g=risers[k];g.visible=up>0;g.position.set(x,lerp(-.35,3,up),z);g.rotation.y=ry;g.gl.forEach(m=>m.material.opacity=clamp(1.3-up*.5))},
     crack(k,z,g){const c=cracks[k];c.visible=g>0;c.position.set(0,0,z);c.scale.set(clamp(g),1,1+g)},
@@ -124,8 +119,12 @@ export function plate(file,o={}){
   const t=tex(file),z=o.wall??-4;
   const p=(w,h,x,y,zz,rx=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),projected(t));m.position.set(x,y,zz);m.rotation.x=rx;scene.add(m)};
   p(20,12,0,4,z);p(20,14,0,0,z+7,-Math.PI/2);
+  // covers: [px0,py0,px1,py1,z] = that rectangle of the picture again, at depth z, so people can stand behind it
+  for(const[a,b,c,e,cz]of o.covers||[]){const d=7-cz,X=q=>(q-960)/1890*d,Y=q=>1.074-(q-520)/1890*d;p(X(c)-X(a),Y(b)-Y(e),(X(a)+X(c))/2,(Y(b)+Y(e))/2,cz)}
+  // alt: a second picture from the same viewpoint, faded in with S.mix
+  const alt=o.alt&&new THREE.Mesh(new THREE.PlaneGeometry(20,12),projected(tex(o.alt)));if(alt){alt.position.set(0,4,z+.01);alt.material.transparent=true;scene.add(alt)}
   const {sh,puffs}=common(scene);
-  const S={scene,cam,sh,puffs,light:o.light,bg:'#000',plate:true,reset(){sh.begin();puffs.puff(-9,[])},
+  const S={scene,cam,sh,puffs,light:o.light,bg:'#000',plate:true,mix(k){alt.material.uniforms.op.value=clamp(k);alt.visible=k>0},reset(){sh.begin();puffs.puff(-9,[]);if(alt)alt.visible=false},
     view(cx,cy,s){cx=clamp(cx,960/s,1920-960/s);cy=clamp(cy,540/s,1080-540/s);cam.setViewOffset(1920,1080,cx-960/s,cy+20-540/s,1920/s,1080/s);LIGHT.zoom.value=s}};
   return S}
 
@@ -173,7 +172,7 @@ export function camp(){
     const h=4.2+rn(i)*2;const w=new THREE.Mesh(new THREE.BoxGeometry(2.55,h,.5),wm);w.position.y=h/2;g.add(w);put(g,box(2.6,.2,.65,'#8a7060'),0,h,0);
     leaves(lm,120,j=>{const c=Math.floor(j/10);return mat4((rn(c+i*9)-.5)*2.4+(rn(j)-.5)*.2,h-(j%10)*.16*(.5+rn(c+i)),.3+rn(j)*.08,(rn(j+1)-.5)*.6,0,(rn(j+2)-.5)*1.5,.6+rn(j+3)*.8)},g)}
   // chalk tally marks of forty years
-  const chalk=canvasTex(1024,512,g=>{g.strokeStyle='rgba(250,245,230,.85)';g.lineWidth=5;g.lineCap='round';for(let r=0;r<6;r++)for(let c=0;c<13;c++){const x=40+c*75,y=30+r*80;for(let k=0;k<4;k++){g.beginPath();g.moveTo(x+k*12+rn(c+k)*4,y);g.lineTo(x+k*12-3,y+52);g.stroke()}g.beginPath();g.moveTo(x-8,y+40);g.lineTo(x+48,y+12);g.stroke()}});
+  const chalk=canvasTex(1024,512,g=>{g.strokeStyle='rgba(250,245,230,.85)';g.lineWidth=13;g.lineCap='round';for(let r=0;r<4;r++)for(let c=0;c<6;c++){if(rn(r*9+c)>.82)continue;const x=40+c*165+rn(r*7+c)*45,y=30+r*122+rn(r+c*5)*26;for(let k=0;k<4;k++){g.beginPath();g.moveTo(x+k*25+rn(c+k+r)*9,y+rn(k+c)*12);g.lineTo(x+k*25-8,y+70+rn(k*3+r)*16);g.stroke()}g.beginPath();g.moveTo(x-14,y+56);g.lineTo(x+98,y+14);g.stroke()}});
   for(const a of[2.6,3.14,3.7,.9,5.2]){const d=decal(2.4,1.6,chalk);d.position.set(Math.sin(a)*(R-.28),1.9,Math.cos(a)*(R-.28));d.rotation.y=a+Math.PI;scene.add(d)}
   // broken fountain
   const ft=new THREE.Group();ft.position.set(-2.4,0,-2.6);scene.add(ft);put(ft,cyl(1.15,1.25,.4,'#9a8878',{},32),0,.2,0);put(ft,cyl(.98,.98,.04,'#4a8f94',{gloss:1},32),0,.4,0);put(ft,cyl(.16,.24,.9,'#a89686'),0,.8,0);
@@ -214,49 +213,3 @@ export function bridge(){
     light_(z,o){crackLight.visible=o>0;crackLight.position.set(.3,0,z);crackLight.scale.set(o,o,o);cg.scale.setScalar(2.6*o)}};
   return S}
 
-// ============================================================ the town, its rooftops and the maze around it
-const houseTex=k=>canvasTex(256,256,g=>{g.fillStyle=['#f3e6cc','#efd2a8','#f6efe0','#e8c7a0'][k];g.fillRect(0,0,256,256);g.fillStyle='#3a5a6a';for(const[x,y]of[[40,50],[160,50],[40,150],[160,150]]){g.fillRect(x,y,50,58);g.fillStyle='#fff3c8';g.fillRect(x+22,y,6,58);g.fillStyle='#3a5a6a'}});
-export function town(){
-  const scene=new THREE.Scene(),U=uniforms({fog:'#f3c3c0',tint:'#fff0e6',fogN:30,fogF:110}),lm=leafMat(U,'#3f7a2c','#8ab848');
-  const wm=stoneMat(U,tex('wall.jpg',1),1.5);
-  const g0=new THREE.Mesh(new THREE.PlaneGeometry(160,160),basic('#d9bd92'));g0.rotation.x=-Math.PI/2;g0.position.y=-.01;scene.add(g0);
-  const mats=[0,1,2,3].map(k=>new THREE.MeshBasicMaterial({map:houseTex(k)}));
-  const houses=[];for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){if(!i&&!j)continue;const k=(i*7+j*13+99)%4,h=1.2+rn(i*9+j)*1.5,g=new THREE.Group();g.position.set(i*3.2,0,j*3.2);scene.add(g);
-    const b=new THREE.Mesh(new THREE.BoxGeometry(2.1,h,2.1),mats[k]);b.position.y=h/2;g.add(b);put(g,box(2.3,.16,2.3,['#c0553f','#d9784a','#b9483a','#c86a3c'][k]),0,h+.06,0);if((i+j)%3==0)put(g,ball(.45,toonMat('#e8c660',{gloss:.6}),1,.9,1,.01),0,h+.25,0);houses.push(g)}
-  // fountain in the centre square and the baker's blue door: the same ones he met inside
-  put(scene,cyl(.9,1,.35,'#b8b0a4'),0,.18,0);put(scene,cyl(.72,.72,.05,'#4aa8c8',{gloss:1}),0,.37,0);put(scene,ball(.22,toonMat('#c9c4ba'),1.8,.8,.7),0,.75,0);
-  put(scene,box(.55,.95,.1,'#2f7fd0'),3.2,.48,-2.12);
-  // the maze walls run exactly along the streets
-  const walls=new THREE.Group();scene.add(walls);const word=textTex('بعدين',{fill:'#fff6da',stroke:'#3a2140',size:170,sw:18}),words=[];
-  for(let i=-5;i<=4;i++)for(let j=-5;j<=4;j++){for(const[dx,dz,ry]of[[0,.5,0],[.5,0,Math.PI/2]]){if(rn(i*31+j*17+ry)>.56)continue;const h=3.4+rn(i*3+j+ry)*1.6,g=new THREE.Group();g.position.set((i+.5+dx-.5+ (ry?0:.0))*3.2,0,(j+dz)*3.2);g.rotation.y=ry;walls.add(g);
-    const b=new THREE.Mesh(new THREE.BoxGeometry(3.4,h,.42),wm);b.position.y=h/2;g.add(b);leaves(lm,60,q=>mat4((rn(q+i)-.5)*3.3,h-rn(q*3+j)*h*.7,(q%2?1:-1)*.25,rn(q)-.5,0,rn(q+2)*2-1,1+rn(q+5)),g);
-    for(const s of[-1,1]){const d=decal(2.4,.6,word);d.position.set((rn(i+j*7)-.5)*.7,1.2+rn(i*5+j)*1.4,s*.23);d.rotation.y=s<0?Math.PI:0;g.add(d);words.push(d)}
-    g.h=h}}
-  const {sh,puffs}=common(scene);
-  // the roof terrace the two stand on
-  const roof=new THREE.Group();scene.add(roof);{const h=4.4;put(roof,box(3.4,h,3.4,'#f0dcc0'),0,h/2,0);put(roof,box(3.6,.14,3.6,'#c0553f'),0,h+.02,0);for(const[x,z,w,d]of[[0,1.74,3.6,.16],[0,-1.74,3.6,.16],[1.74,0,.16,3.6],[-1.74,0,.16,3.6]])put(roof,box(w,.42,d,'#f6e6ca'),x,h+.28,z)}
-  const S={scene,U,cam:camP(42),sh,puffs,walls,roof,top:4.49,light:{tint:'#c9a0b8',rim:'#ffd0b0',dir:[-.5,.75,.45]},bg:'linear-gradient(#8fb8e8 0%,#f7c6cc 55%,#ffe2bc 100%)',
-    plaza(){houses.forEach(h=>{const{x,z}=h.position;h.visible=!(Math.abs(x)<3.5&&Math.abs(z)<3.5)||(x>3&&z<-3)});walls.visible=false},
-    reset(){sh.begin();houses.forEach(h=>h.visible=true);roof.visible=false;walls.visible=true;walls.scale.y=1;walls.position.set(0,0,0);words.forEach(w=>w.visible=false);puffs.puff(-9,[])},
-    showWords(k){words.forEach((w,i)=>w.visible=rn(i*3)<k)},
-    // leaf-burst collapse of the far walls as people turn to each other
-    collapse(k){walls.children.forEach((g,i)=>{const q=clamp(k*1.7-rn(i)*.7);g.scale.y=1-q*.9;g.visible=q<1})}};
-  return S}
-
-// ============================================================ the green: the maze become a knee-high garden wall
-export function green(){
-  const scene=new THREE.Scene(),U=uniforms({fog:'#f6cdb8',tint:'#fff4ea',fogN:18,fogF:60}),lm=leafMat(U,'#3f7a2c','#93c24a');
-  const g0=new THREE.Mesh(new THREE.PlaneGeometry(80,80),basic('#8fbf52'));g0.rotation.x=-Math.PI/2;scene.add(g0);
-  leaves(lm,2200,i=>mat4((rn(i)-.5)*30,.02,rn(i+1)*22-12,-1.57+(rn(i+2)-.5)*.8,0,rn(i+3)*6,.5+rn(i+4)*.5),scene);
-  const wm=stoneMat(U,tex('wall.jpg',1),1.7);
-  for(const s of[-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(9,.5,.4),wm);b.position.set(s*5.4,.25,-1.6);scene.add(b);leaves(lm,420,i=>mat4(s*(.95+rn(i)*8.9),.15+rn(i+1)*.45,-1.6+(i%3-1)*.22,rn(i+2)-.5,0,rn(i+3)*3,.6+rn(i+4)*.7),scene)}
-  // the small door and its carving stone
-  for(const x of[-.85,.85])put(scene,box(.24,1.15,.44,'#9aa6b8'),x,.57,-1.6);const lintel=put(scene,box(2.05,.5,.46,'#aab4c4'),0,1.38,-1.6);
-  const carve=decal(1.9,.45,textTex('لا تلتفت وراك',{fill:'#2a3142',stroke:'#dfe6f2',size:120,sw:8}));carve.position.set(0,1.38,-1.355);scene.add(carve);
-  const chalk=decal(1.9,.45,textTex('إلا إذا أحد يناديك',{fill:'#fffdf2',stroke:'#c98a2a',size:100,sw:6}));chalk.position.set(0,.98,-1.34);scene.add(chalk);
-  for(let i=0;i<26;i++){const h=1.4+rn(i)*1.8,x=(i-13)*1.5+rn(i+1),z=-7-rn(i+2)*6;put(scene,box(1.3,h,1.3,['#f3e6cc','#efd2a8','#f6efe0','#e8c7a0'][i%4]),x,h/2,z);put(scene,box(1.45,.14,1.45,'#c0553f'),x,h+.06,z);
-    put(scene,box(.28,.4,.06,'#3a5a6a'),x,h*.6,z+.67)}
-  const {sh,puffs}=common(scene);
-  const S={scene,U,cam:camP(40),sh,puffs,carve,chalk,light:{tint:'#c49ab0',rim:'#ffd8b0',dir:[-.55,.7,.5]},bg:'linear-gradient(#8fb8e8 0%,#f7c6cc 55%,#ffe8c8 100%)',
-    reset(){sh.begin();carve.visible=true;chalk.visible=false;puffs.puff(-9,[])}};
-  return S}

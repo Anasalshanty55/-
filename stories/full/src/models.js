@@ -93,3 +93,11 @@ export function skirtUpdate(c,p,r0,grow,down){const {Qs,hip}=c.f,sw=p.sway3||V()
   const top=hip.clone().add(V(0,.1,0).applyQuaternion(Qs)),bot=hip.clone().lerp(mk,down).addScaledVector(sw,1.2);
   const R=k=>[Math.max(r0[0]+grow[0]*k,sx*k*1.05+.04),Math.max(r0[1]+grow[1]*k,sz*k*1.05+.05)],at=k=>top.clone().lerp(bot,k);
   c.skirt.set(at,R,f,.15);c.hemB.set(k=>at(.9+k*.1),k=>R(.9+k*.1).map(v=>v+.006),f,.1)}
+// adult robes follow the whole leg (hip, knee, ankle)
+export function robeUpdate(c,p,r0,grow,down){const {Qs,hip}=c.f,sw=p.sway3||V(),f=V(0,0,1).applyQuaternion(Qs),rt=V(1,0,0).applyQuaternion(Qs),legR=c.o.legR[0];
+  // a point of leg i at fraction s (hip 0, knee .5, ankle 1)
+  const L=(i,s)=>{const[a,b,e]=c.legs[i];return s<.5?a.clone().lerp(b,s*2):b.clone().lerp(e,s*2-1)},mid=s=>L(0,s).add(L(1,s)).multiplyScalar(.5);
+  const top=hip.clone().add(V(0,.1,0).applyQuaternion(Qs));
+  const at=k=>(k<.18?top.clone().lerp(mid(.18*down),k/.18):mid(k*down)).addScaledVector(sw,1.2*k);
+  const R=k=>{const q=at(k);let x=r0[0]+grow[0]*k,z=r0[1]+grow[1]*k;for(const i of[0,1]){const d=L(i,Math.max(k,.08)*down).sub(q);x=Math.max(x,Math.abs(d.dot(rt))+legR*1.15+.012);z=Math.max(z,Math.hypot(d.dot(f),d.y*.5)+legR*1.1+.015)}return[x,z]};
+  c.skirt.set(at,R,f,.15);c.hemB.set(k=>at(.9+k*.1),k=>R(.9+k*.1).map(v=>v+.006),f,.1)}
