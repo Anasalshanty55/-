@@ -66,8 +66,8 @@ export function maze(o){
   const side=[-1,1].map(s=>{const g=new THREE.Group();scene.add(g);const w=new THREE.Mesh(new THREE.PlaneGeometry(300,H),wm);w.position.set(s*W,H/2,130);w.rotation.y=-s*Math.PI/2;g.add(w);
     // buttresses, ledges and dark niches break the repetition
     for(let i=0;i<22;i++){const z=-9+i*3.4+rn(i*7+s+seed)*2,h=1+rn(i+s*3+seed)*6,k=i%4;
-      if(k<2){const b=new THREE.Mesh(new THREE.BoxGeometry(.18+rn(i)*.16,h,.35+rn(i+1)*.6),wm);b.position.set(s*(W-.02),h/2,z);g.add(b);put(g,box(.34,.14,.4+rn(i+1)*.6,'#5c687c',.03),s*(W-.04),h,z)}
-      else if(k==2)put(g,box(.2,.16,1.1+rn(i)*.8,'#55637a',.04),s*(W-.06),1.2+rn(i+2)*2.6,z);
+      if(k<2){const b=new THREE.Mesh(new THREE.BoxGeometry(.18+rn(i)*.16,h,.35+rn(i+1)*.6),wm);b.position.set(s*(W-.02),h/2,z);g.add(b);if(W>1.5)put(g,box(.34,.14,.4+rn(i+1)*.6,'#5c687c',.03),s*(W-.04),h,z)}
+      else if(k==2){if(W>1.5)put(g,box(.2,.16,1.1+rn(i)*.8,'#55637a',.04),s*(W-.06),1.2+rn(i+2)*2.6,z);}
       else{const q=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.1),basic('#0b1020'));q.position.set(s*(W-.012),.9+rn(i)*1.2,z);q.rotation.y=-s*Math.PI/2;g.add(q)}}
     const n=o.ivy??1900;leaves(lm,n,i=>{const c=Math.floor(i/14),j=i%14,z=-12+rn(c+s*7+seed)*62,top=.8+rn(c*3+s+seed)*6.8,y=top-j*.15*(.6+rn(c))-rn(i)*.1;
       return mat4(s*(W-.05-rn(i*5)*.16-(c%5==0?.12:0)),Math.max(.05,y),z+Math.sin(j*.9+c)*.2+(rn(i*3)-.5)*.3,(rn(i*7)-.5)*.6,-s*Math.PI/2+(rn(i*9)-.5),(rn(i*11)-.5)*1.4,(.55+rn(i*13)*.9)*(c%3==0?1.25:.85))},g);
@@ -104,7 +104,7 @@ export function maze(o){
     // up 0..1.1 ; k = which riser
     rise(k,z,up,x=0,ry=0){const g=risers[k];g.visible=up>0;g.position.set(x,lerp(-.35,3,up),z);g.rotation.y=ry;g.gl.forEach(m=>m.material.opacity=clamp(1.3-up*.5))},
     crack(k,z,g){const c=cracks[k];c.visible=g>0;c.position.set(0,0,z);c.scale.set(clamp(g),1,1+g)},
-    door(k,z,open){const d=doors[k];d.g.visible=true;d.g.position.z=z;d.halves.forEach((h,i)=>{h.position.x=(i?1:-1)*open*W*.75;h.edge.visible=open>.01});d.gl.scale.setScalar(.1+open*2.4);d.gl.material.opacity=clamp(open)*.55},
+    door(k,z,open){const d=doors[k];d.gl.visible=true;d.g.visible=true;d.g.position.z=z;d.halves.forEach((h,i)=>{h.position.x=(i?1:-1)*open*W*.75;h.edge.visible=open>.01});d.gl.scale.setScalar(.1+open*2.4);d.gl.material.opacity=clamp(open)*.55},
     slab(k,x,z,ry=0){const s=slabs[k];s.visible=true;s.position.set(x,0,z);s.rotation.y=ry},
     waveAt(z,t){wave.visible=true;wave.position.set(0,0,z);wave.scale.set(1,1+Math.sin(t*9)*.07,1);wl.rotation.z=Math.sin(t*4)*.04;wl.position.z=Math.sin(t*6.5)*.18;
       tend.forEach((m,i)=>{m.rotation.x=Math.sin(t*5+i*1.7)*.28;m.position.z=Math.max(0,Math.sin(t*3.3+i*2.1))*.55;m.position.y=Math.sin(t*7+i)*.06})},
@@ -113,7 +113,7 @@ export function maze(o){
       motes.setMatrixAt(i,mat4(x,y,z,t*3*rn(i+5)+i,t*2+i,i,.2+rn(i+6)*.25));M4.decompose(S.mp[i],Q,S.ms)}motes.instanceMatrix.needsUpdate=true;S.motesOn=true},
     mp:[...Array(220)].map(()=>V()),ms:V(),
     // called once the camera is placed: tile visibility, and no leaf right in the lens
-    frame(){const c=S.cam.position;tiles.forEach((list,i)=>list.forEach((g,k)=>g.visible=side[i].userData.off?false:Math.abs(62*k+20-c.z)<78));
+    frame(){const c=S.cam.position;side.forEach((g,i)=>{const near=(i?1:-1)*c.x>W-.5;tiles[i].forEach(t=>t.children.forEach(o=>{if(!o.isMesh||o.isInstancedMesh)o.visible=!near}))});tiles.forEach((list,i)=>list.forEach((g,k)=>g.visible=side[i].userData.off?false:Math.abs(62*k+20-c.z)<78));
       if(S.motesOn)for(let i=0;i<220;i++){if(S.mp[i].distanceTo(c)<2.2){motes.getMatrixAt(i,M4);M4.scale(V(0,0,0));motes.setMatrixAt(i,M4);motes.instanceMatrix.needsUpdate=true}}},
     exitGlow(z,gap,s=9){glow.visible=true;glow.position.set(0,2.4,z+1);glow.scale.setScalar(s);U.goal.value=z;towers.forEach((b,i)=>{b.visible=true;b.position.set((i?1:-1)*(W/2+gap/2),7,z-2)})}};
   return S}

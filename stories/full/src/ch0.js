@@ -13,7 +13,7 @@ S[0]=[
  [0,c=>{const z=Z(c.t);night(z,{wd:5});chase({em:'scared'});cam([.5-c.k*.4,.45+c.k*.2,z+3.7-c.k*.6],[0,.95,z],40,.04-c.k*.04);shake(.45,.05);
    return steps(c.t)+slam(c.t-.45,'اركض!',1540,240,190)+speed(c.t,.5*(1-c.k))}],
  [.38,c=>{const z=Z(c.t);night(z,{wd:4.6});chase();cam([-4.4+c.k*.5,1.0+c.k*.2,z+1.1-c.k*.9],[0,.95,z+.35],38);P.night.side[0].userData.off=true;return steps(c.t)+slam(c.t-.45,'اركض!',1540,240,190)}],
- [.7,c=>{const z=Z(c.t);night(z,{wd:3.6});chase();cam([.8-c.k*.3,2.3-c.k*.4,z-3.6+c.k*.7],[0,.75,z+3],46);shake(.2,.09);return steps(c.t)}]];
+ [.7,c=>{const z=Z(c.t);night(z,{wave:false});chase();cam([.8-c.k*.3,2.3-c.k*.4,z-3.6+c.k*.7],[0,.75,z+3],46);shake(.2,.09);return steps(c.t)}]];
 S[1]=[
  [0,c=>{const z=Z(c.t);night(z,{gap:lerp(1.9,.9,c.k),far:19,wave:false});chase();cam([.6,1.75,z-2.6+c.k*.5],[0,.95,z+6],38);return steps(c.t)}],
  [.55,c=>{const z=Z(c.t);night(z,{gap:lerp(1.0,.4,c.k),far:15,wave:false});chase();cam([-.5,1.5,z-1.9],[0,1.2,z+10],30-c.k*4);return steps(c.t)+pop(c.u-.2,'الفتحة تضيق!',960,900,90,'#ffd23f')}]];
@@ -125,7 +125,7 @@ const fall=(u)=>{const p=stand(K,0,WALL+.9,0,{},u);const a=seg(0,.32,u,'in'),y=M
   p.hL=[-.42,lerp(-.3,.16,a),.22];p.hR=[.44,lerp(-.3,.12,a),.2];p.head=[0,-.9*a,0];p.knees=.4;p.curl=[0,0];p.squash=kick(u,.34,.12,3,7);p.face=u<.34?em('terror'):em('strain');return p};
 S[21]=[
  [0,c=>{const s=green(WALL);s.rise(0,WALL,span(c.u,0,.45,'back'));s.crack(0,WALL,span(c.u,0,.15,'out'));s.stones.burst(c.u-.05,0,WALL);s.puffs.puff(c.u,[[.05,-1.2,WALL+.5,14,.9],[.08,1.2,WALL+.5,14,.9],[.4,0,WALL+1.3,10,.7]]);
-   A(K,fall);cam([2.0,.75,WALL+3.6-c.k*.4],[0,.85,WALL+.4],46,.07);shake(.02,.2);shake(.36,.1);return slam(c.u-.05,'بووم',1380,300,230,'#fff','#c2263a',8,1.2)+flash(c.u,'#ffb080',.2)}]];
+   A(K,fall);cam([1.5,.8,WALL+3.8-c.k*.4],[0,.85,WALL+.4],46,.07);shake(.02,.2);shake(.36,.1);return slam(c.u-.05,'بووم',1380,300,230,'#fff','#c2263a',8,1.2)+flash(c.u,'#ffb080',.2)}]];
 const atWall=(x,z,yaw,u,o={})=>stand(K,x,z,yaw,o,u);
 const wallUp=(z=WALL)=>{const s=green(z);s.rise(0,z,1.05);return s};
 S[22]=[
