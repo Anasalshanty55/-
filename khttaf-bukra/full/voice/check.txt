@@ -1,0 +1,210 @@
+== chunk 2: 108.4s, 223 ref words, 220 heard, match 0.74
+  replace @1 [شي] heard [شيء] 0.26
+  replace @3 [جبت] heard [جب] 0.98
+  replace @8 [شي] heard [شيء] 3.88
+  replace @10 [يلمسني،] heard [المسني] 4.36
+  replace @21 [المنبه. الاثنين] heard [ما ننبه لاثنين] 9.34
+  replace @26 [كرة] heard [كورة] 12.3
+  replace @30 [الثلاثاء] heard [الثلاثة] 13.9
+  replace @40 [الأربعاء] heard [الأربعة] 18.54
+  replace @43 [الثلاثاء] heard [الثلاثة] 19.98
+  replace @48 [الغدا.] heard [الغد] 22.62
+  replace @51 [حاطة] heard [حطت] 24.22
+  replace @54 [الدجاج طار،] heard [دجاج ضار] 24.94
+  replace @58 [السقف.] heard [السكف] 27.56
+  replace @70 [هذي] heard [هذه] 33.34
+  replace @73 [هذي] heard [هذه] 34.96
+  replace @77 [سمعته.] heard [سمعتها] 37.3
+  replace @80 [أرتب حياتي.] heard [اردت بحياتي] 38.88
+  replace @91 [نط على بطني] heard [نطع لبطني] 44.58
+  replace @107 [ألعب كورة] heard [نلعب كرة] 51.08
+  replace @114 [الثلاثاء] heard [الثلاثة] 54.56
+  replace @116 [رحت] heard [رح] 55.26
+  replace @118 [العم بو حمد،] heard [العام بوحمد] 55.98
+  replace @127 [العم بو حمد] heard [الآن بوحمد] 58.54
+  replace @137 [باجر.] heard [باتر] 62.4
+  replace @139 [الرز] heard [الرزع] 63.74
+  replace @142 [تدفعه باجر.] heard [تدفع على باتر] 65.06
+  replace @148 [الأربعاء] heard [الأربعة] 68.98
+  replace @161 [أنجح.] heard [ينجح] 75.72
+  replace @163 [إلا ثواني،] heard [لثواني] 77.48
+  replace @169 [ورا] heard [وراء] 79.64
+  replace @177 [عشر.] heard [عشرة] 83.2
+  replace @183 [الأربعاء] heard [الأربعة] 86.66
+  replace @189 [للأولاد:] heard [الأولاد] 89.62
+  replace @195 [وصفقوا. وواحد طلب إعادة.] heard [وصفقه واحط طلابي عادة] 93.28
+  replace @213 [وأنا] heard [واني] 103.34
+  replace @219 [باجر... منو] heard [باتشر من] 106.48
+== chunk 3: 76.3s, 182 ref words, 179 heard, match 0.81
+  replace @7 [لافتة] heard [لفت] 2.7
+  replace @11 [الساعة] heard [ساعة] 4.66
+  replace @14 [ماي انزلق] heard [ما ينزلق] 5.92
+  replace @22 [وقفت تحته] heard [وقف تحتها] 9.14
+  replace @25 [يديني.] heard [ديني] 10.06
+  replace @33 [علي.] heard [عليه] 13.24
+  replace @55 [قدامها.] heard [جدامها] 22.5
+  replace @64 [باص الرحلة] heard [باصر رحلة] 26.84
+  replace @67 [سندتها] heard [ثنتها] 27.78
+  replace @71 [تسع،] heard [9] 30.52
+  replace @79 [طريقها] heard [طريقة] 33.92
+  replace @99 [العبوا،] heard [العبو] 43.26
+  replace @105 [قعدوا] heard [قاعدوا] 46.36
+  replace @113 [قبل لا] heard [قبلها] 49.32
+  replace @117 [بو حمد علق] heard [بوحمد قال لك] 50.54
+  replace @123 [وكتب تحتها:] heard [وكذا بتحتها] 52.22
+  replace @131 [منه] heard [مننا] 55.7
+  replace @148 [إحدى عشر بالليل، ورحت له ركض.] heard [11 في الليل رحت لرقض] 62.52
+  replace @159 [هذي] heard [هذه] 66.06
+  replace @162 [أدور] heard [دور] 67.9
+  replace @169 [تبي اللي] heard [تبلي] 70.96
+  replace @181 [حساب؟] heard [الحساب] 75.78
+== chunk 4: 172.3s, 346 ref words, 342 heard, match 0.87
+  replace @2 [ثمان] heard [ثمانة] 0.82
+  replace @4 [وصل التانكي.] heard [وصلت تانكي،] 1.66
+  replace @8 [فايق] heard [فاهق] 3.48
+  replace @13 [السقف.] heard [السكف،] 5.16
+  replace @17 [والساعة] heard [وساعة] 8.04
+  replace @19 [عربانة] heard [عربانت] 8.7
+  replace @26 [وحدة.] heard [واحدة،] 11.58
+  replace @31 [ولا] heard [فوالا] 13.74
+  replace @34 [هذي] heard [هذه] 14.94
+  replace @44 [أقول لها:] heard [أقولها] 18.18
+  replace @49 [بعد] heard [بعده] 19.94
+  replace @66 [فلبست] heard [فلبس] 28.66
+  replace @70 [كمادتين،] heard [كم هاتين] 30.0
+  replace @77 [بس المخدة ما تشيل الوجع.] heard [مثل مخدم هاتشي للوجع] 34.54
+  replace @133 [أقدر] heard [قدر] 59.26
+  replace @143 [كرسي] heard [كرصي] 63.44
+  replace @152 [خذت] heard [خدت] 67.7
+  replace @154 [الصغيرة،] heard [اللي صغيرة] 68.3
+  replace @160 [سبع.] heard [سبعة] 71.18
+  replace @178 [العم بو حمد] heard [العنب وحمد] 80.46
+  replace @185 [سبع] heard [سبعة] 83.98
+  replace @188 [دقيت] heard [دقت] 84.78
+  replace @206 [مسكت] heard [سكت] 95.16
+  replace @211 [اثنين،] heard [ثنين] 98.94
+  replace @220 [نص اللي] heard [مصلي] 104.88
+  replace @231 [منو] heard [مين] 110.2
+  replace @251 [توها ممثلة.] heard [توهم مثله] 121.68
+  replace @272 [ماسكة] heard [ماسك] 134.64
+  replace @288 [اثنين،] heard [فنين] 140.82
+  replace @303 [منو] heard [مين] 150.56
+  replace @317 [بأغبى استنتاج] heard [بأغبستنتاج] 157.36
+  replace @344 [يدينا،] heard [إيدينا] 170.9
+== chunk 5: 172.8s, 320 ref words, 315 heard, match 0.84
+  replace @0 [الاثنين] heard [الاتنين] 0.0
+  replace @8 [العشا] heard [العشاء] 4.4
+  replace @25 [تبي] heard [تبت] 10.82
+  replace @28 [شي،] heard [شيء،] 11.24
+  replace @36 [إي.] heard [إيه،] 15.62
+  replace @59 [يوجعني شي.] heard [يوجاني شيء؟] 26.46
+  replace @70 [يمه،] heard [يما] 32.5
+  replace @75 [ذراعيها] heard [دراعيها] 35.8
+  replace @83 [بشي.] heard [بشيء] 41.32
+  replace @90 [على ظهري.] heard [لظهري] 45.38
+  replace @98 [ورحت أنام.] heard [ورح تنام] 50.56
+  replace @103 [الثلاثاء] heard [الثلثاء] 54.18
+  replace @105 [تسع] heard [تسار] 55.86
+  replace @111 [وغمضت] heard [وغمطت] 59.16
+  replace @119 [ظهري.] heard [طهري] 64.28
+  replace @121 [ويعصر] heard [وياسر] 65.78
+  replace @134 [قعدت] heard [قاعد] 73.82
+  replace @138 [أبي] heard [بي] 74.82
+  replace @148 [النيزك] heard [النيزق] 79.54
+  replace @151 [الأربعاء، الساعة] heard [الأربعة ساعة] 81.58
+  replace @174 [أدري] heard [دري] 93.32
+  replace @180 [العم بو حمد] heard [العنب حمت] 95.86
+  replace @190 [باجر.] heard [باتر] 99.96
+  replace @195 [ضرباتي] heard [ضربات] 102.14
+  replace @202 [باجر.] heard [باتر] 106.68
+  replace @207 [سطح] heard [بسطح] 111.02
+  replace @225 [أربع] heard [أربعة] 120.24
+  replace @250 [أربع] heard [أربعة] 134.04
+  replace @254 [حصى،] heard [حصة] 137.02
+  replace @276 [النيزك. النيزك] heard [النيزق النيزق] 147.04
+  replace @283 [جوا] heard [جوه] 150.86
+  replace @290 [المدينة] heard [لمدينة] 155.42
+  replace @293 [ينادون اسمي.] heard [ينادوا نسمي] 157.16
+  replace @296 [السوار: ثلاث وعشرين] heard [لسوار 23] 159.06
+  replace @300 [تسعة وخمسين] heard [59] 161.08
+  replace @303 [تسعة وخمسين] heard [59] 162.62
+  replace @317 [ركض] heard [ركب] 171.14
+== chunk 6: 118.3s, 205 ref words, 204 heard, match 0.83
+  replace @0 [الأربعاء] heard [الأربعة] 0.0
+  replace @16 [أبي] heard [بي] 8.18
+  replace @24 [تبيك] heard [تبك] 13.42
+  replace @28 [أبي] heard [بي] 16.38
+  replace @42 [ورا.] heard [وراء] 26.5
+  replace @44 [وحدة.] heard [واحدة] 27.82
+  replace @48 [وجهها] heard [وجهه] 29.86
+  replace @52 [ورا] heard [وراء] 32.04
+  replace @58 [العشا.] heard [العشاء] 34.68
+  replace @61 [جا] heard [جاء] 37.54
+  replace @66 [خمسمية] heard [خمسمائة] 40.36
+  replace @70 [عاد أبيك] heard [عدا بيك] 43.58
+  replace @73 [بيع] heard [بيعي] 44.28
+  replace @82 [جيبه، ومشى.] heard [جيبة ومشأ] 49.2
+  replace @90 [إنت] heard [انتي] 54.8
+  replace @112 [قعدت] heard [قعت] 67.52
+  replace @114 [وتذكرت] heard [وذكرت] 69.0
+  replace @117 [تذكرت] heard [ذكرت] 70.78
+  replace @126 [باجر!] heard [باتر] 76.44
+  replace @136 [ما ضاع.] heard [مضع] 81.7
+  replace @142 [خربان.] heard [خربع] 85.36
+  replace @169 [حست] heard [حسد] 98.66
+  replace @174 [بمخدته؟] heard [بمخدتها] 100.62
+  replace @190 [وجعه.] heard [وجعة] 109.42
+  replace @193 [زادوا الأيدي، صغرت] heard [زاده والأيدي صدرة] 110.84
+  replace @199 [ثلاث ونص] heard [ثلاثة ونصف] 114.56
+  replace @202 [ولبست نعالها بالمقلوب.] heard [ولبسة انعالها بالمجلوب] 116.22
+== chunk 7: 131.2s, 230 ref words, 232 heard, match 0.84
+  replace @24 [نور] heard [نورة] 11.74
+  replace @30 [أتكلم،] heard [تكلم] 13.86
+  replace @34 [بيديها] heard [بيدينها] 15.88
+  replace @44 [هذي] heard [هذه] 19.52
+  replace @47 [نصها] heard [منصها] 21.7
+  replace @58 [أفك أصابعها] heard [فكة صابعها] 29.64
+  replace @67 [العداد] heard [العدات] 33.2
+  replace @75 [يشوفه.] heard [اللي شوفه] 38.52
+  replace @84 [طردته] heard [طرته] 45.54
+  replace @97 [عن] heard [يعني] 50.6
+  replace @107 [ووراه العم بو حمد،] heard [ووراء العنب وحمد] 56.64
+  replace @115 [إبطه.] heard [إطة] 61.36
+  replace @119 [ومد يده،] heard [ومدي إيدة] 63.34
+  replace @122 [هالمرة الحساب] heard [هل مرة الإحساب] 64.84
+  replace @127 [بعدين] heard [بعدها] 68.56
+  replace @139 [وهالمرة] heard [وهل مرة] 74.5
+  replace @156 [ورا] heard [وراء] 84.9
+  replace @158 [بياع] heard [بيع] 85.56
+  replace @164 [وراعي] heard [ورعي] 90.7
+  replace @166 [وأستاذ] heard [واستاد] 91.78
+  replace @182 [تمد] heard [تميد] 102.5
+  replace @201 [نصيبه:] heard [نصيبة] 113.46
+  replace @205 [كم] heard [شن] 115.56
+  replace @210 [دووم.] heard [دوم] 120.24
+  replace @212 [تمايلنا] heard [تميلنا] 122.78
+  replace @214 [وحدة،] heard [واحدة] 123.58
+  replace @216 [الباص لما] heard [الباصلة ما] 124.78
+  replace @228 [منو] heard [مينو] 129.96
+== chunk 8: 92.1s, 165 ref words, 158 heard, match 0.80
+  replace @7 [وحدة،] heard [واحدة] 3.88
+  replace @14 [والعم من] heard [والعمين] 6.56
+  replace @20 [حسيت] heard [حستي] 9.6
+  replace @27 [تصبحون] heard [تطبعون] 12.62
+  replace @30 [وقفت لين خلصوا.] heard [وقف لنخلصوا] 13.38
+  replace @46 [تذكرت] heard [ذكرت] 24.72
+  replace @50 [غمضت] heard [غمط] 26.74
+  replace @56 [أحد داس] heard [أحداس] 33.16
+  replace @60 [كوع في بطني.] heard [كعثبطني] 34.78
+  replace @70 [في ضلوعي.] heard [فضلوعي] 44.34
+  replace @89 [أعرف] heard [عرف] 53.88
+  replace @102 [انعطى،] heard [نعطه] 59.84
+  replace @105 [وحضن أمي] heard [وحض نمي] 61.38
+  replace @110 [فاكره] heard [فاكرة] 64.7
+  replace @123 [وقعدت] heard [وقعت] 71.88
+  replace @126 [والسوار] heard [والصور] 74.04
+  replace @136 [لين هنا،] heard [لني هني] 79.28
+  replace @141 [تحسه باجر.] heard [تحسها باتشر] 81.44
+  replace @146 [وقول] heard [وقل] 84.34
+  replace @155 [باجر؟] heard [باتشر] 87.48
+  replace @157 [تذكر:] heard [الذكر] 88.86

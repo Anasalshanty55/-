@@ -1,0 +1,4 @@
+audio/
+out/
+gen.log
+__pycache__/
