@@ -3,7 +3,7 @@ import json, subprocess, sys, numpy as np
 D = __file__.rsplit('/', 1)[0] if '/' in __file__ else '.'
 LN = json.load(open(f'{D}/tl.json'))['lines']
 w, h = 240, 135
-p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', sys.argv[1] if len(sys.argv) > 1 else f'{D}/out/preview.mp4', '-vf', f'scale={w}:{h}', '-pix_fmt', 'gray', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE)
+p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', sys.argv[1] if len(sys.argv) > 1 else f'{D}/out/preview.mp4', '-vf', f'fps=30,scale={w}:{h}', '-pix_fmt', 'gray', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE)
 prev, diff, big = None, [], []
 while len(b := p.stdout.read(w * h)) == w * h:
     a = np.frombuffer(b, np.uint8).astype(np.int16).reshape(h, w)

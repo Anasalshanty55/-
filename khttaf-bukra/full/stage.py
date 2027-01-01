@@ -1,5 +1,6 @@
 # shared staging for levels 3-10: actors in one line, doors, glows, chains of clasped hands, crowds, the meteor
 from shots import *
+from props import art, stand, hole, booth, warp
 
 def S(name, t, d, a, b, **kw):
     return scene(name, *push(t, d, a, b), t=t, **kw)
@@ -54,13 +55,19 @@ def glow(f, C, x, y, r, col, a=.6):  # soft coloured light (BGR)
 def rect(f, C, x0, y0, x1, y1, col, ew=7, edge=(20, 14, 40)):
     poly(f, C, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], col, edge, ew)
 
-def door(f, C, x, g, w=330, h=760, open_=0.0, col=(70, 120, 185), inside=(40, 30, 35)):
-    rect(f, C, x - w / 2 - 22, g - h - 22, x + w / 2 + 22, g, (45, 80, 130))
-    rect(f, C, x - w / 2, g - h, x + w / 2, g, inside, 4)
-    e = x - w / 2 + w * (1 - .82 * open_)  # the leaf swings on its left hinge
-    sk = 55 * open_
-    poly(f, C, [(x - w / 2, g - h), (e, g - h + sk), (e, g - sk), (x - w / 2, g)], col, ew=7)
-    disc(f, C, e - 40 * (1 - open_ * .7), g - h * .47, 16, (80, 210, 250), ew=4)
+def door(f, C, x, g, w=330, h=760, open_=0.0, col=None, inside=(40, 30, 35), mid=None):
+    fr, lf = art('frame'), art('leaf'); a, b, c, _ = hole('frame')
+    FW, FH = w * 1.4, h * 1.1
+    L, R, T = x + (a - .5) * FW, x + (c - .5) * FW, g - FH * (1 - b)
+    shadow(f, C, x, g - 3, FW * .5, .35)
+    rect(f, C, L - 6, T, R + 6, g, inside, 0)
+    if mid: mid()
+    L, R, T = L - 8, R + 8, T - 12
+    e = L + (R - L) * (1 - .82 * open_); sk = 55 * open_  # the leaf swings on its left hinge
+    dst = [(C @ (px, py, 1))[:2] for px, py in ((L, T), (e, T + sk), (e, g - sk), (L, g))]
+    H_, W_ = lf.shape[:2]
+    warp(f, lf, [(3, 3), (W_ - 3, 3), (W_ - 3, H_ - 3), (3, H_ - 3)], dst)
+    blit(f, C @ M(x, g, fr.shape[1] / 2, fr.shape[0] - 3, 0, FW / fr.shape[1], FH / fr.shape[0]), fr)
 
 def sheet_sprite(name, n=0, keyf=None):
     return sheetimg(name, n)
@@ -78,13 +85,18 @@ def still_alive(f, C, img, x, g, h, t, sway=1.0, alpha=1.0):  # a drawn group th
 def crowd(f, C, t, g, h, x=960, which='crowd_row_a', phase=0.0, shade=1.0, wave=0.0, flip=False):
     img = sheetimg(which, 0)
     if shade < 1: img = img * np.float32((shade, shade, shade, 1))
-    k = h / img.shape[0]; w = img.shape[1] * k
-    # shortcut: a whole row bobs as one sprite; per-person motion comes from the animated actors in front
+    k = h / img.shape[0]; w = int(img.shape[1] * k); hh = int(h)
+    small = cv2.copyMakeBorder(cv2.resize(img, (w, hh), interpolation=cv2.INTER_AREA), 24, 24, 0, 0, cv2.BORDER_CONSTANT)
+    xx, yy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(hh + 48, dtype=np.float32))
     for i in range(-2, 3):
         cx = x + i * w * .98
         if cx + w / 2 < -100 or cx - w / 2 > W + 100: continue
-        bob = 7 * math.sin(t * 2.7 + phase + i) - 30 * max(0, math.sin(math.pi * clamp((wave - (cx / W) * .5) * 2)))
-        blit(f, C @ M(cx, g + bob, img.shape[1] / 2, img.shape[0], .7 * math.sin(t * 1.9 + i + phase), -k if (flip ^ (i % 2 == 0)) else k, k), img)
+        r = np.random.default_rng(int(phase * 10) * 31 + i + 7)  # ten people: own speed, phase and height
+        amp, sp, ph = r.uniform(.015, .04, 10) * h, r.uniform(1.8, 4.2, 10), r.uniform(0, TAU, 10)
+        dy = np.interp(np.arange(w), (np.arange(10) + .5) * w / 10, amp * np.sin(t * sp + ph)).astype(np.float32)
+        row = cv2.remap(small, xx, yy - np.clip(dy, -22, 22)[None, :], cv2.INTER_LINEAR)
+        hop = -30 * max(0, math.sin(math.pi * clamp((wave - (cx / W) * .5) * 2)))
+        blit(f, C @ M(cx, g + hop, w / 2, hh + 24, 0, -1 if (flip ^ (i % 2 == 0)) else 1, 1), row)
 
 def chain(f, C, t, members, g=1010, wave=None, band_on=0):
     """members = [(name, x, s, facekeys)] left to right; neighbours really hold hands."""
@@ -159,6 +171,16 @@ def screen(f, C, t, x, y, w, i, face_i):  # a lit window with a television and a
         rect(f, C, xx, y + h * .37, xx + 16, y + h * .43, (245, 245, 245), 0)
 
 def paper(f, C, x, y, w, h, col=(244, 250, 252), tilt=0.0):
+    _sheet(f, C, x, y, w, h, col, tilt)
+    if min(w, h) < 20: return
+    A = C @ M(x, y, 0, 0, tilt)
+    step = max(14, h / 11)
+    for k in range(1, int(h / step)):
+        yy = -h / 2 + k * step
+        cv2.line(f, *[tuple(int(v) for v in (A @ (xx, yy, 1))[:2]) for xx in (-w * .46, w * .46)], (225, 205, 180), max(1, int(3 * C[0, 0])), cv2.LINE_AA)
+    cv2.line(f, *[tuple(int(v) for v in (A @ (w * .38, yy, 1))[:2]) for yy in (-h * .47, h * .47)], (140, 140, 235), max(1, int(3 * C[0, 0])), cv2.LINE_AA)
+
+def _sheet(f, C, x, y, w, h, col=(244, 250, 252), tilt=0.0):
     a = math.radians(tilt); c, s = math.cos(a), math.sin(a)
     poly(f, C, [(x + dx * c - dy * s, y + dx * s + dy * c) for dx, dy in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))], col, ew=6)
 

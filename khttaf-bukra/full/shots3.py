@@ -69,11 +69,10 @@ def a(t, d):
     grade(f, .35, (.65, .7, 1.15))
     crayon(f, C, [(250, 520), (960, 590), (1700, 520)], (60, 70, 90), 1, 7)
     for i, x in enumerate((430, 640, 1330, 1550)):
-        sw = 10 * math.sin(t * 5 + i)
-        poly(f, C, [(x - 60, 545 + i % 2 * 20), (x + 60, 545 + i % 2 * 20), (x + 70 + sw, 720), (x - 70 + sw, 720)], [(240, 220, 150), (150, 150, 240), (170, 230, 170), (240, 240, 245)][i])
+        prop(f, C, art(('shirt', 'trousers', 'dress', 'towel')[i]), x, 545 + i % 2 * 20, 240, 5 * math.sin(t * 5 + i), ay=.06)
     scrub = math.sin(t * 10)
     q = who(f, C, t, 'granny', 960, 1060, .66, ((0, 'calm'), (2.6, 'worried')), lean=8, pre=lambda q: (reach_to(q, 'granny', 0, 930 + 30 * scrub, 870, 1), reach_to(q, 'granny', 1, 1010 + 30 * scrub, 870, 1)))
-    rect(f, C, 820, 890, 1100, 990, (200, 150, 90))
+    stand(f, C, 'basin', 965, 1040, 330, 220)
     for i in range(12):
         u = (t * .8 + i / 12) % 1
         disc(f, C, 850 + i * 21 + 14 * math.sin(u * 9), 880 - 260 * u, 12 + i % 3 * 5, (250, 245, 240), .7 * (1 - u), ew=3)
@@ -486,9 +485,9 @@ def window_(f, C, x, y, w, h):
 @shot(181)
 def a(t, d):
     f, C = S('street', t, d, (700, 620, 1.35), (900, 640, 1.5), tint=(.85, .72, .7))
-    rect(f, C, 160, 170, 560, 520, (40, 30, 35))
-    kh(f, C, t, 360, 640, .42, 'kh_q', shadow=False, legs=False, mouth='flat', lx=22, ly=18, slant=20)
-    rect(f, C, 140, 520, 580, 560, (60, 110, 165))
+    rect(f, C, 200, 300, 520, 560, (40, 30, 35), 0)
+    kh(f, C, t, 360, 690, .42, 'kh_q', shadow=False, legs=False, mouth='flat', lx=22, ly=18, slant=20)
+    booth(f, C, 200, 315, 520)
     jump = abs(math.sin(t * 5)) if t < 2.6 else 0
     q = who(f, C, t, 'salem', 1000, 1040, .68, 'happy', face=-1, lift=60 * jump, head=-10, pre=lambda q: reach_to(q, 'salem', 0, 860, 640 + 20 * math.sin(t * 9), E(t, .2, .6)))
     h = world(skeleton('salem', q), 'H0')
@@ -501,13 +500,13 @@ def a(t, d):
 def a(t, d):
     f, C = S('street', t, d, (360, 420, 2.4), (360, 410, 2.6), blur=5, tint=(.75, .62, .62))
     A = cam(960, 540, 1)
-    rect(f, A, 520, 150, 1400, 950, (40, 30, 35))
+    rect(f, A, 480, 210, 1440, 900, (40, 30, 35), 0)
     turn = E(t, 2.2, 3.2)
     q = K(960 + 60 * turn, 1330, 1.05, 'kh_q', shadow=False, legs=False, mouth='o' if int(t * 7) % 2 and t < 2 else 'flat', mo=2, slant=int(-40 * (1 - turn)), lx=int(lerp(20, -30, turn)), head=lerp(-3, 9, turn))
     put(f, A, 'khttaf', t, q, .2)
-    rect(f, A, 500, 940, 1420, 1000, (60, 110, 165))
     sx = E(t, 2.8, 3.8) * 520
-    rect(f, A, 500, 150, 500 + sx, 940, (50, 90, 140))
+    if sx > 2: warp(f, art('leaf'), [(3, 3), (238, 3), (238, 441), (3, 441)], [(480, 210), (480 + sx * 1.85, 210), (480 + sx * 1.85, 900), (480, 900)])
+    booth(f, A, 490, 225, 1430)
     shout(f, t - .3, 'ما عاد أبيك صديقي', 960, 130, 100, (255, 150, 130), (100, 30, 30))
     return f
 
@@ -680,8 +679,8 @@ def sketch_page(t, d, title):
 @shot(194)
 def a(t, d):
     f, A = sketch_page(t, d, '')
-    stick(f, A, 700, 400, 1.6, (40, 30, 40), t / 1.2)
-    stick(f, A, 1180, 400, 1.6, (60, 60, 220), t / 1.2 - .4)
+    stick(f, A, 700, 400, 1.6, (40, 30, 40), (t / 1.2 + .45))
+    stick(f, A, 1180, 400, 1.6, (60, 60, 220), (t / 1.2 + .45) - .4)
     crayon(f, A, [(796, 528), (1084, 528)], (40, 30, 40), t - .8, 10)
     crayon(f, A, [(840, 330), (940, 250), (1040, 330), (940, 390), (840, 330)], (60, 190, 250), t - 1.2, 14)
     write(f, t - 2.0, 'المخدة ÷ ٢', 940, 870, 110, paper=False, fill=(40, 30, 90))
@@ -692,7 +691,7 @@ def a(t, d):
     f, A = sketch_page(t, d, '')
     u = E(t, .2, .8)
     for i, x in enumerate((640, 1280)):
-        stick(f, A, x, 420, 1.5, (60, 60, 220) if i else (40, 30, 40), t / 1.0 - i * .3)
+        stick(f, A, x, 420, 1.5, (60, 60, 220) if i else (40, 30, 40), (t / 1.0 + .45) - i * .3)
         s = 60 * EASE['back'](clamp((t - .9 - i * .2) / .4))
         prop(f, A, 'pillow', x, 300 + 8 * math.sin(t * 8 + i), s * 2.4 + 1, -10 + 20 * i)
     crayon(f, A, [(730, 540), (1190, 540)], (40, 30, 40), t - .6, 10)
@@ -703,7 +702,7 @@ def a(t, d):
 def a(t, d):
     f, A = sketch_page(t, d, '')
     for i, x in enumerate((520, 960, 1400)):
-        stick(f, A, x, 420, 1.35, ((40, 30, 40), (60, 60, 220), (40, 160, 60))[i], t / 1.2 - i * .3)
+        stick(f, A, x, 420, 1.35, ((40, 30, 40), (60, 60, 220), (40, 160, 60))[i], (t / 1.2 + .45) - i * .3)
     for x in (600, 1040): crayon(f, A, [(x, 528), (x + 280, 528)], (40, 30, 40), t - 1.0, 10)
     prop(f, A, 'piano', 960, 290, 130 * E(t, .2, .7, 'back') + 1, 3 * math.sin(t * 6))
     write(f, t - 2.4, 'الدكان ÷ ٣', 960, 870, 110, paper=False, fill=(40, 30, 90))

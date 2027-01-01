@@ -148,19 +148,10 @@ def a(t, d):
 
 @shot(209)
 def a(t, d):
-    f, C = high(t, d, (960, 600, 1.6), (960, 620, 1.8), blur=12)
-    A = cam(960, 540, 1 + .05 * t / d)
-    glow(f, A, 960, 620, 480, (150, 220, 255), .25)
-    hands_big(f, A, t, 650, 1.05)
-    # one finger lifts, then snaps back: three tries
-    for i in range(3):
-        u = t - .4 - i * 1.15
-        if 0 <= u < 1.0:
-            lift = math.sin(math.pi * clamp(u / .8)) ** 2
-            x = 880 + i * 80
-            crayon(f, A, [(x, 600), (x - 20 * lift, 540 - 110 * lift)], (20, 14, 40), 1, 46)
-            crayon(f, A, [(x, 600), (x - 20 * lift, 540 - 110 * lift)], (45, 35, 40), 1, 34)
-            if u > .8: ring(f, x, 590, (u - .8) * 4, 120, (255, 255, 255))
+    f, C = high(t, d, (945, 720, 1.5), (945, 725, 1.7), blur=5)
+    try_ = max(bump(t, .4 + i * 1.15, 1.2 + i * 1.15) for i in range(3))  # three pulls, each snaps back
+    chain(f, C, t, [('nora', 760, .84, ((0, 'calm'),)), ('khttaf', 1130, .7, dict(mouth='o' if try_ > .5 else 'flat', mo=3, eye='shut' if try_ > .5 else 'open', lean=15 * try_, slant=25, ly=14))], 1030, None, 0)
+    glow(f, C, 945, 780, 120, (255, 230, 60), .25 + .3 * try_)
     for i, s in enumerate(('واحد...', 'اثنين...', 'رجع!')):
         tag(f, t - .5 - i * 1.15, s, 420 + i * 540, 220, (150, 240, 180), 84)
     return f
@@ -544,8 +535,14 @@ def a(t, d):
     shout(f, t - .3, 'هجوم أحضان!', 960, 200, 120)
     return f
 
+@functools.lru_cache(maxsize=None)
+def faded_hug():
+    img = sheetimg('hug_group', 0).copy(); n = int(img.shape[0] * .2)
+    img[-n:] *= np.linspace(1, 0, n, dtype=np.float32)[:, None, None] ** .8  # premultiplied: all four channels
+    return img
+
 def group_art(f, C, t, h=640, y=1030, squeeze=0.0, alpha=1.0):
-    img = sheetimg('hug_group', 0)
+    img = faded_hug()
     k = h / img.shape[0]
     shadow(f, C, 960, y - 5, img.shape[1] * k * .45, .4)
     blit(f, C @ M(960, y, img.shape[1] / 2, img.shape[0], .8 * math.sin(t * 1.5), k * (1 - .02 * squeeze), k * (1 + .015 * math.sin(t * 2.6) + .01 * squeeze)), img, alpha)

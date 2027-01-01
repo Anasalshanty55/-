@@ -379,7 +379,7 @@ def actor(f, C, name, q, only_hand=None):
     T = []
     for img, A, tag in layers:
         if tag == 'head' and only_hand is None:
-            layout.head(bbox(img, C @ G @ A, 0))
+            layout.head(bbox(img, C @ G @ A, 0), -.04 if name.startswith('kh') else .08)
         if isinstance(img, str) and img == 'band':
             E, W = A
             P0, P1 = (C @ G @ (*(E + (W - E) * .66), 1))[:2], (C @ G @ (*(E + (W - E) * .9), 1))[:2]

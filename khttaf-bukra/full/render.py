@@ -19,9 +19,9 @@ def frame_at(i, t):  # line i, t seconds into it
         f = opening(LINES[i]['t'] + t)
     else:
         f = SHOTS[i](t, d)
-        # every cut: a short whip between places, otherwise a straight cut
-        if t < .12 and i in SHOTS: f = whip(f, 1 - t / .12, 1)
-        if d - t < .10: f = whip(f, 1 - (d - t) / .10, -1)
+        # a short whip on one cut in three, the rest are straight cuts
+        if i % 3 == 0 and t < .12 and i in SHOTS: f = whip(f, 1 - t / .12, 1)
+        if (i + 1) % 3 == 0 and d - t < .10: f = whip(f, 1 - (d - t) / .10, -1)
     return np.clip(f, 0, 255).astype(np.uint8)
 
 def frame(n):
@@ -65,6 +65,37 @@ def layout_pass(lines):
     for k, v in sorted(bad.items(), key=lambda kv: -kv[1]):
         print('  ', v, k)
 
+FN = f'{D}/out/final'  # full quality: 10 s chunks at 1920x1080 60 fps, resumable
+
+def final_chunk(k):
+    cv2.setNumThreads(1)
+    out = f'{FN}/{k:03d}.mp4'
+    if os.path.exists(out): return k
+    total = int(TL['dur'] * 60)
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1920x1080', '-r', '60', '-i', '-',
+                          '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium', '-crf', '20', '-maxrate', '2900k', '-bufsize', '4000k',
+                          '-x264-params', 'aq-mode=3', '-g', '120', '-threads', '1', '-pix_fmt', 'yuv420p', out + '.part.mp4'], stdin=subprocess.PIPE)
+    for n in range(k * 600, min((k + 1) * 600, total)):
+        p.stdin.write(frame(n).tobytes())
+    p.stdin.close()
+    assert p.wait() == 0
+    os.replace(out + '.part.mp4', out)
+    print('chunk', k, flush=True)
+    return k
+
+def final():
+    os.makedirs(FN, exist_ok=True)
+    n = (int(TL['dur'] * 60) + 599) // 600
+    with Pool(4) as p:
+        p.map(final_chunk, range(n), chunksize=1)
+    with open(f'{FN}/list.txt', 'w') as f:
+        f.writelines(f"file '{FN}/{k:03d}.mp4'\n" for k in range(n))
+    out = f'{D}/out/khttaf_bukra_1080p60.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{FN}/list.txt', '-i', f'{D}/audio/mix.wav',
+                    '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'afade=t=out:st=954.2:d=0.6', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+                    '-movflags', '+faststart', '-shortest', out], check=True)
+    print('done', out)
+
 PV, STEP = f'{D}/out/pv', 600  # preview chunks: 20 s at 30 fps; a finished chunk is never rendered again
 
 def pv_chunk(k):
@@ -95,6 +126,8 @@ def preview():
 if __name__ == '__main__':
     if sys.argv[1] == 'layout':
         layout_pass([i for i in range(len(LINES)) if not sys.argv[2:] or LINES[i]['lv'] in map(int, sys.argv[2:])])
+    if sys.argv[1] == 'final':
+        final()
     if sys.argv[1] == 'preview':
         preview()
     if sys.argv[1] == 'stills':

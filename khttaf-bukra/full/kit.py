@@ -10,7 +10,14 @@ import engine
 
 def load_bg(name):
     p = f'{D}/gen/{name}.png' if name.startswith('bg_') else f'{D}/../gen/{name}.png'
-    return cv2.resize(cv2.imread(p), (W, H), interpolation=cv2.INTER_LANCZOS4)
+    im = cv2.resize(cv2.imread(p), (W, H), interpolation=cv2.INTER_LANCZOS4)
+    if name == 'bg_square':  # its wooden board is never shown empty
+        x0, y0, x1, y1 = 1165, 248, 1752, 470
+        art_ = cv2.imread(f'{D}/gen/bg_city_top.png'); h, w = art_.shape[:2]
+        ch = int(w * (y1 - y0) / (x1 - x0)); top = int((h - ch) * .4)
+        im[y0:y1, x0:x1] = cv2.resize(art_[top:top + ch], (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
+        cv2.rectangle(im, (x0, y0), (x1, y1), (20, 40, 70), 7, cv2.LINE_AA)
+    return im
 
 @functools.lru_cache(maxsize=24)
 def plate(name, blur=0):
@@ -224,7 +231,7 @@ def write(f, t, label, x, y, size=100, fill=(60, 40, 30), dur=.9, deg=-2, paper=
         for yy in range(30, h + 30, 34): cv2.line(a, (14, yy), (w + 76, yy), (215, 200, 170, 255), 3)
         cv2.rectangle(a, (3, 3), (w + 86, h + 36), (60, 50, 70, 255), 5)
         place(f, prem(a), x, y, kf(t, (0, .6), (.25, 1.0, 'back')), deg, min(1, t / .1))
-    u = io(span(t, .15, .15 + dur))
+    u = .22 + .78 * io(span(t, 0, dur))
     m = np.clip((np.arange(w) - (1 - u) * (w + 40) + 40) / 40, 0, 1)[None, :, None].astype(np.float32)
     place(f, tx * m, x, y, 1.0, deg)
     if 0 < u < 1:
@@ -324,4 +331,7 @@ def lying(f, C, i, x, g, k, t, eye='shut', mouth='flat', deg=0.0):
     p = A @ (hx, hy, 1); R *= np.linalg.norm(A[:2, 0])
     layout.head((p[0] - R, p[1] - R, p[0] + R, p[1] + R))
     shadow(f, C, x, g + 2, img.shape[1] * k * .42, .35)
+    under = cv2.GaussianBlur(img, (0, 0), 9)  # the body's own shape, just below it: it rests on something
+    under[..., :3] = 0
+    blit(f, C @ M(x, g + 20 * k, img.shape[1] / 2, img.shape[0] - 4, deg, k), under, .42)
     blit(f, C @ M(x, g, img.shape[1] / 2, img.shape[0] - 4, deg, k, k * (1 + .016 * math.sin(t * 2.6))), img)

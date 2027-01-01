@@ -51,7 +51,7 @@ def a(t, d):
     for i, bit in enumerate(piano_bits()[:9]):
         vx, vy = r.uniform(-700, 700), r.uniform(-800, -100)
         prop(f, C, 'tank', 960 + vx * t, 340 + vy * t + 900 * t * t, r.uniform(90, 170), r.uniform(-400, 400) * t) if False else None
-        poly(f, C, [(960 + vx * t + 60 * math.cos(a + t * 6 + i), 330 + vy * t + 900 * t * t + 45 * math.sin(a + t * 6 + i)) for a in (0, 1.9, 3.9)], (150, 160, 170))
+        stand(f, C, ('brick', 'stone', 'slab')[i % 3], 960 + vx * t, 360 + vy * t + 900 * t * t, 110, deg=t * 340 + i * 40, ground=False)
     for i in range(70):
         vx, vy = r.uniform(-900, 900), r.uniform(-900, 100)
         disc(f, C, 960 + vx * t, 380 + vy * t + 1200 * t * t, r.uniform(7, 18), (245, 200, 120), ew=0)
@@ -186,7 +186,7 @@ def a(t, d):
 def a(t, d):
     f, C = S('street', t, d, (820, 560, 1.25), (960, 560, 1.42))
     rect(f, C, 640, 130, 1300, 760, (215, 232, 240), 12)
-    u = E(t, .1, 1.5)
+    u = .3 + .7 * E(t, .1, 1.5)
     crayon(f, C, circle_pts(970, 330, 130), (30, 20, 30), u, 22)
     for x in (925, 1015): disc(f, C, x, 320, 30 * E(t, 1.3, 1.6, 'back'), (255, 255, 255), ew=5)
     crayon(f, C, [(880, 480), (800, 720), (1140, 720), (1060, 480), (880, 480)], (150, 90, 40), E(t, .9, 2.0), 22)
@@ -201,10 +201,9 @@ def a(t, d):
 @shot(76)
 def a(t, d):
     f, C = S('street', t, d, (700, 420, 1.3), (900, 620, 1.15))
-    rect(f, C, 180, 520, 760, 570, (60, 125, 190))
-    m = who(f, C, t, 'scarfmom', 420, 600, .42, 'happy', shadow=False, legs=False, pre=lambda q: arms(q, 40, 20, 125 + 20 * math.sin(t * 7), 40))
-    for x in range(200, 760, 70): rect(f, C, x, 565, x + 18, 700, (45, 95, 150), 4)
-    rect(f, C, 1000, 790, 1760, 900, (120, 160, 190))
+    m = who(f, C, t, 'scarfmom', 420, 700, .42, 'happy', shadow=False, legs=False, pre=lambda q: arms(q, 40, 20, 125 + 20 * math.sin(t * 7), 40))
+    booth(f, C, 255, 345, 590)
+    stand(f, C, 'bench', 1380, 1040, 780, 260)
     x = lerp(1150, 1600, E(t, .3, d, 'lin'))
     who(f, C, t, 'boy', x, 795, .52, 'happy', pre=lambda q: arms(q, 95 + 12 * math.sin(t * 5), 5, 95 - 12 * math.sin(t * 5), 5))
     q = kh(f, C, t, 900, 1040, .6, 'kh_q', face=-1, eye='happy', mouth='smile', a1=(140, 20 + 30 * math.sin(t * 8)))
@@ -253,15 +252,12 @@ def a(t, d):
 def a(t, d):
     f, C = S('bg_grocer', t, d, (900, 520, 1.25), (960, 500, 1.55), blur=1)
     u = E(t, .2, 1.0, 'back')
-    rect(f, C, 820, 200, 1160, 590, (40, 110, 180), 10)
-    rect(f, C, 850, 230, 1130, 470, (220, 200, 160), 4)
-    disc(f, C, 990, 340, 90 * u, (25, 18, 25), ew=0)
-    for dx in (-32, 32): disc(f, C, 990 + dx, 328, 20 * u, (255, 255, 255), ew=0)
-    write(f, t - 1.3, 'زبون على باجر', 990, 530, 54, paper=False, fill=(250, 250, 255))
+    if u > 0: prop(f, C, art('portrait'), 990, 330, 430 * u + 1, 2 * math.sin(t * 2))
     b = who(f, C, t, 'buhamad', 560, 1060, .74, ((0, 'calm'), (1.6, 'happy')), pre=lambda q: reach_to(q, 'buhamad', 1, 830, 560 + 14 * math.sin(t * 10) * bump(t, .3, 2), E(t, .2, .9)))
     poly(f, C, [(1190, 620), (1330, 620), (1290, 690), (1230, 690)], (60, 200, 230))
     crayon(f, C, [(1260, 620), (1260, 540 + 10 * math.sin(t * 3))], (60, 60, 70), 1, 10)
     kh(f, C, t, 1520, 1040, .64, 'kh_q', face=-1, mouth='smile', eye='happy' if t > 2 else 'open', lx=20, ly=-16)
+    tag(f, t - 1.3, 'زبون على باجر', 990, 640, (100, 220, 255), 64)
     return f
 
 @shot(80)
@@ -315,7 +311,7 @@ def a(t, d):
 @shot(83)
 def a(t, d):
     f, C = S('street', t, d, (960, 660, 1.3), (1050, 640, 1.3), tint=NIGHT2)
-    rect(f, C, 420, 850, 760, 990, (60, 120, 190))
+    stand(f, C, 'crate', 590, 1000, 340, 250)
     up = E(t, 2.1, 2.5, 'back')
     if t < 2.4:
         q = K(590, lerp(1090, 1010, up), .68, 'kh_q', mouth='flat' if t < 1.9 else 'o', mo=5, head=8 * (1 - up), eye='shut' if 1.0 < t < 1.6 else 'open', shadow=False)
@@ -333,10 +329,10 @@ def a(t, d):
 def a(t, d):
     f, C = S('bg_construction', t, d, (960, 500, 1.35), (960, 620, 1.15), tint=(.75, .7, .9))
     r = np.random.default_rng(9)
-    for i in range(26):
-        x = 960 + r.uniform(-420, 420); y = 1000 - r.uniform(0, 260) * (1 - abs(x - 960) / 500)
-        ((prop(f, C, 'wball', x, y, r.uniform(80, 170), r.uniform(-40, 40))) if i % 7 == 0 else
-         poly(f, C, [(x - r.uniform(30, 110), y + 30), (x + r.uniform(-20, 50), y - r.uniform(30, 90)), (x + r.uniform(40, 110), y + 30)], [(110, 120, 135), (60, 110, 190), (140, 150, 160)][i % 3]))
+    stand(f, C, 'rubble', 960, 1075, 1000, 330)
+    for i in range(12):
+        x = 960 + r.uniform(-640, 640); stand(f, C, ('brick', 'stone', 'slab')[i % 3], x, r.uniform(1010, 1075), r.uniform(80, 150), deg=r.uniform(-20, 20), ground=False)
+    for i in range(3): prop(f, C, 'wball', 730 + 260 * i, 900 + 60 * (i % 2), 130, 25 * i - 20)
     prop(f, C, 'bell', 1230, 830, 160, 30)
     u = E(t, .2, .8, 'back')
     q = kh(f, C, t, 960, 800, .6, eye='happy' if t > 1.9 else 'open', slant=30 if t < 1.9 else 0, mouth='smile', a0=(lerp(20, 45, u), lerp(8, 100, u)), a1=(lerp(20, 45, u), lerp(8, 100, u)), head=-7)
@@ -450,6 +446,7 @@ def a(t, d):
 def a(t, d):
     f, C = S('bg_bedroom', t, d, (760, 660, 1.5), (800, 640, 1.68), tint=(.5, .42, .42))
     glow(f, C, 1150, 500, 520, (90, 170, 255), .25)
+    stand(f, C, 'mattress', 420, 920, 640, 230)
     lying(f, C, 0, 420, 830, .62, t, 'open' if t < 3.4 else 'shut', 'o' if int(t * 5) % 2 and t < 2.6 else 'flat')
     sleep = E(t, 2.4, 3.8)
     chair(f, C, 1150, 960)
@@ -502,8 +499,6 @@ def a(t, d):
     img = kh_head('khttaf', 'open' if (t % 2) > .15 else 'blink', 14, 0, int(18 * math.sin(t * 2.6)), 0, 'flat', 0)
     top = 760 - (260 + 460 * g) * .52
     blit(f, C @ M(960, top + 70 - 40 * peek, img.shape[1] / 2, img.shape[0] * .6, 4 * math.sin(t * 2), .85), img, E(t, .9, 1.1))
-    for dx in (-300, 300):
-        prop(f, C, hands()['grip'], 960 + dx * g, 760, 150 * peek + 1, 24 * (1 if dx < 0 else -1))
     return f
 
 @shot(96)
@@ -520,7 +515,7 @@ def a(t, d):
 def fridge_drawing(f, C, t):
     paper(f, C, 960, 520, 620, 640, tilt=-2)
     for x in (700, 1220): disc(f, C, x, 225, 18, (60, 60, 220), ew=3)
-    u = t / 2.0
+    u = t / 2.0 + .35
     crayon(f, C, circle_pts(830, 430, 90), (40, 30, 40), u * 1.6, 12)
     crayon(f, C, [(830, 520), (830, 680), (780, 780), (830, 680), (880, 780), (830, 590), (740, 640), (830, 590), (960, 630)], (40, 30, 40), u - .2, 11)
     crayon(f, C, circle_pts(1100, 500, 68), (60, 130, 240), u - .5, 10)
@@ -615,8 +610,6 @@ def a(t, d):
         u = t - hit
         prop(f, C, 'palm', 980 - 200 * E(u, 0, .3), 700 + 40 * E(u, 0, .3), 700, -118 + 25 * E(u, .4, 1.4), 1 - E(u, .5, 1.4), ay=1.0)
         lying(f, C, 0, 960 + 60 * E(u, 0, .4), 1010, .72, t, 'open' if u > .8 else 'shut', 'o' if u < 2 else 'flat')
-        reach = E(t, 2.2, 3.2)
-        prop(f, C, hands()['open'], lerp(1180, 1380, reach), lerp(930, 860, reach) + 14 * math.sin(t * 5) * reach, 130, -75)
     jolt(f, C, t, hit, 960, 760)
     shout(f, t - hit, 'طاخ!', 960, 250, 180, (255, 255, 255))
     return f
@@ -718,13 +711,11 @@ def a(t, d):
     return f
 
 def peek_door(f, C, t, x, open_, fc, w=330):
-    rect(f, C, x - w / 2 - 22, 218, x + w / 2 + 22, 1000, (45, 80, 130)); rect(f, C, x - w / 2, 240, x + w / 2, 1000, (45, 35, 45), 4)
-    gap = 150 * open_
-    if open_ > 0:
-        q = K(x + w / 2 - gap * .5 + 30, 1010, .82, shadow=False); q.update(face(t, *fc)); arms(q, 14, 6)
-        put(f, C, 'nora', t, q, 2.0)
-    rect(f, C, x - w / 2, 240, x + w / 2 - gap, 1000, (70, 120, 185), 7)
-    disc(f, C, x + w / 2 - gap - 40, 640, 16, (80, 210, 250), ew=4)
+    def nora():
+        if open_ > 0:
+            q = K(x + 70 - 40 * open_, 1010, .82, shadow=False); q.update(face(t, *fc)); arms(q, 14, 6)
+            put(f, C, 'nora', t, q, 2.0)
+    door(f, C, x, 1000, w, 760, open_ * .85, inside=(45, 35, 45), mid=nora)
 
 @shot(110)
 def a(t, d):
@@ -761,11 +752,10 @@ def hands_close(f, C, t, y=620, squeeze=0.0, k=1.0):  # the drawn clasp, close u
 
 @shot(112)
 def a(t, d):
-    f, C = hall(t, d, (960, 600, 1.6), (960, 620, 1.9), blur=12)
-    A = cam(960, 540, 1 + .1 * t / d)
-    glow(f, A, 960, 620, 520, (150, 220, 255), .3)
-    hands_close(f, A, t, 660, bump(t, .1, .7), .9)
-    glow(f, A, 760, 640, 140 + 30 * math.sin(t * 9), (255, 230, 60), .55)
+    f, C = hall(t, d, (945, 680, 1.45), (945, 690, 1.6), blur=5)
+    sq = bump(t, .1, .7)
+    chain(f, C, t, [('nora', 760, .84, ((0, 'worried'),)), ('khttaf', 1130, .7, dict(mouth='flat', slant=20, ly=20, lx=-22, head=-7 - 3 * sq))], 1030, None, 0)
+    glow(f, C, 945, 780, 130 + 30 * math.sin(t * 9), (255, 230, 60), .3)
     v = '00:00:03' if t < d - 2.4 else '00:00:02' if t < d - 1.5 else '00:00:01' if t < d - .5 else '00:00:00'
     clock_panel(f, t, v, 960, 210, 1.35, True)
     return f
@@ -855,7 +845,7 @@ def a(t, d):
     f, C = hall(t, d, (900, 660, 1.5), (900, 640, 1.6), blur=8, )
     A = cam(960, 540, 1 + .05 * t / d)
     paper(f, A, 960, 640, 1000, 660, tilt=-2)
-    u = t / (d * .8)
+    u = t / (d * .8) + .3
     crayon(f, A, [(620, 620), (720, 560), (790, 600), (720, 660), (620, 620)], (130, 180, 240), u * 2.4, 12)
     crayon(f, A, [(950, 600), (850, 560), (790, 600), (850, 660), (950, 600)], (40, 30, 40), u * 2.4 - .6, 12)
     crayon(f, A, [(1030, 520), (1300, 500), (1320, 660), (1040, 690), (1030, 520)], (230, 160, 90), u * 2 - 1, 12)
@@ -1019,12 +1009,7 @@ def kitchen(t, d, a_, b_, warm=.3, **kw):
     return f, C
 
 def table6(f, C, t, plate=1.0, x=0):
-    table(f, C, 960, 880, 700)
-    for px in (800 + x, 1130):
-        disc(f, C, px, 868, 20, (235, 235, 245), ew=3)
-        p = C @ (px, 872, 1); s = C[0, 0]
-        cv2.ellipse(f, (int(p[0]), int(p[1])), (int(105 * s), int(24 * s)), 0, 0, 360, (240, 240, 245), -1, cv2.LINE_AA)
-        cv2.ellipse(f, (int(p[0]), int(p[1] - 8 * s)), (int(85 * s), int(52 * s)), 0, 180, 360, (170, 185, 200), -1, cv2.LINE_AA)
+    stand(f, C, 'table', 960, 1110, 820, 390)
 
 def mum_sits(f, C, t, fc, x=580, **kw):
     pre = kw.pop('pre', None)
@@ -1144,7 +1129,7 @@ def hug_art(f, C, t, x=960, g=1015, h=760, squeeze=0.0, alpha=1.0):
     k = h / img.shape[0]
     shadow(f, C, x, g - 4, img.shape[1] * k * .4, .4 * alpha)
     blit(f, C @ M(x, g, img.shape[1] / 2, img.shape[0], .8 * math.sin(t * 1.4), k * (1 - .025 * squeeze), k * (1 + .012 * math.sin(t * 2.4) + .012 * squeeze)), img, alpha)
-    layout.head((*(C @ (x - h * .24, g - h, 1))[:2], *(C @ (x + h * .26, g - h * .62, 1))[:2]))
+    layout.head((*(C @ (x - h * .24, g - h, 1))[:2], *(C @ (x + h * .26, g - h * .62, 1))[:2]), -.03)
 
 @shot(140)
 def a(t, d):
