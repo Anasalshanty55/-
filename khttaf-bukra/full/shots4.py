@@ -115,8 +115,7 @@ def a(t, d):
 def a(t, d):
     f, C = high(t, d, (780, 520, 2.3), (780, 510, 2.5), blur=5)
     A = cam(960, 540, 1)
-    img = other_head('nora', 0, False)
-    prop(f, A, img, 700, 600, 700 * (1 + .03 * E(t, 0, d)), 1.2 * math.sin(t * 2))
+    who(f, A, t, 'nora', 700, 1900, 2.4 * (1 + .03 * E(t, 0, d)), ((0, 'calm'),), lean=1.5 * math.sin(t * 2))
     slam(f, t - .15, 'لا.', 1420, 480, 280, fill=(255, 255, 255), stroke=(40, 20, 120), sw=18)
     return f
 
@@ -453,7 +452,7 @@ def a(t, d):
         else:
             f, C = high(t - half, half, (850, 470, 2.4), (850, 465, 2.6), blur=6)
             A = cam(960, 540, 1)
-            prop(f, A, other_head('nora', 0, (t % 1.7) < .1), 900, 620, 720, 2 * math.sin(t * 2))
+            who(f, A, t, 'nora', 900, 1900, 2.4, ((0, 'calm'),), lean=2 * math.sin(t * 2))
         slam(f, t % 1.0, n, 1600, 380, 300, fill=(255, 255, 255), stroke=(40, 20, 120), sw=18)
     else:  # the held breath before the hit
         u = t - (d - 2.0)
@@ -882,10 +881,9 @@ def a(t, d):
     f, C = city_front(t, d, (960, 590, 1.3), (960, 600, 1.4))
     u = E(t, .3, 1.4, 'back')
     q = K(960, 1070, .76, mouth='smile', head=5 * math.sin(t * 2))
-    arms(q, 15, 10)
+    arms(q, 15, 10, 15 + 70 * u + 4 * math.sin(t * 4) * u, 10 + 12 * u)
+    if u > .5: q['h1'] = 'open'
     put(f, C, 'khttaf', t, q, .2)
-    A = cam(960, 540, 1)
-    prop(f, A, hands()['open'], lerp(1150, 1420, u), lerp(900, 760, u) + 10 * math.sin(t * 4), 120 + 260 * u, 180 - 40)
     write(f, t - .2, 'منو تبي يمسك يدك؟', 960, 170, 110, dur=1.6, paper=True, fill=(30, 40, 110))
     return f
 

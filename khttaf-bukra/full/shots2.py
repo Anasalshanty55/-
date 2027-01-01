@@ -381,6 +381,8 @@ def a(t, d):
 def a(t, d):
     f, C = S('bg_bedroom', t, d, (960, 360, 1.7), (960, 340, 1.9), tint=(.9, .82, .8), blur=3)
     rect(f, C, -100, -200, 2020, 120, (190, 200, 215))
+    rect(f, C, -100, 120, 2020, 150, (120, 135, 160))
+    disc(f, C, 760, 135, 70, (170, 235, 255), 1, ew=8)
     for i in range(12):
         u = (t * .8 + i / 12) % 1
         disc(f, C, 500 + i * 85, 130 + 340 * u * u, 9, (180, 190, 205), 1 - u, ew=0)
@@ -745,7 +747,7 @@ def little_arm(f, C, x0, y0, x1, y1):
 @shot(111)
 def a(t, d):
     f, C = hall(t, d, (1200, 640, 1.6), (1180, 660, 1.85), blur=1)
-    peek_door(f, C, t, 1430, .95, ((0, 'calm'),))
+    door(f, C, 1430, 1000, 330, 760, .95)
     u = E(t, .5, 1.6, 'back')
     n = K(1270, 1010, .82, face=-1); n.update(face(t, (0, 'calm'), (2.6, 'happy')))
     reach_to(n, 'nora', 0, 1040, 740 + 8 * math.sin(t * 4), u)
@@ -858,7 +860,7 @@ def a(t, d):
     crayon(f, A, [(950, 600), (850, 560), (790, 600), (850, 660), (950, 600)], (40, 30, 40), u * 2.4 - .6, 12)
     crayon(f, A, [(1030, 520), (1300, 500), (1320, 660), (1040, 690), (1030, 520)], (230, 160, 90), u * 2 - 1, 12)
     crayon(f, A, circle_pts(790, 830, 90, 18)[:10], (60, 60, 220), u * 2.5 - 1.5, 16)
-    who(f, A, t, 'nora', 260, 1060, .72, ((0, 'calm'), (2.4, 'happy')), pre=lambda q: reach_to(q, 'nora', 1, 500 + 40 * math.sin(t * 5), 700 + 30 * math.sin(t * 9), 1))
+    who(f, A, t, 'nora', 300, 1060, .95, ((0, 'calm'), (2.4, 'happy')), pre=lambda q: reach_to(q, 'nora', 1, 500 + 40 * math.sin(t * 5), 700 + 30 * math.sin(t * 9), 1))
     prop(f, A, hands()['pencil'], 1500 - 300 * math.sin(t * 3) ** 2, 850 + 40 * math.sin(t * 11), 220, -20) if False else None
     tag(f, t - 1.4, 'دفتر نورة', 1550, 230, (180, 160, 255), 90)
     return f
@@ -1051,7 +1053,7 @@ def a(t, d):
 
 @shot(132)
 def a(t, d):
-    f, C = kitchen(t, d, (900, 760, 1.9), (1000, 760, 2.05))
+    f, C = kitchen(t, d, (860, 680, 1.55), (900, 680, 1.65))
     mum_sits(f, C, t, ((0, 'calm'), (1.2, 'worried')), x=560, pre=lambda q: (reach_to(q, 'mom', 0, 760, 850, E(t, .6, 1.4)), q.update(a1=(20, 40))))
     table6(f, C, t)
     for k in range(3):
@@ -1073,7 +1075,7 @@ def a(t, d):
 
 @shot(134)
 def a(t, d):
-    f, C = kitchen(t, d, (600, 620, 1.9), (590, 610, 2.05), blur=1)
+    f, C = kitchen(t, d, (860, 650, 1.5), (850, 640, 1.6), blur=1)
     talk = .5 < t < 1.1
     mum_sits(f, C, t, ((0, 'calm'), (.5, 'happy'), (1.2, 'worried')), head=8 * E(t, 1.2, 1.7), pre=lambda q: arms(q, 25, 60 + 30 * bump(t, .3, 1.4)))
     kh_sits(f, C, t, 1180, eye='happy', mouth='laugh', mo=int(3 + 3 * abs(math.sin(t * 11))), head=5 * math.sin(t * 9), pre=lambda q: arms(q, 80 + 20 * math.sin(t * 8), 50))
@@ -1119,7 +1121,7 @@ def a(t, d):
 
 @shot(138)
 def a(t, d):
-    f, C = kitchen(t, d, (940, 760, 2.0), (960, 770, 2.2), warm=.25, blur=1)
+    f, C = kitchen(t, d, (940, 690, 1.65), (960, 700, 1.75), warm=.25, blur=1)
     u = E(t, .5, 2.6)
     mum_sits(f, C, t, ((0, 'worried'),), pre=lambda q: (reach_to(q, 'mom', 0, lerp(780, 925, u), 868, E(t, 0, .5)), q.update(a1=(20, 50))), lean=7)
     kh_sits(f, C, t, 1300, mouth='flat', pre=lambda q: reach_to(q, 'khttaf', 0, 1030, 868, 1))
@@ -1270,7 +1272,6 @@ def a(t, d):
 @shot(149)
 def a(t, d):
     f, C = roof_moon(t, d, (960, 640, 1.35), (900, 560, 1.15))
-    rect(f, C, 420, 900, 1500, 1100, (70, 90, 140))
     warm_wrap(f, C, t, 900, 720, .35 * (1 - E(t, 3, d)))
     lying(f, C, 2, 900, 930, .62, t, 'shut' if 2.5 < t < 5.6 else 'open', 'flat' if t < 2.5 else 'smile')
     whisper(f, t - .6, 'ما أبي أتحرك', 1420, 320, 90)

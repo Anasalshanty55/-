@@ -459,10 +459,9 @@ def a(t, d):
 def a(t, d):
     f, C = cellar(t, d, (1500, 470, 2.3), (1510, 450, 2.75), blur=8)
     A = cam(960, 540, 1 + .14 * E(t, 0, d))
-    img = other_head('mom', 2, 1.6 < t < 1.75 or 3.9 < t < 4.05)
     droop = E(t, .3, 1.5)
     glow(f, A, 960, 520, 620, (150, 200, 255), .22 * (1 - E(t, 3, d)))
-    prop(f, A, img, 960, 560 + 40 * droop, 780, -5 * droop + 1.2 * math.sin(t * 1.5))
+    who(f, A, t, 'mom', 960, 2120 + 40 * droop, 2.1, ((0, 'worried'),), lean=-4 * droop + math.sin(t * 1.5))
     for i, x in enumerate((880, 1080)):
         u = E(t, 2.2 + i * .8, 4.2 + i * .8, 'in_')
         if u > 0: disc(f, A, x, 520 + 300 * u, 13, (255, 220, 160), 1 - .5 * u, ew=3)

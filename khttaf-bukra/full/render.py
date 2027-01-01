@@ -36,9 +36,9 @@ def still(args):
     cv2.putText(im, f'{i} @{LINES[i]["t"] + t:.1f}', (8, 352), 0, .7, (0, 255, 0), 2)
     return im
 
-def sample(i):  # every 0.25 s of a shot: heads and text boxes
+def sample(i):  # every 0.1 s of a shot: heads and text boxes
     d = LINES[i]['d']; out = []
-    for t in np.arange(.15, d, .25):
+    for t in np.arange(.05, d, .1):
         frame_at(i, float(t))
         out.append((list(layout.HEADS), dict(layout.TEXTS)))
     return i, out
@@ -65,13 +65,42 @@ def layout_pass(lines):
     for k, v in sorted(bad.items(), key=lambda kv: -kv[1]):
         print('  ', v, k)
 
+PV, STEP = f'{D}/out/pv', 600  # preview chunks: 20 s at 30 fps; a finished chunk is never rendered again
+
+def pv_chunk(k):
+    cv2.setNumThreads(1)
+    out = f'{PV}/{k:03d}.mp4'
+    if os.path.exists(out): return k
+    total = int(TL['dur'] * 30)
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '960x540', '-r', '30', '-i', '-',
+                          '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', out + '.part.mp4'], stdin=subprocess.PIPE)
+    for n in range(k * STEP, min((k + 1) * STEP, total)):
+        p.stdin.write(cv2.resize(frame(n * 2), (960, 540), interpolation=cv2.INTER_AREA).tobytes())
+    p.stdin.close()
+    assert p.wait() == 0
+    os.replace(out + '.part.mp4', out)
+    print('chunk', k, flush=True)
+    return k
+
+def preview():
+    os.makedirs(PV, exist_ok=True)
+    ks = range((int(TL['dur'] * 30) + STEP - 1) // STEP)
+    with Pool(4) as p:
+        list(p.imap_unordered(pv_chunk, ks))
+    open(f'{PV}/list.txt', 'w').write(''.join(f"file '{k:03d}.mp4'\n" for k in ks))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{PV}/list.txt', '-i', f'{D}/audio/mix.wav',
+                    '-c:v', 'libx264', '-preset', 'medium', '-crf', '29', '-af', 'afade=t=out:st=954.2:d=0.6', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', f'{D}/out/preview.mp4'], check=True)
+    print('done', f'{D}/out/preview.mp4')
+
 if __name__ == '__main__':
     if sys.argv[1] == 'layout':
         layout_pass([i for i in range(len(LINES)) if not sys.argv[2:] or LINES[i]['lv'] in map(int, sys.argv[2:])])
+    if sys.argv[1] == 'preview':
+        preview()
     if sys.argv[1] == 'stills':
         os.makedirs(f'{D}/check', exist_ok=True)
         for lv in map(int, sys.argv[2:] or ['0', '1', '2']):
-            todo = [(i, fr) for i, l in enumerate(LINES) if l['lv'] == lv for fr in (.3, .78)]
+            todo = [(i, fr) for i, l in enumerate(LINES) if l['lv'] == lv for fr in (.6,)]
             with Pool(4) as p:
                 tiles = p.map(still, todo, chunksize=2)
             while len(tiles) % 4: tiles.append(np.zeros_like(tiles[0]))
