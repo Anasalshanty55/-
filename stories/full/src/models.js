@@ -69,7 +69,7 @@ export function reem(){
   const skin='#e8b08a',hairC='#3a2018';
   return new Humanoid({headR:.235,torso:.25,neck:.025,shoulderW:.12,shoulderY:-.05,upper:.15,fore:.14,armR:[.047,.036],hipW:.065,thigh:.2,shin:.2,legR:[.056,.043],ankle:.06,handS:.8,shoeS:.74,
     profile:[[.13,.1],[.12,.095],[.125,.1],[.13,.1],[.115,.088],[.06,.055]],bodyR:[.17,.14],
-    top:'#1f9e96',inner:'#1f9e96',front:0,cuff:'#ffd23f',pants:'#4a3b63',handC:skin,shoe:'#d9485f',sole:'#fbf0dc',
+    top:'#1f9e96',inner:'#1f9e96',front:0,cuff:'#ffd23f',pants:'#1f9e96',handC:skin,shoe:'#d9485f',sole:'#fbf0dc',
     head:{skin,line:'#3a1c1c',pupil:.105,eyeLine:1,brow:hairC,browW:.05,eyeScale:.86,az:.37,el:-.02,ink:.008,mouthScale:.8,
       hair(g,r){const m=toonMat(hairC),sk=toonMat(skin);
         // cap: hairline high in front, down to the neck behind
@@ -99,5 +99,5 @@ export function robeUpdate(c,p,r0,grow,down){const {Qs,hip}=c.f,sw=p.sway3||V(),
   const L=(i,s)=>{const[a,b,e]=c.legs[i];return s<.5?a.clone().lerp(b,s*2):b.clone().lerp(e,s*2-1)},mid=s=>L(0,s).add(L(1,s)).multiplyScalar(.5);
   const top=hip.clone().add(V(0,.1,0).applyQuaternion(Qs));
   const at=k=>(k<.18?top.clone().lerp(mid(.18*down),k/.18):mid(k*down)).addScaledVector(sw,1.2*k);
-  const R=k=>{const q=at(k);let x=r0[0]+grow[0]*k,z=r0[1]+grow[1]*k;for(const i of[0,1]){const d=L(i,Math.max(k,.08)*down).sub(q);x=Math.max(x,Math.abs(d.dot(rt))+legR*1.15+.012);z=Math.max(z,Math.hypot(d.dot(f),d.y*.5)+legR*1.1+.015)}return[x,z]};
+  const R=k=>{const q=at(k);let x=r0[0]+grow[0]*k,z=r0[1]+grow[1]*k;for(const i of[0,1]){const d=L(i,Math.max(k,.08)*down).sub(q);const w=Math.min(1,k/.45);x+=Math.max(0,Math.abs(d.dot(rt))+legR*1.15+.012-x)*w;z+=Math.max(0,Math.hypot(d.dot(f),d.y*.5)+legR*1.1+.015-z)*w}return[x,z]};
   c.skirt.set(at,R,f,.15);c.hemB.set(k=>at(.9+k*.1),k=>R(.9+k*.1).map(v=>v+.006),f,.1)}

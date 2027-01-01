@@ -29,7 +29,7 @@ export function person(o){
   const prof=[[.17,.13],[.17,.13],[.18,.14],[.18,.13],[.155,.11],[.085,.075]].map(([a,b],i)=>[a*w*(i<4?1:1),b*w]);
   if(o.belly){prof[1]=[.17*w+.06,.13*w+.08];prof[2]=[.18*w+.04,.14*w+.06]}
   return new Humanoid({headR:o.headR||.205,torso:.4*s,neck:.02,shoulderW:.185*w,shoulderY:-.07,upper:.23*s,fore:.21*s,armR:[.07*w,.052*w],hipW:.095*w,thigh:.3*s,shin:.3*s,legR:[.09*w,.067*w],ankle:.07,handS:.95*Math.sqrt(w),shoeS:.98*Math.sqrt(w),
-    profile:prof,bodyR:[.21*w,.17*w],top:o.top,inner:o.inner||'#f2e8d0',front:o.front||0,vee:1,sleeve:o.sleeve||o.top,cuff:o.cuff||o.top,pants:o.pants||'#3b3550',handC:skin,shoe:o.shoe||'#4a2f24',sole:'#d9cbb0',
+    profile:prof,bodyR:[.21*w,.17*w],top:o.top,inner:o.inner||'#f2e8d0',front:o.front||0,vee:1,sleeve:o.sleeve||o.top,cuff:o.cuff||o.top,pants:o.robe||o.pants||'#3b3550',handC:skin,shoe:o.shoe||'#4a2f24',sole:'#d9cbb0',
     head:{skin,line:'#3a1c1c',pupil:.1,eyeLine:1,brow:o.brow||o.hair||'#2a1c18',browW:o.browW||.07,eyeScale:.78,az:.38,ink:.008,mouthScale:o.beard?.8:1,mouthEl:o.beard?-.36:-.48,hair:headGear(o)},
     build(c,add){
       if(o.robe)skirtBuild(c,add,o.robe,o.hem);

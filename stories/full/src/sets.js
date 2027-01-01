@@ -57,6 +57,11 @@ const stonesPool=(scene,n=40)=>{const L=[...Array(n)].map((_,i)=>{const o=inked(
   return{hide(){L.forEach(o=>o.visible=false)},burst(q,x0,z0,w=2){L.forEach((s,i)=>{const t=q-rn(i)*.25;if(t<0)return;s.visible=true;const vy=2.4+rn(i+3)*3.6,tt=Math.min(t,vy/6);
     s.position.set(x0+(rn(i+2)-.5)*w*2+(rn(i+5)-.5)*tt,Math.max(.05,vy*t-6*t*t),z0+(i%2?.4:-.4)+(rn(i+4)-.45)*3.4*tt);s.rotation.set(tt*9+i,tt*7,i)})}}};
 
+// a wall that reads as built: dark core, courses of rounded stones standing proud of both faces
+export function masonry(w,h,d,mats){const g=new THREE.Group(),rows=Math.round(h/.42),rh=h/rows;g.add(new THREE.Mesh(new THREE.BoxGeometry(w-.06,h-.04,d-.1),basic('#231f2a')));
+  for(let r=0;r<rows;r++){let x=-w/2,i=0;while(x<w/2-.02){const full=r%2&&!i?.4:.8,bw=w/2-x<full+.3?w/2-x:full;const b=inked(new RoundedBoxGeometry(bw-.05,rh-.05,d+.04*((r+i)%3),2,.05),mats[(r*3+i)%mats.length],.008);b.position.set(x+bw/2,-h/2+rh*(r+.5),0);g.add(b);x+=bw;i++}}
+  return g}
+
 // ============================================================ a maze corridor (look set by options)
 export function maze(o){
   const scene=new THREE.Scene(),U=uniforms(o),W=o.W||2.1,L=70,H=o.H||10,seed=o.seed||0;
@@ -73,7 +78,7 @@ export function maze(o){
   const {sh,puffs}=common(scene),stones=stonesPool(scene);
   // risers: walls that shoot up out of the floor
   const red=canvasTex(4,128,g=>{const r=g.createLinearGradient(0,128,0,0);r.addColorStop(0,'rgba(255,110,60,1)');r.addColorStop(.25,'rgba(255,50,40,.55)');r.addColorStop(1,'rgba(255,30,40,0)');g.fillStyle=r;g.fillRect(0,0,4,128)});
-  const risers=[...Array(5)].map(()=>{const g=new THREE.Group();scene.add(g);const b=new THREE.Mesh(new THREE.BoxGeometry(2*W,3.4,.7),stoneMat(U,tex('floor.jpg',1),1.45));b.position.y=-1.7;g.add(b);
+  const risers=[...Array(5)].map(()=>{const g=new THREE.Group();scene.add(g);const b=masonry(2*W,3.4,.7,[stoneMat(U,tex('floor.jpg',1),1.45),stoneMat(U,tex('wall.jpg',1),1.1)]);b.position.y=-1.7;g.add(b);
     put(g,box(2*W,.22,.86,'#5d6b82',.05),0,.08,0);leaves(lm,90,i=>mat4((rn(i)-.5)*2*W,.1-Math.pow(rn(i+1),1.6)*2.2,(i%2?1:-1)*(.37+rn(i+2)*.08),(rn(i+3)-.5)*.6,(rn(i+4)-.5)*.8,(rn(i+5)-.5)*1.4,.45+rn(i+6)*.4),g);
     const gl=decal(2*W,1.9,red,{blending:THREE.AdditiveBlending});gl.position.set(0,-2.4,.47);g.add(gl);const gl2=gl.clone();gl2.position.z=-.47;g.add(gl2);g.gl=[gl,gl2];return g});
   const crackM=basic('#ff6a3d'),cracks=[...Array(5)].map(()=>{const g=new THREE.Group();scene.add(g);for(let i=0;i<22;i++){const q=new THREE.Mesh(new THREE.PlaneGeometry(.32+rn(i)*.25,.035),crackM);q.rotation.set(-Math.PI/2,0,(rn(i+1)-.5)*1.5);q.position.set(-W+i*(2*W/21),.006,(rn(i+2)-.5)*.3);g.add(q);
@@ -108,7 +113,7 @@ export function maze(o){
       motes.setMatrixAt(i,mat4(x,y,z,t*3*rn(i+5)+i,t*2+i,i,.2+rn(i+6)*.25));M4.decompose(S.mp[i],Q,S.ms)}motes.instanceMatrix.needsUpdate=true;S.motesOn=true},
     mp:[...Array(220)].map(()=>V()),ms:V(),
     // called once the camera is placed: tile visibility, and no leaf right in the lens
-    frame(){const c=S.cam.position;side.forEach((g,i)=>{const near=(i?1:-1)*c.x>W-.5;tiles[i].forEach(t=>t.children.forEach(o=>{if(!o.isMesh||o.isInstancedMesh)o.visible=!near}))});tiles.forEach((list,i)=>list.forEach((g,k)=>g.visible=side[i].userData.off?false:Math.abs(62*k+20-c.z)<78));
+    frame(){const c=S.cam.position;risers.forEach(g=>{if(Math.abs(c.z-g.position.z)<.6&&Math.abs(c.x-g.position.x)<W&&c.y<g.position.y+.2)g.visible=false});side.forEach((g,i)=>{const near=(i?1:-1)*c.x>W-.5;tiles[i].forEach(t=>t.children.forEach(o=>{if(!o.isMesh||o.isInstancedMesh)o.visible=!near}))});tiles.forEach((list,i)=>list.forEach((g,k)=>g.visible=side[i].userData.off?false:Math.abs(62*k+20-c.z)<78));
       if(S.motesOn)for(let i=0;i<220;i++){if(S.mp[i].distanceTo(c)<2.2){motes.getMatrixAt(i,M4);M4.scale(V(0,0,0));motes.setMatrixAt(i,M4);motes.instanceMatrix.needsUpdate=true}}},
     exitGlow(z,gap,s=9){glow.visible=true;glow.position.set(0,2.4,z+1);glow.scale.setScalar(s);U.goal.value=z;towers.forEach((b,i)=>{b.visible=true;b.position.set((i?1:-1)*(W/2+gap/2),7,z-2)})}};
   return S}
@@ -185,7 +190,7 @@ export function camp(){
     put(g,cyl(.18,.18,.02,'#d9a23a'),0,.42,0);g.scale.setScalar(s);g.position.set(x,0,z);scene.add(g);return g};
   const pots=[pot(1.7,-1.5,1),pot(2.15,-.7,.75),pot(-1.0,-2.0,.9)];
   const {sh,puffs}=common(scene),stones=stonesPool(scene);
-  const riser=new THREE.Mesh(new THREE.BoxGeometry(2.6,3,.5),stoneMat(U,tex('floor.jpg',1),1.6));scene.add(riser);
+  const riser=masonry(2.6,3,.5,[stoneMat(U,tex('floor.jpg',1),1.6),stoneMat(U,tex('wall.jpg',1),1.2)]);put(riser,box(2.75,.18,.68,'#8a8f9e',.05),0,1.55,0);scene.add(riser);
   const S={scene,U,cam:camP(),sh,puffs,stones,pots,riser,light:{tint:'#c98a86',rim:'#ffc27a',dir:[-.7,.55,.45]},bg:'linear-gradient(#7fb4d9 0%,#f2c68a 55%,#e8a868 100%)',
     reset(){sh.begin();stones.hide();riser.visible=false;puffs.puff(-9,[])},
     rise(x,z,up,ry){riser.visible=up>0;riser.position.set(x,lerp(-1.6,1.5,up),z);riser.rotation.y=ry},
