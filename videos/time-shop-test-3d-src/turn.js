@@ -1,0 +1,14 @@
+import {THREE,V,LIGHT,toonMat} from './core.js';
+import {face} from './char.js';
+import {khttaf,richMan} from './models.js';
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.outputColorSpace=THREE.LinearSRGBColorSpace;THREE.ColorManagement.enabled=false;R.setSize(1920,1080);document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#9fb0cc');
+const cam=new THREE.OrthographicCamera(-3.2,3.2,1.8,-1.8,.1,50);cam.position.set(0,1.25,10);cam.lookAt(0,1.25,0);
+const base=(x,y,yaw,o={})=>({x,y,z:0,yaw,hip:.57,lean:0,side:0,twist:0,head:[0,0,0],fL:[-.1,0,0,-.12],fR:[.1,0,0,.12],hL:[-.27,-.38,.03],hR:[.27,-.38,.03],curl:[.25,.25],face:face('open','smirk',[0,0,0,0]),...o});
+const K=[0,1,2,3].map(()=>khttaf()),M=[0,1,2].map(()=>richMan());[...K,...M].forEach(c=>S.add(c.group));
+const yaws=[0,.75,1.5708,3.14159];
+K.push(khttaf());S.add(K[4].group);yaws.push(-.6);K.forEach((c,i)=>c.set(base(-2.4+i*1.15,1.24,yaws[i])));
+M.forEach((c,i)=>c.set(base(-2.2+i*1.3,-.54,yaws[i],{hip:.75,hL:[-.46,-.45,.05],hR:[.46,-.45,.05],fL:[-.15,0,0,-.15],fR:[.15,0,0,.15],face:face('open',['grin','smile','frown'][i])})));
+const ex=[['wide','shout',[1,.2,1,.2]],['half','smirk',[.6,0,-.5,-.6]],['angry','grit',[-.3,-1,-.3,-1]],['sad','frown',[.2,1,.2,1]]];
+const H=ex.map((e,i)=>{const c=khttaf();S.add(c.group);c.set(base(0,0,0,{face:face(...e)}));c.group.children.forEach(o=>{if(o!==c.head.group)o.visible=false});c.head.group.position.set(1.85+(i%2)*.85,1.0-(i>>1)*.85,0);c.head.group.scale.setScalar(1.0);return c});
+LIGHT.zoom.value=1;window.render=()=>R.render(S,cam);render();window.ready=true;
