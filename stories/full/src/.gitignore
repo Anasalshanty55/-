@@ -1,0 +1,8 @@
+node_modules
+fr
+st
+*.bundle.js
+*.wav
+__pycache__
+st_*
+sheet_*
