@@ -33,16 +33,9 @@ export function createStage(W, H, canvas) {
   const quad = new THREE.Scene(); quad.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
   const qcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  // wraps a place in its own scene with painted sky and fog
-  function scene(place) {
-    const s = new THREE.Scene(), u = place.userData;
-    const c = document.createElement('canvas'); c.width = 4; c.height = 512;
-    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
-    gr.addColorStop(0, u.sky[0]); gr.addColorStop(.3, u.sky[1]); gr.addColorStop(.52, u.sky[2]); g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
-    s.background = new THREE.CanvasTexture(c); s.background.colorSpace = THREE.SRGBColorSpace;
-    s.fog = new THREE.Fog(u.fog.color, u.fog.near, u.fog.far);
-    s.environment = env; s.environmentIntensity = .5;
-    s.add(place); return s;
+  function scene() {
+    const s = new THREE.Scene(); s.environment = env; s.environmentIntensity = .5;
+    return s;
   }
   function render(s, cam, { focus = 20, amount = 0, exposure = 1 } = {}) {
     r.toneMappingExposure = exposure;

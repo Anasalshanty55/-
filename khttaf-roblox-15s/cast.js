@@ -500,44 +500,130 @@ export function createVendor(T) {
   return { group: groupRoot, parts, setExpression };
 }
 
+// Gull: written by Claude for v2 (replaces ChatGPT's). Origin at the feet, faces +Z; parts.grip is the beak tip.
 export function createGull(T) {
-  const root = new T.Group(), white = material(T, 0xf5f2e9, .62), grey = material(T, 0x858d96, .62), black = material(T, 0x252b34, .48), orange = material(T, 0xef812b, .4), red = material(T, 0xc54235, .4), eyeWhite = material(T, 0xfffdf6, .18), iris = material(T, 0x795526, .2), pupil = material(T, 0x11151a, .12), shine = material(T, 0xffffff, .1);
-  const body = group(root, 0, 0, 0);
-  const torso = new T.Mesh(new T.SphereGeometry(1, 48, 32), white);
-  torso.position.set(0, 1.1, -.05); torso.scale.set(.72, .82, 1.55); torso.castShadow = true; body.add(torso);
-  // The neck overlaps deeply into the breast so the silhouette reads as one bird.
-  const neck = group(body, 0, 1.62, .58);
-  const neckMesh = new T.Mesh(new T.CylinderGeometry(.39, .55, .92, 32, 1), white); neckMesh.position.y = .12; neckMesh.castShadow = true; neck.add(neckMesh);
-  const head = group(neck, 0, .52, .08); ball(T, head, white, [0,.05,.04], [.59,.57,.59], 40);
-  // Flattened long upper and lower mandibles point forward along +Z.
-  const beakTop = group(head, 0, -.08, .49), upper = new T.Mesh(new T.CylinderGeometry(.15,.23,.9,24,1), orange);
-  upper.rotation.x = Math.PI/2; upper.position.z = .43; upper.scale.set(1,1,.55); beakTop.add(upper);
-  const hook = new T.Mesh(new T.ConeGeometry(.15,.26,20), orange); hook.position.set(0,-.035,.91); hook.rotation.x = Math.PI/2; hook.scale.set(1,.55,1); beakTop.add(hook);
-  ball(T, beakTop, red, [.17,.12,.28], [.045,.025,.04], 14);
-  const beakBottom = group(head, 0, -.2, .5), lower = new T.Mesh(new T.BoxGeometry(.32,.085,.65), orange); lower.position.z=.3; beakBottom.add(lower);
-  const grip = group(beakTop, 0, 0, 1.02);
-  function eye(x, side) { const eg=group(head,x,.14,.47); eg.rotation.y=side*.42; ball(T,eg,eyeWhite,[0,0,0],[.205,.22,.13],24); ball(T,eg,iris,[0,-.015,.105],[.115,.14,.055],20); ball(T,eg,pupil,[0,-.018,.15],[.061,.09,.03],16); ball(T,eg,shine,[-.035,.045,.177],[.033,.037,.02],12); return eg; }
-  const eyeL=eye(.43,1), eyeR=eye(-.43,-1), lidL=group(head,.43,.29,.52), lidR=group(head,-.43,.29,.52);
-  for(const l of [lidL,lidR]) ball(T,l,grey,[0,.02,0],[.22,.10,.10],24);
-  // Extruded swept wing silhouette with three rows of scalloped feather lobes.
-  const wingL=group(body,.49,1.42,-.05), wingR=group(body,-.49,1.42,-.05), wingTipL=group(wingL,1.18,0,0), wingTipR=group(wingR,-1.18,0,0);
-  const planes=[]; function shapeWing(joint, sign, length, color, tipColor) { const parent=group(joint,0,0,0); planes.push(parent);
-    const sh=new T.Shape(); sh.moveTo(0,.23); sh.lineTo(sign*.38,.31); sh.lineTo(sign*(length*.62),.24); sh.lineTo(sign*length,.03); sh.lineTo(sign*(length*.94),-.13);
-    for(let i=0;i<=5;i++) { const u=i/5; sh.quadraticCurveTo(sign*(length*(.84-u*.1)), -.15-u*.02, sign*(length*(.72-u*.105)), -.06-u*.09); }
-    sh.lineTo(sign*.22,-.24); sh.closePath();
-    const inner=joint===wingL||joint===wingR; const inS=new T.Shape(); inS.moveTo(0,.23); inS.lineTo(sign*.4,.31); inS.lineTo(sign*(length+.08),.25); inS.lineTo(sign*(length+.08),-.24); inS.lineTo(sign*.22,-.24); inS.closePath();
-    const mesh=new T.Mesh(new T.ExtrudeGeometry(inner?inS:sh,{depth:.1,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.025,bevelThickness:.025}),color); mesh.position.z=-.05; mesh.castShadow=true; parent.add(mesh);
-    for(let row=0;row<3;row++) for(let i=0;i<5-row;i++) { const u=.35+i*.145+row*.035, feather=new T.Mesh(new T.SphereGeometry(1,16,10), !inner&&u>.62?tipColor:color); feather.position.set(sign*u,-.12-row*.085,-.015); feather.scale.set(.25-row*.025,.09,.065); parent.add(feather); }
+  const root = new T.Group();
+  const mat = (c, r = .62, rim = .22) => rimmed(material(T, c, r), rim, 2.6, 0xdfe9ff, T);
+  const white = mat(0xf4f1ea), shade = mat(0xdad7d2), grey = mat(0x8794a8, .7, .3), grey2 = mat(0xa3aec0, .7, .3),
+    dark = mat(0x1e222b, .55, .35), orange = mat(0xf59322, .38, .15), red = mat(0xc9362b, .4, .1),
+    eyeW = mat(0xfffdf6, .2, 0), iris = mat(0xd8a21c, .2, 0), pupil = mat(0x0b0c10, .12, 0), glint = new T.MeshBasicMaterial({ color: 0xffffff });
+  const lid = mat(0xb9bfcb, .65, .2);
+
+  // one feather: rounded blade with thickness, root at the origin, tip toward -Z
+  function feather(parent, m, len, wid, x, y, z, ry = 0, rx = 0) {
+    const s = new T.Shape(), w = wid / 2;
+    s.moveTo(0, 0);
+    s.bezierCurveTo(w, len * .06, w * 1.15, len * .55, w * .72, len * .86);
+    s.quadraticCurveTo(w * .35, len * 1.04, 0, len);
+    s.quadraticCurveTo(-w * .6, len * .98, -w * .82, len * .8);
+    s.bezierCurveTo(-w * 1.05, len * .45, -w * .8, len * .08, 0, 0);
+    const geo = new T.ExtrudeGeometry(s, { depth: .022, bevelEnabled: true, bevelThickness: .018, bevelSize: .018, bevelSegments: 2, curveSegments: 10 });
+    geo.rotateX(-Math.PI / 2);
+    const mesh = new T.Mesh(geo, m); mesh.castShadow = true;
+    mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, 0, "YXZ"); parent.add(mesh);
+    return mesh;
   }
-  shapeWing(wingL,1,1.18,grey,black); shapeWing(wingTipL,1,1.18,grey,black); shapeWing(wingR,-1,1.18,grey,black); shapeWing(wingTipR,-1,1.18,grey,black);
-  const tail=group(body,0,1.08,-1.35); for(let i=0;i<7;i++){const f=new T.Mesh(new T.SphereGeometry(1,16,10),white); f.position.set((i-3)*.13,0,-.24); f.scale.set(.16,.09,.48); f.rotation.y=(i-3)*.12; tail.add(f);}
-  const legL=group(body,.25,.42,.05), legR=group(body,-.25,.42,.05);
-  for(const leg of [legL,legR]) { tube(T,leg,orange,[[0,0,0],[0,-.3,.02],[0,-.4,.04]],.045); const foot=new T.Mesh(new T.SphereGeometry(1,18,10),orange); foot.position.set(0,-.43,.18); foot.scale.set(.19,.045,.28); leg.add(foot); for(let i=-1;i<=1;i++) tube(T,leg,orange,[[0,-.43,.18],[i*.12,-.43,.37]],.035); }
-  const parts={body,neck,head,beakTop,beakBottom,wingL,wingR,wingTipL,wingTipR,tail,legL,legR,eyeL,eyeR,lidL,lidR,grip};
-  function fold(k){k=Math.max(0,Math.min(1,k)); for(const [w,s,tip] of [[wingL,1,wingTipL],[wingR,-1,wingTipR]]) {w.rotation.y=s*Math.PI*.5*k; w.rotation.x=0; tip.rotation.y=0; w.position.set(s*(.49+.22*k),1.42-.12*k,-.05+.25*k); w.scale.setScalar(1-.32*k); for(const p of planes) p.rotation.x=Math.PI/2*(1-k);}}
-  function setExpression(n){lidL.visible=lidR.visible=n==='sneaky'||n==='soft'||n==='happy'; eyeL.scale.y=eyeR.scale.y=n==='sneaky'?.72:n==='scared'?1.2:n==='happy'?.12:n==='soft'?.78:1; if(n==='happy') {lidL.visible=lidR.visible=false;} beakBottom.rotation.x=n==='happy'?.16:n==='soft'?.06:0;}
-  fold(1); setExpression('sneaky'); return {group:root,parts,fold,setExpression};
+  const egg = (parent, m, pos, sc, rot) => { const o = ball(T, parent, m, pos, sc, 40); if (rot) o.rotation.set(...rot); return o; };
+
+  const body = group(root, 0, 0, 0);
+  // teardrop body from a lathed profile, tail end narrow
+  const prof = [[.01, -1.45], [.2, -1.25], [.42, -.85], [.64, -.3], [.74, .2], [.7, .62], [.52, .95], [.28, 1.12], [.01, 1.18]].map((p) => new T.Vector2(...p));
+  const torso = new T.Mesh(new T.LatheGeometry(prof, 48), white);
+  torso.geometry.rotateX(Math.PI / 2); torso.position.set(0, 1.12, 0); torso.scale.y = .95; torso.castShadow = torso.receiveShadow = true; body.add(torso);
+  // grey mantle over the back
+  egg(body, grey, [0, 1.36, -.34], [.6, .42, .9], [-.08, 0, 0]);
+  const neck = group(body, 0, 1.42, .68);
+  const nm = new T.Mesh(new T.CylinderGeometry(.36, .52, .72, 32), white); nm.position.set(0, .22, .06); nm.rotation.x = .18; nm.castShadow = true; neck.add(nm);
+  const head = group(neck, 0, .66, .14);
+  egg(head, white, [0, 0, 0], [.56, .53, .56]);
+  for (let i = 0; i < 3; i++) feather(head, white, .42 - i * .06, .13, (i - 1) * .09, .47, -.02, (i - 1) * .35, .55 + i * .1); // cheeky tuft
+
+  // beak: curved upper mandible with hooked tip, separate lower one
+  const beakTop = group(head, 0, -.06, .44);
+  const upper = new T.Shape();
+  upper.moveTo(0, -.06); upper.lineTo(0, .19); upper.quadraticCurveTo(.5, .2, .86, .07); upper.quadraticCurveTo(1.0, .01, .95, -.17);
+  upper.quadraticCurveTo(.9, -.04, .74, -.05); upper.closePath();
+  const beakGeo = (sh, w) => { const g = new T.ExtrudeGeometry(sh, { depth: w, bevelEnabled: true, bevelThickness: .06, bevelSize: .035, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, -w / 2); g.rotateY(-Math.PI / 2); return g; };
+  const um = new T.Mesh(beakGeo(upper, .17), orange); um.castShadow = true; beakTop.add(um);
+  for (const s of [-1, 1]) ball(T, beakTop, dark, [s * .15, .07, .3], [.012, .022, .07], 10);
+  const beakBottom = group(head, 0, -.17, .45);
+  const lower = new T.Shape();
+  lower.moveTo(0, -.1); lower.lineTo(0, .03); lower.lineTo(.72, .025); lower.quadraticCurveTo(.76, -.03, .68, -.05); lower.quadraticCurveTo(.4, -.07, 0, -.1);
+  const lm = new T.Mesh(beakGeo(lower, .13), orange); lm.castShadow = true; beakBottom.add(lm);
+  for (const s of [-1, 1]) ball(T, beakBottom, red, [s * .11, -.025, .55], [.025, .035, .07], 12);
+  const grip = group(beakTop, 0, -.08, .93);
+
+  const eyes = [], lids = [], arcs = [], brows = [];
+  for (const s of [1, -1]) {
+    const socket = group(head, s * .25, .11, .42); socket.rotation.y = s * .48;
+    const eg = group(socket, 0, 0, 0); eyes.push(eg);
+    ball(T, eg, eyeW, [0, 0, 0], [.19, .21, .13], 28);
+    ball(T, eg, iris, [-s * .025, -.015, .1], [.105, .12, .05], 24);
+    ball(T, eg, pupil, [-s * .03, -.02, .138], [.06, .075, .025], 20);
+    ball(T, eg, glint, [-s * .07, .04, .16], [.03, .034, .016], 10);
+    // upper lid: a cap that rotates down over the eye
+    const lg = group(socket, 0, 0, 0); lids.push(lg);
+    const cap = new T.Mesh(new T.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * .5), lid); cap.scale.set(.205, .226, .146); lg.add(cap);
+    const arc = new T.Mesh(new T.TorusGeometry(.12, .028, 8, 24, Math.PI), pupil); arc.position.set(0, -.04, .16); socket.add(arc); arcs.push(arc);
+    const br = tube(T, socket, grey, [[-.17, .24, .08], [0, .29, .12], [.17, .25, .06]], .035); brows.push(br);
+  }
+  const [eyeL, eyeR] = eyes, [lidL, lidR] = lids;
+
+  // spread wing: rounded leading edge + coverts + secondaries on the arm; primaries with dark tips on the hand
+  const wings = [1, -1].map((s) => {
+    const w = group(body, s * .5, 1.46, .1);
+    egg(w, grey, [s * .6, 0, .12], [.74, .13, .27]);
+    for (let i = 0; i < 6; i++) feather(w, grey, .82 - i * .015, .3, s * (.12 + i * .22), -.055 - i * .002, .08, s * -.08 * i * .5, 0);
+    for (let i = 0; i < 6; i++) feather(w, grey2, .46, .27, s * (.14 + i * .21), .02, .14, s * -.05 * i, .04);
+    for (let i = 0; i < 5; i++) feather(w, white, .2, .2, s * (.2 + i * .24), .1, .17, 0, .05);
+    const tip = group(w, s * 1.25, 0, .02);
+    egg(tip, grey, [s * .34, 0, .1], [.46, .095, .19]);
+    for (let i = 0; i < 6; i++) { // fanned primaries
+      const a = -s * (.12 + i * .22), len = 1.0 + Math.sin((i / 5) * Math.PI) * .16, x = s * (.02 + i * .115), z = .12 - i * .018, y = -.03 + i * .006;
+      feather(tip, grey, len, .24, x, y, z, a, 0);
+      feather(tip, dark, len * .46, .2, x - Math.sin(a) * len * .6, y + .03, z - Math.cos(a) * len * .6, a, 0);
+    }
+    for (let i = 0; i < 4; i++) feather(tip, grey2, .4, .22, s * (.05 + i * .17), .06, .14, -s * (.2 + i * .25), .03);
+    // folded wing hugging the flank
+    const f = group(body, s * .66, 1.34, .42);
+    egg(f, grey, [-s * .05, -.04, -.52], [.17, .36, .68], [-.08, 0, 0]);
+    for (let i = 0; i < 4; i++) {
+      const o = feather(f, i < 2 ? grey : grey2, .92 - i * .1, .3, s * (.05 + i * .012), .08 - i * .13, -.55 - i * .02, -s * .06, 0); o.rotation.z = -s * 1.35;
+    }
+    for (let i = 0; i < 3; i++) { const o = feather(f, dark, .7 - i * .1, .17, -s * .02, .03 - i * .11, -1.0, s * .1, -.12 - i * .04); o.rotation.z = -s * 1.35; }
+    return { w, tip, f };
+  });
+  const [{ w: wingL, tip: wingTipL }, { w: wingR, tip: wingTipR }] = wings;
+
+  const tail = group(body, 0, 1.14, -1.25);
+  for (let i = -3; i <= 3; i++) feather(tail, Math.abs(i) > 1 ? shade : white, .78 - Math.abs(i) * .05, .25, i * .055, -Math.abs(i) * .012, .1, -i * .11, 0);
+
+  const legs = [1, -1].map((s) => {
+    const l = group(body, s * .27, .56, .08);
+    tube(T, l, orange, [[0, 0, 0], [0, -.3, -.03], [0, -.52, .02]], .055);
+    for (let i = -1; i <= 1; i++) tube(T, l, orange, [[0, -.52, .02], [i * .17, -.53, .3]], .045);
+    const web = new T.Shape(); web.moveTo(0, 0); web.lineTo(-.18, .29); web.quadraticCurveTo(0, .22, .18, .29); web.closePath();
+    const wg = new T.ExtrudeGeometry(web, { depth: .025, bevelEnabled: false }); wg.rotateX(Math.PI / 2);
+    const wm = new T.Mesh(wg, orange); wm.position.set(0, -.525, .02); l.add(wm);
+    return l;
+  });
+  const [legL, legR] = legs;
+
+  const parts = { body, neck, head, beakTop, beakBottom, wingL, wingR, wingTipL, wingTipR, tail, legL, legR, eyeL, eyeR, lidL, lidR, grip };
+  function fold(k) { for (const { w, f } of wings) { w.visible = k < .5; f.visible = k >= .5; } }
+  function setExpression(n) {
+    const happy = n === "happy";
+    for (const a of arcs) a.visible = happy;
+    for (const [i, e] of eyes.entries()) { e.visible = !happy; e.scale.setScalar(n === "scared" ? 1.15 : 1); lids[i].visible = !happy && n !== "scared"; }
+    // lid rotation: -PI/2 is fully open, 0 closes the top half
+    lids.forEach((l, i) => l.rotation.set(n === "sneaky" ? -.35 : n === "soft" ? -.75 : -1.2, 0, (i ? -1 : 1) * (n === "sneaky" ? -.28 : n === "soft" ? .15 : 0), "ZXY"));
+    brows.forEach((b, i) => { b.rotation.z = (i ? -1 : 1) * (n === "sneaky" ? .22 : n === "scared" || n === "soft" ? -.2 : 0); b.position.y = n === "scared" ? .07 : n === "sneaky" ? -.04 : 0; });
+    beakBottom.rotation.x = happy ? .2 : 0;
+  }
+  fold(1); setExpression("sneaky");
+  return { group: root, parts, fold, setExpression };
 }
+
 export function createChick(T, variant = 0) {
   const groupRoot = new T.Group(),
     gold = [0xf0cf69, 0xf4dc8f, 0xe7bd56][variant % 3],
