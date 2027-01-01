@@ -1,0 +1,10 @@
+Use ONLY the built-in image_gen tool. Generate exactly ONE landscape 16:9 image (no variations), then copy the result to ./thumb-base.png. Do not draw or edit it with code.
+
+The attached image is the character reference for KHTTAF. Keep his design, BUT his hoodie is now WHITE with BLUE drawstrings (the blue hoodie in the reference is outdated).
+
+CHARACTER (strict): perfectly round glossy black head; two plain solid WHITE oval eyes with NO pupils, NO irises, NO black dots inside them; no hair, no eyebrows, no nose; at most one tiny red mouth with NO lips; black hands; WHITE open hoodie with BLUE drawstrings, black t-shirt, baggy black cargo pants, blue sneakers with white soles; thin pale rim light around him.
+
+COMPOSITION: glossy cinematic 3D YouTube thumbnail, night. KHTTAF large on the LEFT third, fully solid, whole head visible with margin above it (knees up), startled, reaching/pointing toward the right, a blue and orange glowing halo behind him. On the RIGHT: one absurd huge glowing RED elevator call button on a metal lift panel, hovering, with red light spilling. Behind the button, small, a mysterious dark silhouette of a hunched old man with a cane in an open lift doorway (face not visible). Background: navy-to-pink night sky, big moon, dark city with yellow lit windows, everything sharp (no background blur).
+Keep the CENTER (between character and button, middle and lower-middle) calm and free of important detail, because a title will be placed there.
+
+ABSOLUTELY NO text, letters, numbers, symbols, logos or watermarks anywhere. No white sticker outline, no see-through parts.
