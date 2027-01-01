@@ -1,0 +1,7 @@
+Use only the built-in image generation tool (image_gen), exactly one image edit of the FIRST attached picture. Do not draw with code. Save the result as art2.png in the current directory.
+
+Edit the first picture, keeping everything identical (poses, Pharaoh, packet, lighting, background, style) except:
+1. The hero's eyes: remove the black pupils completely. Two plain solid white tall ovals, exactly as on the hero in the SECOND picture.
+2. The hero's mouth: no big lips. One tiny red oval mouth, as in the second picture, with the spice stream starting just in front of it. No nose. His head stays a perfectly round glossy black ball.
+3. Canvas: make it taller, 9:16 portrait (1024x1824), by adding more empty starry night sky at the top. Do not crop or shrink the characters.
+No text or letters anywhere.

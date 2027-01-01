@@ -1,0 +1,10 @@
+Use only the built-in image generation tool (image_gen), exactly one image, with the attached picture as the character reference. Do not draw with code. Save the result as art.png in the current directory.
+
+Redesign the attached image as a premium glossy 3D cartoon YouTube Shorts cover, tall vertical (1024x1536 or taller).
+Keep both characters exactly as in the reference:
+- Hero on the left: perfectly round glossy black ball head, white oval eyes, tiny red mouth, no hair or eyebrows, white open hoodie with blue drawstrings, black t-shirt, black cargo pants, blue sneakers with white soles, black hands, tall white chef hat with red band.
+- Pharaoh on the right: blocky toy-like body, striped headdress and braided beard, fully covered in glowing orange spice powder.
+Scene: the hero, shocked, has just sneezed, and the red noodle packet in his hand bursts a huge dramatic cloud of glowing orange spice over the Pharaoh, who is delighted and licking his lips. Big characters, full bodies, dynamic poses, both faces fully visible and unobstructed.
+Background: navy-to-pink night, big moon, clear pyramids, Egyptian palace with warm yellow windows, blue rim light around the hero and orange around the Pharaoh, cinematic, high contrast.
+Composition: the top third is empty night sky for a title added later; the chef hat stays below it. Nothing important near the edges. Plain ground in the bottom tenth.
+Remove all text, the red banner and logos. No letters anywhere, the packet shows only a noodle picture.
