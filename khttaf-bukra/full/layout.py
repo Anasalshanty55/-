@@ -28,7 +28,7 @@ def head(box, shrink=.08):
 def hit(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
-CAND = sorted(((dx, dy) for dx in range(-1200, 1201, 60) for dy in range(-700, 701, 40)), key=lambda c: abs(c[0]) + 1.4 * abs(c[1]))
+CAND = sorted(((dx, dy) for dx in range(-1200, 1201, 60) for dy in range(-720, 721, 40)), key=lambda c: abs(c[0]) + 1.4 * abs(c[1]))
 
 def solve(samples):  # samples: [(heads, {key: box}), ...] of one shot -> {key: (dx, dy)}
     keys = []

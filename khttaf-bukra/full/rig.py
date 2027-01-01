@@ -84,6 +84,8 @@ def patch_sleeve(b, upto):  # paint skin pixels in the top part of a sleeve with
             x[..., :3][m] = col * a
     return b
 
+EXTRA = dict(granny=('rig_citizens_a', 0, 860), hatman=('rig_citizens_a', 1, 1040), scarfmom=('rig_citizens_b', 0, 1040), worker=('rig_citizens_b', 1, 1080))
+
 @functools.lru_cache(maxsize=None)
 def char(name):
     if name in ('khttaf', 'kh_q', 'kh_side'):
@@ -93,7 +95,7 @@ def char(name):
         E = [((197, 190, 27, 32), (297, 188, 17, 31)), ((197, 188, 27, 32), (297, 186, 17, 31)), ((195, 192, 27, 30), (298, 190, 17, 29)), ((200, 186, 28, 34), (298, 184, 18, 33))]
     elif name == 'mom':
         c = build_other('rig_mom', 1040, sh=((.26, .13), (.74, .13)), neck=(.52, .10), hip=((.36, .62), (.66, .62)), head_k=.86, leg_w=.7)
-        c.arm = [(patch_sleeve(u, 1.0), patch_sleeve(f, .45), h) for u, f, h in c.arm]
+        c.arm = [(patch_sleeve(u, 1.0), patch_sleeve(f, 1.0), h) for u, f, h in c.arm]
         E = [((233, 172, 28, 17), (312, 170, 18, 17)), None, ((223, 175, 28, 18), (310, 172, 18, 17)), ((212, 165, 29, 27), (305, 163, 18, 26))]
     elif name == 'salem':
         c = build_other('rig_salem', 830, sh=((.17, .13), (.72, .13)), neck=(.49, .05), hip=((.37, .68), (.68, .68)), head_k=.95)
@@ -106,6 +108,9 @@ def char(name):
         return c
     elif name == 'teacher':
         return build_simple(name, 'rig_teacher_seller', 0, (0, 1, 2, 3, 4, 6, 5, 7, 8), 1080)
+    elif name in EXTRA:
+        sh, row, h = EXTRA[name]
+        return build_simple(name, sh, row, (0, 1, 2, 4, 3, 5, 6, 7, 8), h)
     elif name in ('girl', 'boy'):
         return build_simple(name, 'rig_kids_standing', int(name == 'boy'), range(9), 830)
     else:
@@ -303,7 +308,7 @@ def hand_matrix(c, i, W, E, img, pose_name, wk=1.0, mirrored=False):
         ang = math.degrees(math.atan2(u[0], -u[1])) - HAND_ANG.get(pose_name, 0) * (-1 if mirrored else 1)
         return M(*(W - u * 6), w * fx, h * fy, -ang, .66 * wk)
     ang = math.degrees(math.atan2(u[0], u[1]))
-    return M(*(W - u * 8), w / 2, h * .10, -ang, 1.0 * wk)
+    return M(*(W - u * 8), w / 2, h * .10, ang, 1.0 * wk)
 
 def actor(f, C, name, q, only_hand=None):
     J = skeleton(name, q); c = J['c']; G = J['G']; on = J['on']
@@ -367,7 +372,7 @@ def actor(f, C, name, q, only_hand=None):
         layers += heads; arm(0)
 
     if only_hand is not None:  # redraw one hand on top (hand-holding)
-        layers = [l for l in layers if l[2] == f'hand{only_hand}']
+        layers = [l for l in layers if l[2] in ('arm', 'hand0', 'hand1')] if only_hand == 'arms' else [l for l in layers if l[2] == f'hand{only_hand}']
     if q['shadow'] and only_hand is None:
         k = clamp(1 - q['lift'] / 420)
         shadow(f, C, q['x'], q['g'] - 2, 200 * q['s'] * (.5 + .5 * k), .45 * k)

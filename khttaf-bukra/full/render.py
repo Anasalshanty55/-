@@ -3,6 +3,9 @@
 import sys, os, json, subprocess, cv2, numpy as np
 from multiprocessing import Pool
 from shots import *
+import glob, importlib
+for m in sorted(glob.glob(os.path.join(D, 'shots[0-9].py'))):
+    importlib.import_module(os.path.basename(m)[:-3])
 from engine import W, H, FPS
 import layout
 
@@ -41,9 +44,11 @@ def sample(i):  # every 0.25 s of a shot: heads and text boxes
     return i, out
 
 def layout_pass(lines):
+    for k in [k for k in layout.OFF if int(k.split('|')[0]) in lines]:
+        del layout.OFF[k]  # solve from the authored positions, not from an earlier answer
     with Pool(4) as p:
         got = p.map(sample, lines, chunksize=1)
-    off = {k: v for k, v in layout.OFF.items() if int(k.split('|')[0]) not in lines}
+    off = dict(layout.OFF)
     for i, s in got:
         off.update(layout.solve(s))
     layout.OFF.clear(); layout.OFF.update(off)

@@ -108,7 +108,7 @@ def piano_bits():
     rows = sprites('prop_piano')
     return [prem(cv2.resize(p, None, fx=.68, fy=.68, interpolation=cv2.INTER_AREA)) for row in rows[1:] for p in row]
 
-FALLING = dict(tank=0, wball=3, billboard=1, palm=2, cart=4, bell=7)
+FALLING = dict(tank=0, wball=3, billboard=1, palm=2, cart=4, bell=7, melon1=5, melon2=6, slice=8)
 
 def prop(f, C, name, x, y, h, deg=0.0, alpha=1.0, flip=False, ay=.5):
     img = name if isinstance(name, np.ndarray) else spr(name)
