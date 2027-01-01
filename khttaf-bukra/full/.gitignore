@@ -1,3 +1,4 @@
-khttaf-bukra/full/audio/
-khttaf-bukra/full/out/
+audio/
+out/
+gen.log
 __pycache__/

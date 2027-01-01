@@ -87,9 +87,29 @@ def char(name):
         raw = [[(152, 177, 47, 49), (243, 170, 29, 48)], [(155, 163, 47, 55), (243, 157, 31, 56)], [(159, 167, 53, 52), (258, 164, 24, 53)], [(153, 149, 55, 71), (240, 147, 37, 69)]]
         c.eyes = [[(x + w / 2, y + h / 2, w / 2, h / 2) for x, y, w, h in r] for r in raw]
         return c
+    elif name == 'teacher':
+        return build_simple(name, 'rig_teacher_seller', 0, (0, 1, 2, 3, 4, 6, 5, 7, 8), 1080)
+    elif name in ('girl', 'boy'):
+        return build_simple(name, 'rig_kids_standing', int(name == 'boy'), range(9), 830)
     else:
         raise KeyError(name)
     c.eyes = [None if e is None else view_eyes(c.heads[i].shape[1], c.heads[i].shape[0], e) for i, e in enumerate(E)]
+    return c
+
+def build_simple(kind, sheet_name, row, order, height):  # forearm pieces already carry the hands
+    P_ = sheet(sheet_name)[row]
+    h1, h2, torso, fL, uL, fR, uR, legL, legR = [P_[k] for k in order]
+    c = Char(); c.kind = kind
+    c.torso = prem(torso[0]); th, tw = c.torso.shape[:2]
+    c.heads = [h1[0], h2[0]]; c.faces = dict(calm=0, happy=0, worried=1, shock=1)
+    c.arm = [(Bone(uL, .6, .5), Bone(fL, .8, .25), None), (Bone(uR, .6, .5), Bone(fR, .8, .25), None)]
+    c.leg = [Bone(legL, .5, .1), Bone(legR, .5, .1)]
+    c.hipy = -(c.leg[0].len + legL[0].shape[1] * .15)
+    c.tpos = P(-tw / 2, c.hipy - th * .85)
+    at = lambda fx, fy: c.tpos + (tw * fx, th * fy)
+    c.sh = [at(.2, .17), at(.8, .17)]; c.neck = at(.5, .08); c.hip = [at(.36, .85), at(.66, .85)]
+    c.head_k = 1.1; c.leg_w = .8; c.eyes = [None, None]
+    c.unit = height / -(c.neck[1] - h1[0].shape[0] * c.head_k * .9)
     return c
 
 def build_khttaf(name):
@@ -107,11 +127,13 @@ def build_khttaf(name):
     else:
         tk = 1.0
     t = cv2.resize(torso[0], None, fx=tk, fy=tk, interpolation=cv2.INTER_AREA) if tk != 1 else torso[0]
+    if tk != 1:  # the turned torsos are smaller than the front one, so shorten the sleeves to match
+        uL, fL, uR, fR = [(cv2.resize(p[0], None, fx=.84, fy=.84, interpolation=cv2.INTER_AREA), p[1]) for p in (uL, fL, uR, fR)]
     c.torso = prem(t); th, tw = c.torso.shape[:2]
     c.heads = [ball[0]]
     c.arm = [(Bone(uL, .55, .5), Bone(fL, .5, .3), None), (Bone(uR, .55, .5), Bone(fR, .5, .3), None)]
     c.leg = [Bone(legL, .5, .15), Bone(legR, .5, .15)]
-    c.leg_k = .62  # the cargo legs are long on the sheet
+    c.leg_k = .78 if name == 'kh_side' else .66  # the cargo legs are long on the sheet
     legh = c.leg[0].len * c.leg_k
     c.hipy = -(legh + 45)
     hipf = .80
@@ -225,7 +247,7 @@ def skeleton(name, q):
         out = -1 if i == 0 else 1
         if q['view'] == 'kh_side' or (c.kind == 'kh_side'):
             out = 1
-        hl = (hand.shape[0] * .45) if hand is not None else 105.0
+        hl = (hand.shape[0] * .45) if hand is not None else (105.0 if c.kind.startswith('kh') else 10.0)
         T = q[f'r{i}']
         if T is not None:
             T = (Gi @ (T[0], T[1], 1))[:2]
@@ -246,13 +268,13 @@ def skeleton(name, q):
 def world(J, name):
     return (J['G'] @ (*J[name], 1))[:2]
 
-def hand_matrix(c, i, W, E, img, pose_name, wk=1.0):
+def hand_matrix(c, i, W, E, img, pose_name, wk=1.0, mirrored=False):
     u = (W - E) / (np.linalg.norm(W - E) or 1)
     h, w = img.shape[:2]
     if c.kind.startswith('kh'):
         fx, fy = HAND_WRIST[pose_name]
-        ang = math.degrees(math.atan2(u[0], -u[1])) - HAND_ANG.get(pose_name, 0)
-        return M(*(W - u * 6), w * fx, h * fy, ang, .66 * wk)
+        ang = math.degrees(math.atan2(u[0], -u[1])) - HAND_ANG.get(pose_name, 0) * (-1 if mirrored else 1)
+        return M(*(W - u * 6), w * fx, h * fy, -ang, .66 * wk)
     ang = math.degrees(math.atan2(u[0], u[1]))
     return M(*(W - u * 8), w / 2, h * .10, -ang, 1.0 * wk)
 
@@ -265,10 +287,11 @@ def actor(f, C, name, q, only_hand=None):
         up, fore, hand = c.arm[i]
         img = hands()[q[f'h{i}']] if is_kh else hand
         # the hand sheet pieces of the cast point down; mirror the far thumb
-        HM = hand_matrix(c, i, J[f'W{i}'], J[f'E{i}'], img, q[f'h{i}'])
+        HM = None if img is None else hand_matrix(c, i, J[f'W{i}'], J[f'E{i}'], img, q[f'h{i}'], mirrored=is_kh and i == 0 and q['view'] != 'kh_side')
         if is_kh and (i == 0) and q['view'] != 'kh_side':
             HM = HM @ M(img.shape[1] * HAND_WRIST[q[f'h{i}']][0], 0, img.shape[1] * HAND_WRIST[q[f'h{i}']][0], 0, 0, -1, 1)
-        layers.append((img, HM, f'hand{i}'))
+        if img is not None:
+            layers.append((img, HM, f'hand{i}'))
         layers.append((fore.img, fore.matrix(J[f'E{i}'], J[f'W{i}'], 1.0), 'arm'))
         if q['band'] and i == 1:
             layers.append(('band', (J[f'E{i}'], J[f'W{i}']), 'arm'))
@@ -300,9 +323,10 @@ def actor(f, C, name, q, only_hand=None):
         heads = [(img, M(*neck, w / 2, h * .93, -tilt, c.head_k), 'head')]
     else:
         heads = []
-        pairs = [(FACES[q['expr']], 1.0)]
+        F = getattr(c, 'faces', FACES)
+        pairs = [(F[q['expr']], 1.0)]
         if q['expr0'] and q['mix'] < 1:  # cross-fade with a small squash so faces never pop
-            pairs = [(FACES[q['expr0']], 1.0), (FACES[q['expr']], q['mix'])]
+            pairs = [(F[q['expr0']], 1.0), (F[q['expr']], q['mix'])]
         bump = math.sin(math.pi * clamp(q['mix'])) * .05 if q['expr0'] else 0
         for i, a in pairs:
             img = other_head(view, i, bool(blinking))
@@ -325,7 +349,7 @@ def actor(f, C, name, q, only_hand=None):
         if isinstance(img, str) and img == 'band':
             E, W = A
             P0, P1 = (C @ G @ (*(E + (W - E) * .66), 1))[:2], (C @ G @ (*(E + (W - E) * .9), 1))[:2]
-            T.append(('band', (P0, P1, np.linalg.norm((C @ G)[:2, 0]) * c.arm[1][1].img.shape[1] * .52), tag))
+            T.append(('band', (P0, P1, np.linalg.norm((C @ G)[:2, 0]) * c.arm[1][1].img.shape[1] * .42), tag))
         elif isinstance(img, str):
             sub, HM, E, rad = A
             T.append(('joint', (sub, C @ G @ HM, (C @ G @ (*E, 1))[:2], rad * np.linalg.norm((C @ G)[:2, 0])), tag))
@@ -401,7 +425,7 @@ def alive(q, t, seed=0.0, amp=1.0):  # breathing, sway: never a frozen frame
 
 def reach(J, i):  # furthest the palm of hand i can get from its shoulder, world px
     c = J['c']; up, fore, hand = c.arm[i]
-    palm = (hand.shape[0] * .45) if hand is not None else 105.0
+    palm = (hand.shape[0] * .45) if hand is not None else (105.0 if c.kind.startswith('kh') else 10.0)
     return (up.len + fore.len + palm * .55) * J['k']
 
 def clasp(na, qa, nb, qb, drop=60):
