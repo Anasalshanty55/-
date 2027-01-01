@@ -77,7 +77,7 @@ export const waist=(ch,dz=0)=>ch.f.hip.clone().add(V(0,.05,dz));
 const winG=G_();{const w=(x,y,wd,h,c,z=0)=>{const b=S_.box(wd,h,.22,c,.03);b.position.set(x,y,z);winG.add(b)};w(0,.45,1.5,.9,'#f0dfc0');w(-.6,1.5,.3,1.3,'#f0dfc0');w(.6,1.5,.3,1.3,'#f0dfc0');w(0,2.32,1.5,.36,'#f0dfc0');w(0,.93,1.05,.1,'#8a5a30',.06);
   for(const s of[-1,1])w(s*.72,1.52,.26,1.05,'#3f8a4a',.16);const roof=S_.box(1.75,.16,.5,'#c0553f',.05);roof.position.set(0,2.55,.05);winG.add(roof)}
 export const houseWindow=(x,z,ry=0)=>prop(winG,x,0,z,ry);
-const ledgeG=G_();{const a=S_.box(1.5,.34,.55,'#5b668c',.07);a.position.y=.17;ledgeG.add(a);const b=S_.box(1.62,.1,.66,'#7682a6',.04);b.position.y=.39;ledgeG.add(b)}
+const ledgeG=G_();{const sh=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0x05060f,transparent:true,opacity:.45,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(1.08,.5,1);sh.position.set(.08,.004,.05);ledgeG.add(sh);['#3d4868','#4a567a','#414d70'].forEach((col,i)=>{const a=S_.box(.5,.33,.52-(i==1?.04:0),col,.05);a.position.set((i-1)*.505,.165,0);ledgeG.add(a)});[['#5c688e',-.4],['#55618a',.4]].forEach(([col,x])=>{const b=S_.box(.8,.11,.64,col,.035);b.position.set(x,.385,0);ledgeG.add(b)});const m=S_.box(.3,.025,.5,'#5f7a4a',.012);m.position.set(-.55,.44,.06);ledgeG.add(m)}
 export const ledge=(x,z,s=1)=>prop(ledgeG,x,0,z,0,0,s);
 const seatG=G_();{const a=inked(new THREE.DodecahedronGeometry(.3),toonMat('#6f6a80'),.012);a.scale.set(1.3,.75,1.1);a.position.y=.18;seatG.add(a)}
 export const rock=(x,z,s=1)=>prop(seatG,x,0,z,0,0,s);

@@ -38,7 +38,7 @@ const lie=(u,wake=0)=>{const br=Math.sin(F_.t*2.4);const p=stand(K,0,0,0,{},u);r
 const LIE=()=>{A(K,u=>lie(u),{shadow:false});const g=K.group;g.position.set(-1.78,.7,-1.5);g.rotation.z=1.44;F_.S.sh.add(-1.8,-1.45,2.2,.5,.25,.545)};
 S[5]=[
  [0,c=>{const s=use('night');s.litter(-c.u*6+40,40,{x:0,y:1,z:40});A(K,u=>kRun(40-c.u*0)(Math.max(0,1.4-u*1.4)),{});F_.S.cam.fov=40;cam([.6,1.5,45],[0,.9,43],40);
-   F_.filter='sepia(.8) saturate(.7)';return clock(c.u,1440,360,.85)+pop(c.u-.2,'صبح اليوم',960,960,90,'#ffe9b0')+speed(c.t,.4)}],
+   F_.filter='sepia(.8) saturate(.7) contrast(1.15) brightness(.92)';return clock(c.u,1440,360,.85)+pop(c.u-.2,'صبح اليوم',960,960,90,'#ffe9b0')+speed(c.t,.4)}],
  [.5,c=>{sleeping();LIE();view(600-c.k*30,640,1.75+c.k*.2);return zzz(c.t,560,470)+flash(c.u)}]];
 // ---- level 1: Reem and her kite
 const hopReem=(x,z,yaw,u,o={})=>{const h=Math.abs(Math.sin(u*6.2))*(o.hop??.16);const p=stand(G,x,z,yaw,{},u);p.y=h;p.wL[1]+=h;p.wR[1]+=h;p.hip-=h<.04?.04:0;p.squash=h<.03?-.05:.03;
