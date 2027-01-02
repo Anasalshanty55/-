@@ -1,6 +1,7 @@
 // toon materials, lofted (skinned-like) tubes, two-bone IK and keyframes. Reusable by every model.
 import * as THREE from 'three';
 export {THREE};
+import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 export const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const col=c=>new THREE.Color(c);
 export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
@@ -14,16 +15,22 @@ export function kf(t,keys){let i=0;while(i<keys.length-1&&t>=keys[i+1][0])i++;co
 export const span=(t,a,b,e='io')=>EZ[e](clamp((t-a)/(b-a)));
 export const kick=(t,at,amp,f=3,d=6)=>t<at?0:amp*Math.exp(-d*(t-at))*Math.sin(6.283*f*(t-at));
 
-export const LIGHT={dir:{value:V(-.55,.75,.65).normalize()},rim:{value:col('#ffe3b8')},tint:{value:col('#a493cf')},cool:{value:0},zoom:{value:1},key:{value:col('#ffffff')}};
+// one switch for the render: flat drawn 2D (default) or the glossy 3D toon (?look=3d)
+export const FLAT=!location.search.includes('look=3d');
+export const LIGHT={px:{value:10},dir:{value:V(-.55,.75,.65).normalize()},rim:{value:col('#ffe3b8')},tint:{value:col('#a493cf')},cool:{value:0},zoom:{value:1},key:{value:col('#ffffff')}};
 const VERT=`varying vec3 vN,vW,vP;varying vec2 vUv;void main(){vUv=uv;vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const TOON_LIB=`uniform vec3 dir,rim,tint,key;uniform float cool;varying vec3 vN,vW,vP;varying vec2 vUv;
-vec3 toon(vec3 base,float gloss){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);float d=dot(n,dir);
+${FLAT?`vec3 toon(vec3 base,float gloss){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);float d=dot(n,dir);
+ float s=smoothstep(-.1-fwidth(d),-.1+fwidth(d),d);vec3 c=base*mix(mix(vec3(.66,.62,.80),tint,.22),vec3(1.),s);
+ float f=1.-max(dot(n,v),0.);float l=smoothstep(.52-fwidth(f),.52+fwidth(f),f)*smoothstep(.25,.35,dot(n,normalize(vec3(dir.x<0.?-.6:.6,.7,.25))));
+ return mix(c,vec3(1.,.94,.86),l*.34);}
+vec3 grade(vec3 c){c*=mix(vec3(1.),key,.45);float l=dot(c,vec3(.3,.55,.15));return mix(c,vec3(l)*vec3(.88,.94,1.08),cool);}`:`vec3 toon(vec3 base,float gloss){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);float d=dot(n,dir);
  float band=smoothstep(-.2,.14,d)*.78+smoothstep(.5,.8,d)*.22;vec3 c=base*mix(tint*.74,vec3(1.04),band);
  float f=1.-max(dot(n,v),0.);c+=rim*smoothstep(.62,.74,f)*smoothstep(-.35,.25,dot(n,normalize(vec3(-.8,.5,.1))))*.5;
  c+=vec3(.5,.55,.9)*smoothstep(.72,.86,f)*smoothstep(.1,.5,n.x)*.22;
  if(gloss>0.){vec3 h=normalize(vec3(-.72,.58,.38));c+=vec3(1.)*(smoothstep(.975,.996,dot(n,h))*.32)*gloss;}
  return c;}
-vec3 grade(vec3 c){c*=key;float l=dot(c,vec3(.3,.55,.15));return mix(c,vec3(l)*vec3(.88,.94,1.08),cool);}`;
+vec3 grade(vec3 c){c*=key;float l=dot(c,vec3(.3,.55,.15));return mix(c,vec3(l)*vec3(.88,.94,1.08),cool);}`}`;
 const FLAG=`uniform vec3 color,color2;uniform float gloss,front,vee;void main(){vec3 b=color;
  if(front>0.){float a=abs(vUv.x);float w=front*(vee>0.?clamp((vUv.y-.25)*1.6,0.,1.):1.);if(a<w)b=color2;else if(a<w+.018)b=color*.45;}
  gl_FragColor=vec4(grade(toon(b,gloss)),1.);}`;
@@ -31,11 +38,21 @@ export function toonMat(c,o={}){return new THREE.ShaderMaterial({vertexShader:VE
   uniforms:{...LIGHT,color:{value:col(c)},color2:{value:col(o.color2||c)},gloss:{value:o.gloss||0},front:{value:o.front||0},vee:{value:o.vee||0}}})}
 export const faceMat=(frag,uniforms)=>new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:TOON_LIB+frag,uniforms:{...LIGHT,...uniforms}});
 const outMat=new Map();
-export function outlineMat(w=.0085,c='#1b1420'){const k=w+c;if(!outMat.has(k))outMat.set(k,new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{w:{value:w},c:{value:col(c)},zoom:LIGHT.zoom},
+export function outlineMat(w=.0085,c='#1b1420'){const k=w+c;
+  // flat: a constant width in screen pixels (of a 1920x1080 frame), so wides and close-ups match
+  if(FLAT&&!outMat.has(k))outMat.set(k,new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{s:{value:clamp(w/.0085,.55,1.05)},px:LIGHT.px,c:{value:col('#130f26')}},
+    vertexShader:`uniform float s,px;void main(){vec3 n=normalize(mat3(viewMatrix*modelMatrix)*normal);vec4 p=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);
+      vec2 d=vec2(projectionMatrix[0][0]*n.x*1920.,projectionMatrix[1][1]*n.y*1080.);p.xy+=d/max(length(d),1e-4)*s*px*2./vec2(1920.,1080.)*p.w;
+      // sit the hull 2 cm back so it cannot poke through a touching surface
+      vec4 q=projectionMatrix*(viewMatrix*modelMatrix*vec4(position,1.)-vec4(0.,0.,.02,0.));p.z=q.z/q.w*p.w;gl_Position=p;}`,
+    fragmentShader:`uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}`}));
+  if(!outMat.has(k))outMat.set(k,new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{w:{value:w},c:{value:col(c)},zoom:LIGHT.zoom},
   vertexShader:`uniform float w,zoom;void main(){vec3 n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);p.xyz+=n*w/sqrt(zoom);gl_Position=projectionMatrix*viewMatrix*p;}`,
   fragmentShader:`uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}`}));return outMat.get(k)}
+// split normals at box / cylinder edges would tear the outline: give the hull averaged ones
+const smooth=g=>{if(!/Box|Cylinder|Cone/.test(g.type))return g;const q=new THREE.BufferGeometry();q.setAttribute('position',g.attributes.position.clone());q.setIndex(g.index?.clone()||null);const m=mergeVertices(q,1e-4);m.computeVertexNormals();return m};
 // mesh with its dark outline (inverted hull)
-export function inked(geo,mat,w){const m=new THREE.Mesh(geo,mat);m.frustumCulled=false;if(w!==0){const o=new THREE.Mesh(geo,outlineMat(w));o.frustumCulled=false;m.add(o)}return m}
+export function inked(geo,mat,w){const m=new THREE.Mesh(geo,mat);m.frustumCulled=false;if(w!==0){const o=new THREE.Mesh(FLAT?smooth(geo):geo,outlineMat(w));o.frustumCulled=false;m.add(o)}return m}
 export const ball=(r,mat,sx=1,sy=1,sz=1,w,seg=28)=>{const g=new THREE.SphereGeometry(r,seg,Math.round(seg*.75));g.scale(sx,sy,sz);return inked(g,mat,w)};
 
 // a tube rebuilt every frame along a curve: sleeves, trouser legs, torsos, hair tufts. uv.x = angle from `front` (-1..1), uv.y = along

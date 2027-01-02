@@ -1,6 +1,6 @@
 #!/bin/sh
-# full rebuild: bash build.sh [out.mp4] [frames-dir]   (needs playwright chromium, ffmpeg, python3 numpy scipy)
-set -e; cd "$(dirname "$0")"; OUT=$(realpath -m "${1:-../sample.mp4}"); FR=${2:-$(mktemp -d)}; export NODE_PATH=$(npm root -g)
+# full rebuild: bash build.sh [out.mp4] [frames-dir]; flat 2D look by default, LOOK=3d for the glossy one (needs playwright chromium, ffmpeg, numpy scipy)
+set -e; cd "$(dirname "$0")"; OUT=$(realpath -m "${1:-../sample-${LOOK:-2d}.mp4}"); FR=${2:-$(mktemp -d)}; export NODE_PATH=$(npm root -g)
 [ -d node_modules/three ] || npm i --no-audit --no-fund --silent
 npx esbuild scene.js --bundle --format=esm --outfile=scene.bundle.js --log-level=warning
 N=2034; mkdir -p "$FR/fr" # 33.9 s at 60 fps

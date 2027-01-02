@@ -1,5 +1,5 @@
 // one humanoid rig; KHTTAF, the rich man and the passers-by are settings of it
-import {THREE,V,col,clamp,lerp,toonMat,faceMat,inked,ball,Loft,ik,joint,bez} from './core.js';
+import {FLAT,THREE,V,col,clamp,lerp,toonMat,faceMat,inked,ball,Loft,ik,joint,bez} from './core.js';
 
 // ---------------- face painted on the sphere, so it wraps at every angle including profile
 const FACE=`uniform vec3 color,eyeC,mouthC,lineC,beardC;uniform float gloss,pupil,eyeLine,beard,gold;
@@ -8,20 +8,22 @@ float aa(float d){float w=fwidth(d)+1e-4;return 1.-smoothstep(-w,w,d);}
 void main(){vec3 p=normalize(vP);float az=atan(p.x,p.z),el=asin(clamp(p.y,-1.,1.));vec3 c=color;
  if(beard>0.){float u=az*cos(el);float top=-.50-.24*exp(-u*u*14.)+u*u*.22;float d=max(el-top,abs(u)-1.05);c=mix(c,beardC,aa(d));}
  vec3 base=grade(toon(c,gloss));
+ ${FLAT?`// a thin pale rim all round keeps the black head readable on dark places
+ if(gloss>.5){float f=1.-max(dot(normalize(vN),normalize(cameraPosition-vW)),0.);base=mix(base,vec3(.80,.76,.90),smoothstep(.80,.82,f)*.62);}`:''}
  for(int i=0;i<2;i++){vec4 e=i==0?eL:eR;float sd=i==0?-1.:1.;float u=(az-e.x),v=el-e.y;u=atan(sin(u),cos(u))*cos(el);
   float q=length(vec2(u/e.z,v/max(e.w,.004)));float d=(q-1.)*min(e.z,max(e.w,.02));
   float cut=lids.x,slope=lids.y*sd,happy=lids.z;
   float lidY=e.w*(1.-2.*cut)+u*slope; d=max(d,v-lidY);
   float low=(length(vec2(u/(e.z*1.25),(v+e.w*.9)/e.w))-1.)*e.w; d=mix(d,max(d,-low),happy);
-  if(cos(az-e.x)>0.){ if(eyeLine>0.)base=mix(base,lineC,aa(d-.022)); vec3 ec=eyeC*(.95+.05*smoothstep(-.2,.6,dot(normalize(vN),dir)));
+  if(cos(az-e.x)>0.){ if(eyeLine>0.)base=mix(base,lineC,aa(d-.022)); vec3 ec=${FLAT?'eyeC':'eyeC*(.95+.05*smoothstep(-.2,.6,dot(normalize(vN),dir)))'};
    if(pupil>0.){float pd=length(vec2(u-look.x*e.z*.5,v-look.y*e.w*.5))-pupil;ec=mix(ec,vec3(.1,.05,.1),aa(pd));ec=mix(ec,vec3(1.),aa(length(vec2(u-look.x*e.z*.5+pupil*.35,v-look.y*e.w*.5-pupil*.35))-pupil*.28));}
    base=mix(base,grade(ec),aa(d));}}
  // mouth: mo = half width, open, curve(+smile), centre elevation; mo2 = teeth, round, smirk
  float u=atan(sin(az),cos(az))*cos(el),w=mo.x,x=u/max(w,.01),v=el-mo.w-mo.z*(x*x-.45)-mo2.z*x;
  if(cos(az)>0.&&abs(x)<1.25){float s=sqrt(max(0.,1.-x*x));s=mix(pow(s,.6),s,mo2.y);
   float top=mo.y*.35*s+.012,bot=-mo.y*s-.012;float d=max(max(v-top,bot-v),(abs(x)-1.)*w);
-  if(mo.y<.025){d=length(vec2(max(abs(u)-w*.94,0.),v))-.019;base=mix(base,grade(lineC),aa(d));}
-  else{base=mix(base,grade(lineC),aa(d-.014));vec3 in_=mouthC*.34;
+  if(mo.y<.025){d=length(vec2(max(abs(u)-w*.94,0.),v))-${FLAT?'.03':'.019'};base=mix(base,grade(lineC),aa(d));}
+  else{base=mix(base,grade(lineC),aa(d-${FLAT?'.026':'.014'}));vec3 in_=mouthC*.34;
    if(length(vec2(u/(w*.75),(v-bot)/max(mo.y*.5,.01)))<1.)in_=mouthC;
    if(mo2.x>0.){ if(v>top-.05)in_=vec3(.97);
      if(mo2.x>.5){in_=vec3(.97);if(abs(v-(top+bot)*.5)<.008||abs(fract(u*10.)-.5)<.05)in_=vec3(.25,.15,.2);}
@@ -49,7 +51,7 @@ export class Head{
     if(this.brows)this.brows.forEach((b,i)=>{const sd=i?1:-1,raise=f.brow[i*2],tilt=f.brow[i*2+1],e0=el+(o.browEl??.41)+raise*.15;
       // k runs inner -> outer
       b.set(k=>{const a=sd*(az-.2+k*.44),e=e0+(.5-k)*tilt*.34+Math.sin(k*Math.PI)*.03;return V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(r*1.062)},
-        k=>{const q=r*(o.browW??.055)*(.72+.28*Math.sin(k*Math.PI));return[q,q]},V(0,0,1),.9)});
+        k=>{const q=r*(o.browW??.055)*(FLAT?1.18:1)*(.72+.28*Math.sin(k*Math.PI));return[q,q]},V(0,0,1),.9)});
     if(this.hairUpdate)this.hairUpdate(sway||V())}}
 
 // KHTTAF's white spiky hair: a cap plus curved tufts; tips lag behind head motion
@@ -72,14 +74,20 @@ export function whiteHair(group,r){
     // back
     [-.6,1.38, -1.9,1.22, .40,.62,.17],[.75,1.35, 1.95,1.18, .40,.62,.17],[0,1.5, -.35,1.25, .45,.75,.17],
     [2.55,.75, 2.75,-.10, .16,.24,.21],[3.14,.80, 3.14,-.18, .18,.24,.22],[-2.55,.75, -2.75,-.10, .16,.24,.21],[2.9,1.1, 3.4,.35, .24,.34,.22],[-1.5,1.15, -2.2,.65, .28,.38,.2],[1.6,1.15, 2.3,.65, .28,.38,.2]];
-  const L=T.map(t=>{const l=new Loft(m,18,16,.0065);group.add(l.mesh);return l});
+  // flat look: a few big simple locks instead of many spikes
+  if(FLAT)T.splice(0,T.length,
+    [.45,1.15, -.55,.50, .26,.12,.36],[.95,1.0, 1.05,.50, .24,.16,.26],[-.35,1.1, -1.15,.30, .24,.14,.30],
+    [.2,1.38, -1.0,1.08, .36,.46,.40],[1.1,1.25, 1.75,.95, .34,.40,.36],[0,1.45, .75,1.18, .40,.54,.36],
+    [-1.3,.86, -1.9,.22, .22,.32,.32],[1.35,.86, 1.95,.24, .22,.32,.32],
+    [-2.6,.85, -2.75,-.14, .18,.24,.38],[3.14,.9, 3.14,-.2, .20,.26,.40],[2.6,.85, 2.75,-.14, .18,.24,.38]);
+  const L=T.map(t=>{const l=new Loft(m,18,FLAT?28:16,.0065);group.add(l.mesh);return l});
   const front=V(0,1,0);
   const update=sway=>T.forEach(([a0,e0,a1,e1,h1,h2,w],i)=>{
-    const p0=dirv(a0,e0).multiplyScalar(r*.99),p2=dirv(a1,e1+(h2>.3?.08:0)).multiplyScalar(r*(1.09+h2*.84)),
+    const p0=dirv(a0,e0).multiplyScalar(r*.99),p2=dirv(a1,e1+(h2>.3?.08:0)).multiplyScalar(r*(1.09+h2*(FLAT?1.05:.84))),
       p1=dirv((a0+a1)/2,(e0+e1)/2+.2).multiplyScalar(r*(1.11+h1*.72));
     p2.addScaledVector(sway,.9+.25*Math.sin(i*2.3));p1.addScaledVector(sway,.3);
     const out=dirv((a0+a1)/2,(e0+e1)/2);
-    L[i].set(bez(p0,p1,p2),k=>{const q=r*w*1.32*(k<.3?.74+k*.87:Math.pow(Math.max(0,1-((k-.3)/.7)**1.6),.78))+.004;return[q,q*.5]},out,.35)});
+    L[i].set(bez(p0,p1,p2),k=>{const q=r*w*1.32*(k<.3?.74+k*.87:Math.pow(Math.max(0,1-((k-.3)/.7)**(FLAT?1.1:1.6)),FLAT?1:.78))+.004;return[q,q*(FLAT?.42:.5)]},out,.35)});
   update(V());return update}
 
 // ---------------- hands and shoes
@@ -131,7 +139,7 @@ export class Humanoid{
       const hp=hip.clone().add(V(sd*o.hipW,-.01,0).applyQuaternion(Qs)),ank=foot.clone().add(V(0,o.ankle,0));
       const [knee,end]=ik(hp,ank,o.thigh,o.shin,w(V(sd*(p.knees??.18),0,1)));
       const lp=joint(hp,knee,end),bend=1-clamp(hp.distanceTo(end)/(o.thigh+o.shin));
-      this.leg[i].set(lp,k=>{const r=lerp(o.legR[0],o.legR[1],k)+(k>.82?(o.flare||0)*(k-.82)/.18:0),fold=1+Math.max(0,Math.sin((k-.38)*38))*Math.exp(-((k-.5)**2)*90)*.2*Math.min(1,bend*6);return[r*fold,r*fold]},w(V(0,0,1)),.35);
+      this.leg[i].set(lp,k=>{const r=lerp(o.legR[0],o.legR[1],k)+(k>.82?(o.flare||0)*(k-.82)/.18:0),fold=1+(FLAT?0:1)*Math.max(0,Math.sin((k-.38)*38))*Math.exp(-((k-.5)**2)*90)*.2*Math.min(1,bend*6);return[r*fold,r*fold]},w(V(0,0,1)),.35);
       const sh=this.shoe[i];sh.position.copy(foot).add(end.clone().sub(ank));const tip=p.tip?p.tip[i]:0;sh.rotation.set(tip,fy,0,'YXZ');this.foot[i]=sh.position.clone();
       if(this.pocket){const pk=this.pocket[i],c=lp(.3);pk.position.copy(c).add(V(sd*o.legR[0]*.95,0,0).applyQuaternion(Q));pk.quaternion.setFromUnitVectors(Y,hp.clone().sub(knee).normalize());pk.rotateY(yaw)}
       // arm: the hand target is pushed out of body and head so limbs never pass through them
@@ -142,7 +150,7 @@ export class Humanoid{
       const rc=i==0&&p.reach;if(rc)tgt.lerp(V(rc[0],rc[1],rc[2]),rc[3]);
       const [el,wr]=ik(shp,tgt,o.upper,o.fore,V(...E[i]).applyQuaternion(Qc));
       const ap=joint(shp,el,wr,.58),ab=1-clamp(shp.distanceTo(wr)/(o.upper+o.fore));
-      this.arm[i].set(ap,k=>{const r=lerp(o.armR[0],o.armR[1],k),fold=1+Math.max(0,Math.sin((k-.34)*40))*Math.exp(-((k-.48)**2)*80)*.22*Math.min(1,ab*5);return[r*fold,r*fold]},fc,.6);
+      this.arm[i].set(ap,k=>{const r=lerp(o.armR[0],o.armR[1],k),fold=1+(FLAT?0:1)*Math.max(0,Math.sin((k-.34)*40))*Math.exp(-((k-.48)**2)*80)*.22*Math.min(1,ab*5);return[r*fold,r*fold]},fc,.6);
       const dir=wr.clone().sub(el).normalize();
       this.cuff[i].set(k=>wr.clone().addScaledVector(dir,lerp(-.06,.005,k)),k=>{const r=o.armR[1]*(1.12-.08*k);return[r,r]},fc,.25);
       const hg=this.hand[i].g;hg.position.copy(wr);const hd=rc?dir.clone().lerp(V(...p.reachDir),rc[3]).normalize():dir;hg.quaternion.setFromUnitVectors(Y,hd);

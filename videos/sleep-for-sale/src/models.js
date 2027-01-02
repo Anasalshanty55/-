@@ -1,9 +1,9 @@
 // the casts. KHTTAF = the reusable channel model.
-import {THREE,V,clamp,toonMat,inked,ball,Loft,bez} from './core.js';
+import {FLAT,THREE,V,clamp,toonMat,inked,ball,Loft,bez} from './core.js';
 import {Humanoid,whiteHair} from './char.js';
 
 export function khttaf(){
-  return new Humanoid({headR:.29,torso:.37,neck:.045,shoulderW:.165,shoulderY:-.045,upper:.20,fore:.20,armR:[.075,.056],hipW:.092,thigh:.245,shin:.245,legR:[.098,.08],flare:.012,ankle:.08,handS:1.12,shoeS:1.08,
+  return new Humanoid({headR:.29,torso:.37,neck:.045,shoulderW:.165,shoulderY:-.045,upper:.20,fore:.20,armR:[.075,.056],hipW:.092,thigh:.245,shin:.245,legR:[.098,.08],flare:.012,ankle:.08,handS:FLAT?1.3:1.12,shoeS:1.08,
     profile:[[.165,.125],[.158,.118],[.165,.124],[.18,.132],[.165,.12],[.09,.08]],bodyR:[.2,.17],
     top:'#eeeaf4',inner:'#25212e',front:.17,cuff:'#d9d4e6',pants:'#312c3d',handC:'#1e1a26',shoe:'#2f7dff',shoe2:'#1f5fd0',sole:'#ffffff',toe:'#ffffff',pockets:true,
     head:{skin:'#0e0b14',gloss:1,line:'#f4f0fa',brow:'#f4f1fb',browW:.076,browInk:.003,browEl:.39,ink:.009,hair:whiteHair,eyeScale:1.09},
