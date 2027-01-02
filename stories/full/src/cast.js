@@ -40,7 +40,7 @@ export function person(o){
         for(const y of[-.5,.5]){const q=inked(new THREE.TorusGeometry(y<0?1.08:1,.07,8,36),toonMat('#a87c48'),.004);q.rotation.x=Math.PI/2;q.position.y=y;c.collar.add(q)}
         const tape=new THREE.Mesh(new THREE.BoxGeometry(.35,1.02,.08),toonMat('#e8d9a8'));tape.position.z=1.04;c.collar.add(tape)}c.collar.visible=false;add(c.collar)},
     update(c,p){const {Qc,Qh,neck,head,chest,fc}=c.f,r=c.o.headR;
-      if(o.robe)robeUpdate(c,p,[.16*w,.12*w],[.08*w,.07*w],o.down||.82);
+      if(o.robe)robeUpdate(c,p,[.178*w,.138*w],[.08*w,.07*w],o.down||.82);
       if(o.beard){const h=v=>v.applyQuaternion(Qh).add(head),L=o.beardLen||.2;
         const a=h(V(0,-r*.62,r*.72)),b=h(V(0,-r*1.25,r*.98)),sw=p.sway3||V(),e=h(V(0,-r*1.2,r*.85)).add(V(0,-L,0)).addScaledVector(sw,2);e.y=Math.max(e.y,.06);
         c.beard.set(bez(a,b,e),k=>{const q=r*(.62*(1-k*.75))*(1+.06*Math.sin(k*26))+.006;return[q,q*.5]},fc,.5);

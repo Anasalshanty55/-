@@ -16,6 +16,6 @@ window.render=t=>{let n=shots.findIndex(s=>t<s[1]);if(n<0)n=shots.length-1;const
   if(F_.S){F_.S.frame?.();R.domElement.style.opacity=1;$('bg').style.background=F_.S.bg||'#000';R.render(F_.S.scene,F_.S.cam)}else{R.domElement.style.opacity=0;$('bg').style.background='#000'}
   $('gl').style.filter=$('bg').style.filter=F_.filter;
   // a short dip between levels, fade at the very end
-  if(i&&L[i].level!==L[i-1].level&&t-L[i].t<.3&&t>=L[i].t)o+=rect('#0b0714',1-(t-L[i].t)/.3);
+  if(i&&L[i].level!==L[i-1].level&&t-L[i].t<.25&&t>=L[i].t)o+=rect('#0b0714',.7*(1-(t-L[i].t)/.25));
   if(t>TL.dur-.35)o+=rect('#000',Math.min(1,(t-TL.dur+.35)/.35));
   $('s').innerHTML=o};

@@ -15,7 +15,7 @@ const camp=()=>use('camp');
 // ---------------- level 3
 S[30]=[
  [0,c=>{camp();A(K,u=>col_0(move(K,[-4.4,2.2],[-1.7,.4],u*1.35,{S:.4,em:'surprised'},u)));saleh(.2,-.4,-.4);hind(1.35,-.3,-.5);badr(2.7,-1.1,-.6,{},hugPot);potAt();
-   cam([-.5+c.k*1.2,3.3-c.k*.9,7.4-c.k*1.4],[0,.8,-1],40);return pop(c.u-.3,'نار، وقدور...',1500,190,84,'#ffd23f')}],
+   cam([-.5+c.k*1.2,3.2-c.k*.8,6.2-c.k*.5],[0,.8,-1],46);return pop(c.u-.3,'نار، وقدور...',1500,190,84,'#ffd23f')}],
  [.58,c=>{camp();const eye=(p,u)=>{p.face=blink(em('worried',[u<.7?-1:u<1.4?1:-1,0]),u)};saleh(-1.5,.2,0,{},eye);hind(0,.4,0,{},eye);badr(1.7,.1,0,{},(p,u)=>{hugPot(p);eye(p,u+.25)});potAt();
    cam([0,1.25,5.0-c.k*.5],[0,1.05,0],36);return pop(c.u-.5,'رقابهم بكرتون!',960,960,80,'#fff')}]];
 const col_0=p=>p;
@@ -93,7 +93,7 @@ S[43]=[
  [.6,c=>{br();line4(c,8);const z=8+.62*c.u;cam([.35,3.6-c.k*.4,z-4.6],[0,.3,z+3],46);return''}]];
 S[44]=[
  [0,c=>{br();const stop=Math.min(c.u,.8);A(K,u=>{const p=col_(move(K,[0,0],[0,1000],25.4+.6*Math.min(u,.8),{S:.36,em:'surprised'},u));if(u>.8){Object.assign(p,{wL:p.wL,wR:p.wR})}p.head=[0,-.12*seg(.8,1.2,u),0];return p});
-   cam([.9,1.35,23.6],[0,1.15,28],34-c.k*8);return pop(c.u-1,'باب أزرق...',470,300,90,'#8ac8ff','#0a2a5a',-4)+pop(c.u-2,'زي باب الخباز!',480,440,60,'#fff')}],
+   cam([.9,1.35,23.6],[0,1.15,28],34-c.k*8);return pop(c.u-1,'باب أزرق...',470,300,90,'#8ac8ff','#0a2a5a',-4)+pop(c.u-c.d*.55,'زي باب الخباز!',480,440,60,'#fff')}],
  [.6,c=>{br();const push=seg(.15,.45,c.u,'out');A(K,u=>{const p=col_(stand(K,0,14+.22*push,0,{},u));p.lean=.25*push*(1-seg(.6,1.2,u));p.face=em('surprised');return p});hind(0,13.35,0,{},(p)=>{p.hR=[.08,.0,.5*push+.2];p.hL=[-.08,.0,.5*push+.2];p.curl=[0,0]});badr(0,12.2,0,{},hugPot);potAt();
    cam([2.5,1.3,14.2],[0,.95,13.7],38);return slam(c.u-.15,'امش!',1500,270,140,'#fff','#7a1a4a',7,.7)}]];
 const dangle=(u,rise=0)=>{const k=clamp(u/.35),p=col_(stand(BA,-1.28,10,Math.PI/2,{},u)),y=lerp(0,-1.68,EZ.in(k))+rise*1.68;p.y=y;p.x=lerp(-.25,-1.28,k)+rise*.9;const sw=Math.sin(u*5)*.1*(1-rise);

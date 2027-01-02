@@ -32,7 +32,7 @@ S[65]=[
  [.55,c=>{fount(960,640,2.5+c.k*.2);hug(c,{k:p=>{p.face=F('open','smile',[.2,1,.2,1]);p.head=[0,.05,0];p.hL=[-.15,-.05,.4];p.hR=[.15,-.05,.4]},g:(p,u)=>{p.face=u>1.0?F('happy','smile',[.5,.5,.5,.5]):F('sad','closed',[.2,1.2,.2,1.2]);p.hL=[-.24,-.34,.06];p.hR=[.24,-.34,.06];p.lean=0}});return pop(c.u-.2,'(ما قلتش: بعدين)',960,950,58,'#fff')}]];
 const saSit=(c,mod)=>{ledge(1.75,-.9,.9);who(SA,1.75,-.72,-.35,{},undefined,{shadow:false});A(SA,u=>{const p=sit(SA,1.75,-.74,-.35,.42,{},u);p.lean=.14;p.hR=[.2,-.28,.34];p.curl=[.5,1];p.face=blink(em('sad'),u);if(mod)mod(p,u);return p});cane(SA)};
 S[66]=[
- [0,c=>{fount(1230,640,1.7+c.k*.3);A(K,u=>sit(K,.2,-.5,.75,.32,{face:em('listen',[1,0])},u));ledge(.2,-.6,.6);saSit(c,(p,u)=>{p.head=[0,.34,0];p.face=talk(em('sad',[0,-1]),u,1.2,4)});return pop(c.u-1.8,'أخو... اسمه سعود',600,250,80,'#cfe4ff')}],
+ [0,c=>{fount(1230,640,1.7+c.k*.3);A(K,u=>sit(K,.2,-.5,.75,.32,{face:em('listen',[1,0])},u));ledge(.2,-.6,.6);saSit(c,(p,u)=>{p.head=[0,.34,0];p.face=talk(em('sad',[0,-1]),u,1.2,4)});return pop(c.u-c.d*.45,'أخو... اسمه سعود',600,250,80,'#cfe4ff')}],
  [.6,c=>{fount(1300,600,3.0);saSit(c,(p,u)=>{p.head=[-.2,.14,0];p.face=talk(em('sad',[-.5,-.3]),u,0,1.5)});const gl=Math.max(0,1-Math.abs(c.u-.8)*4);return gl>0?`<path d="M1000 470 l14 40 l40 14 l-40 14 l-14 40 l-14 -40 l-40 -14 l40 -14z" fill="#fff" opacity="${gl}"/>`:''}]];
 // ---- the memory, drawn in ink: two boys
 const memory=()=>{const s=use('green');F_.filter='sepia(.8) saturate(.75) contrast(1.35) brightness(.82)';return s};
@@ -173,10 +173,10 @@ S[96]=[
  [0,c=>{heart(HZ,{});const s=P.heart;s.door(0,HZ-4.5,seg(1.3,2.2,c.u));A(K,u=>turn(K,0,HZ-1.4,0,Math.PI,seg(0,1.1,u,'lin'),{face:em('determined')},u));who(SA,-.75,HZ-.5,Math.PI,{face:em('determined')});cane(SA);who(SU,.75,HZ-.3,Math.PI,{face:em('surprised')});
    cam([.4,1.6,HZ-3.6-c.k*.5],[0,1.0,HZ-.8],46);shake(1.4,.1);return slam(c.u-.1,'فوراً!',1500,250,140,'#ffe14a','#7a4a10',-8,.9)+pop(c.u-1.8,'انفتح الطريق',960,940,80,'#fff')}]];
 S[97]=[
- [0,c=>{lawn([960,590,1.55]);const jump=(ch,x0,x1,z1,t0)=>A(ch,u=>{const k=clamp((u-t0)/.8),dx=x1-x0,len=Math.hypot(dx,z1+1.8),p=move(ch,[x0,-1.8],[x0+dx*3,-1.8+(z1+1.8)*3],len*k,{run:true,em:'happy'},u);return raise(p,Math.sin(Math.PI*clamp((lerp(-1.8,z1,k)+.9)/1.8))*.2)});
+ [0,c=>{lawn([960,590,1.55]);const jump=(ch,x0,x1,z1,t0)=>A(ch,u=>{const k=clamp((u-t0)/.8),dx=x1-x0,len=Math.hypot(dx,z1+1.8),p=move(ch,[x0,-1.8],[x0+dx*3,-1.8+(z1+1.8)*3],len*k,{run:true,em:'happy'},u);return ch===K?raise(p,Math.sin(Math.PI*clamp((lerp(-1.8,z1,k)+.9)/1.8))*.2):p});
   jump(K,.2,.95,1.3,0);jump(SU,-.2,-.9,1.15,.35);jump(SA,0,0,.55,.75);const shut=seg(c.d*.5,c.d*.62,c.u,'in');if(shut>0)for(const d of[-1,1]){const q=add(slabL[d<0?0:1]);q.position.set(d*lerp(.98,.33,shut),.74,-.06)}
    const t=add(tuft);t.position.set(0,.8,.05);t.visible=shut>.9;shake(c.d*.62,.1);return slam(c.u-c.d*.62,'طق!',1580,620,150,'#fff','#6a5a8a',8,.9)}],
- [.72,c=>{lawn([960,560,2.8+c.k*.4],{sign:false});for(const d of[-1,1]){const q=add(slabL[d<0?0:1]);q.position.set(d*.33,.74,-.06)}const t=add(tuft);t.position.set(0,.8,.05);return pop(c.u-.1,'لحية صالح!',960,930,70,'#fff')}]];
+ [.72,c=>{lawn([960,560,2.8+c.k*.4],{sign:false});for(const d of[-1,1]){const q=add(slabL[d<0?0:1]);q.position.set(d*.33,.74,-.06)}const t=add(tuft);t.position.set(0,.8,.05);return pop(c.u+.4,'لحية صالح!',960,930,70,'#fff')}]];
 const slabL=[-1,1].map(d=>{const g=new THREE.Group(),grain=c=>canvasTex(128,512,q=>{q.fillStyle=c;q.fillRect(0,0,128,512);q.strokeStyle='rgba(30,45,18,.45)';for(let i=0;i<14;i++){q.lineWidth=1+rn(i)*3;q.beginPath();const x=rn(i+3)*128;q.moveTo(x,0);q.bezierCurveTo(x+rn(i)*30-15,170,x-rn(i+1)*30+15,340,x,512);q.stroke()}}),
     wood=['#5f7d3e','#6b8a45','#557236'].map(c=>new THREE.MeshBasicMaterial({map:grain(c)}));
   for(let i=0;i<4;i++){const b=R.inked(new THREE.BoxGeometry(.16,1.48,.09+(i%2)*.015),wood[i%3],.007);b.position.x=(i-1.5)*.165;g.add(b)}
@@ -222,9 +222,9 @@ S[105]=[
 const writer=(c,done)=>{who(K,.86,.35,Math.PI,{},(p,u)=>{const w=done?0:Math.sin(u*13)*.05;p.hR=done?[.24,-.3,.08]:[.1+w,.2,.34];p.curl=[.4,.8];p.head=[0,.05,0];p.face=em(done?'soft':'determined')})};
 S[106]=[
  [0,c=>{lawn([960,430,2.3+c.k*.3]);writer(c,false);return ''}],
- [.3,c=>{lawn([960,400,3.2],{chalk:true});const n=seg(0,1.4,c.u,'lin');return c.u<1.5?`<circle cx="${1500-n*1080}" cy="${660+Math.sin(c.u*20)*14}" r="11" fill="#fff" stroke="#a8641a" stroke-width="4"/>`:''}],
+ [.22,c=>{lawn([960,400,3.2],{chalk:true});const n=seg(0,.85,c.u,'lin');return c.u<.95?`<circle cx="${1500-n*1080}" cy="${660+Math.sin(c.u*20)*14}" r="11" fill="#fff" stroke="#a8641a" stroke-width="4"/>`:''}],
  // the old words crumble and the new ones take the panel: nothing in front, held to the end of the line
- [.55,c=>{const neu=c.u>=.35;lawn([960,395,3.0+c.k*.12],{neu});let o='';for(let i=0;i<40;i++){const u=c.u-.05-rn(i)*.3;if(u<0)continue;o+=`<path d="M${560+rn(i+1)*800} ${430+u*u*620+rn(i+2)*80} l16 5 l-7 16z" fill="#e8d5ac" stroke="#6a4a2a" stroke-width="3"/>`}return o}]];
+ [.45,c=>{const neu=c.u>=.3;lawn([960,395,3.0+c.k*.12],{neu});let o='';for(let i=0;i<40;i++){const u=c.u-.05-rn(i)*.3;if(u<0)continue;o+=`<path d="M${560+rn(i+1)*800} ${430+u*u*620+rn(i+2)*80} l16 5 l-7 16z" fill="#e8d5ac" stroke="#6a4a2a" stroke-width="3"/>`}return o}]];
 S[107]=[
  [0,c=>{lawn([960,500,1.65+c.k*.15],{neu:true});who(MU,.0,.5,0,{},(p,u)=>{p.hL=[-.16,-.25,.4];p.hR=[.16,-.25,.4];p.eL=[-.8,-.6,-.2];p.eR=[.8,-.6,-.2];p.face=talk(em('happy'),u,.2,2)});const a=handPos(MU,0).lerp(handPos(MU,1),.5);bread(a.x,a.y+.04,a.z+.06);smell([a.x,a.y+.1,a.z],[a.x-.8,a.y+.2,a.z],.1,.014);
    return bubble(c.u-.2,1500,620,'الخبز برد!',90,4)}],

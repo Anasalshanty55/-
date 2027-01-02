@@ -22,5 +22,10 @@ for i,l in enumerate(L):
     if l['level']!=L[i-1]['level']:t+=.8
     l['t']=round(t,3);l['d']=round(max(1.7,n(l['text'])/WPS+.35),3);t+=l['d']
 end=L[-1]['t']+L[-1]['d']+3.0
+# the real narration (voice.py) replaces the estimate
+vf=os.path.join(here,'starts.json')
+if os.path.exists(vf):
+    V=json.load(open(vf));end=V['dur'];assert len(V['starts'])==len(L)
+    for i,l in enumerate(L):l['t']=V['starts'][i];l['d']=round((V['starts'][i+1] if i+1<len(L) else end)-l['t'],3)
 json.dump({'lines':L,'starts':[l['t'] for l in L],'dur':round(end,2)},open(os.path.join(here,'tl.json'),'w'),ensure_ascii=False)
 print(len(L),'lines',round(end,1),'s')
