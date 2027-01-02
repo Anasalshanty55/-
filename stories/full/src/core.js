@@ -14,9 +14,9 @@ export function kf(t,keys){let i=0;while(i<keys.length-1&&t>=keys[i+1][0])i++;co
 export const span=(t,a,b,e='io')=>EZ[e](clamp((t-a)/(b-a)));
 export const kick=(t,at,amp,f=3,d=6)=>t<at?0:amp*Math.exp(-d*(t-at))*Math.sin(6.283*f*(t-at));
 
-export const LIGHT={dir:{value:V(-.55,.75,.65).normalize()},rim:{value:col('#ffe3b8')},tint:{value:col('#a493cf')},cool:{value:0},zoom:{value:1}};
+export const LIGHT={dir:{value:V(-.55,.75,.65).normalize()},rim:{value:col('#ffe3b8')},tint:{value:col('#a493cf')},cool:{value:0},door:{value:new THREE.Vector2()},zoom:{value:1}};
 const VERT=`varying vec3 vN,vW,vP;varying vec2 vUv;void main(){vUv=uv;vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
-export const TOON_LIB=`uniform vec3 dir,rim,tint;uniform float cool;varying vec3 vN,vW,vP;varying vec2 vUv;
+export const TOON_LIB=`uniform vec3 dir,rim,tint;uniform float cool;uniform vec2 door;varying vec3 vN,vW,vP;varying vec2 vUv;
 vec3 toon(vec3 base,float gloss){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);float d=dot(n,dir);
  float band=smoothstep(-.035,.035,d),hi=smoothstep(.72,.76,d);vec3 c=base*mix(tint*.72,vec3(1.),band)*(1.+hi*.09);
  float f=1.-max(dot(n,v),0.),side=dir.x<0.?-1.:1.;
@@ -24,7 +24,8 @@ vec3 toon(vec3 base,float gloss){vec3 n=normalize(vN),v=normalize(cameraPosition
  c+=vec3(.45,.55,.95)*smoothstep(.7,.76,f)*smoothstep(.2,.5,-n.x*side)*.16;
  if(gloss>0.){vec3 h=normalize(vec3(-.72,.58,.38));c+=vec3(1.)*(smoothstep(.975,.996,dot(n,h))*.32)*gloss;}
  return c;}
-vec3 grade(vec3 c){float l=dot(c,vec3(.3,.55,.15));return mix(c,vec3(l)*vec3(.88,.94,1.08),cool);}`;
+vec3 grade(vec3 c){float l=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(l)*vec3(.88,.94,1.08),cool);
+ if(door.y>0.)c*=mix(1.,.04,smoothstep(door.x,door.x-door.y,vW.z));return c;}`;
 const FLAG=`uniform vec3 color,color2,pc;uniform float gloss,front,vee,pat;void main(){vec3 b=color;
  if(pat>0.){float u=vUv.x*3.14159,v=vUv.y;float m=pat<1.5?step(length(vec2(fract(u*3.4+step(.5,fract(v*6.))*.5)-.5,fract(v*12.)-.5)),.19):pat<2.5?step(.66,fract(v*11.)):max(step(.86,fract(u*2.6)),step(.86,fract(v*9.)));b=mix(b,pc,m);}
  if(front>0.){float a=abs(vUv.x);float w=front*(vee>0.?clamp((vUv.y-.25)*1.6,0.,1.):1.);if(a<w)b=color2;else if(a<w+.018)b=color*.45;}

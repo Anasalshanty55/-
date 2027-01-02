@@ -27,9 +27,9 @@ function headGear(o){return(g,r,shape)=>{const hm=toonMat(o.hair||'#2a1c18'),hm2
   if(o.scarf){const m=toonMat(o.scarf),m2=toonMat(o.trim||o.scarf);
     shell(g,shape,r,m,a=>a<.8?.66-a*a*.12:a<1.35?.58-(a-.8)*3.4:-1.29,1.11,.012,11);
     // the drape: falls from jaw to shoulders in folds
-    const P=[],I=[],NA=90,NT=12;for(let i=0;i<=NA;i++){const az=i/NA*6.28318-3.14159,a=Math.abs(az),y0=a<1.1?-.93+.1*(a/1.1):-.55;
-      for(let j=0;j<=NT;j++){const t=j/NT,fold=1+.12*t*Math.sin(az*10+t*2),rad=r*(.86+.5*t)*fold,y=r*(y0+(-1.46-.5*Math.max(0,Math.cos(az))**2+.035*Math.sin(az*10)*t-y0)*t);
-        P.push(Math.sin(az)*rad*(o.sw||1),y,Math.cos(az)*rad*.86-r*.04)}}
+    const P=[],I=[],NA=90,NT=12;for(let i=0;i<=NA;i++){const az=i/NA*6.28318-3.14159,a=Math.abs(az),y0=a<1.1?-.93+.1*(a/1.1):-.55,yb=a<1.57?-2.05+.4*(a/1.57):-1.65-1.75*Math.pow((a-1.57)/1.57,.8);
+      for(let j=0;j<=NT;j++){const t=j/NT,fold=1+.13*t*Math.sin(az*11+t*2.5),rad=r*(.86+.52*Math.pow(t,.7))*fold,y=r*(y0+(yb+.07*Math.sin(az*11)*t-y0)*t);
+        P.push(Math.sin(az)*rad*(o.sw||1),y,Math.cos(az)*rad*(a<1.57?.9:.8)-r*.06)}}
     for(let i=0;i<NA;i++)for(let j=0;j<NT;j++){const a=i*(NT+1)+j,b=a+NT+1;I.push(a,a+1,b,a+1,b+1,b)}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setIndex(I);geo.computeVertexNormals();m.side=THREE.DoubleSide;g.add(inked(geo,m,.0065));
     // trimmed edge round the face
@@ -79,7 +79,7 @@ export function person(o){
     update(c,p){const {Qc,Qs,Qh,neck,head,chest,fc}=c.f,r=c.o.headR,sw=p.sway3||V();
       if(o.robe)skirtUpdate(c,p,[.168*w,.128*w],[.06*w,.05*w],o.down||.82);
       if(o.beard){const h=v=>v.applyQuaternion(Qh).add(head),L=o.beardLen||.2;
-        const a=h(V(0,-r*.8,r*.66)),b=h(V(0,-r*1.32,r*.98)),e=h(V(0,-r*1.2,r*.85)).add(V(0,-L,0)).addScaledVector(sw,2.4);e.y=Math.max(e.y,.06);
+        const a=h(V(0,-r*.8,r*.66)),b=h(V(0,-r*1.32,r*.98)),e=h(V(0,-r*1.2,r*(L>.5?1.25:.85))).add(V(0,-L,0)).addScaledVector(sw,2.4);e.y=Math.max(e.y,.06);
         c.beard.set(bez(a,b,e),k=>{const q=r*(.66*(1-Math.pow(k,.8)*.92))*(1+.09*Math.sin(k*24))+.005;return[q*1.12,q*.55,.17,9,k*7]},fc,.16);
         const ax=V(1,0,0).applyQuaternion(Qh);c.strand.forEach((m,i)=>{const sd=i?1:-1;m.set(bez(a.clone().addScaledVector(ax,sd*r*.42),b.clone().addScaledVector(ax,sd*r*.58),a.clone().lerp(e,.76).addScaledVector(ax,sd*r*.2).addScaledVector(fc,.01)),k=>{const q=r*.3*(1-k*.86)+.004;return[q,q*.55,.18,6,k*8]},fc,.3)});
         c.beard2.set(bez(h(V(0,-r*.86,r*.82)),h(V(0,-r*1.32,r*1.1)),a.clone().lerp(e,.72).addScaledVector(fc,.035)),k=>{const q=r*.34*(1-k*.8)+.005;return[q,q*.5,.14,7,k*4]},fc,.5);
@@ -94,16 +94,16 @@ export function person(o){
       const on=!!p.collar;c.collar.visible=on;if(on){c.collar.position.copy(neck).add(V(0,.035,0).applyQuaternion(Qc));c.collar.quaternion.copy(Qc);c.collar.scale.set(r*.9*(1+(w-1)*.3),.13,r*.9)}}})}
 
 // Saleh: long, thin old man; Saud shares his hooked nose and brows but is broader, capped, grey-blue
-export const saleh=()=>person({size:1.04,girth:.9,headR:.212,skin:'#bd7d55',skull:{wide:.9,tall:1.13,chin:.1,jaw:-.04},nose:'hook',ears:1.25,age:1,iris:'#4a3420',hair:'#eeeae0',hair2:'#d8d6d2',brow:'#eeeae0',browW:.11,style:'bald',beard:'#f0ece2',beard2:'#dcd8d0',beardLen:.36,glasses:true,eyeScale:.72,
+export const saleh=()=>person({size:1.04,girth:.9,headR:.212,skin:'#bd7d55',skull:{wide:.9,tall:1.13,chin:.1,jaw:-.04},nose:'hook',ears:1.25,age:1,iris:'#4a3420',hair:'#eeeae0',hair2:'#d8d6d2',brow:'#eeeae0',browW:.11,style:'bald',beard:'#f0ece2',beard2:'#dcd8d0',beardLen:.7,glasses:true,eyeScale:.72,
   top:'#8c6844',robe:'#8c6844',hem:'#d2a65a',collar:'#5d4630',belt:'#d9b36a',sleeveR:.085,pat:3,pc:'#7a5836',down:.72,shoe:'#5a3a24'});
 export const saud=()=>person({size:.98,girth:1.04,headR:.216,skin:'#c28660',skull:{wide:1.06,tall:1.03,jaw:.12},nose:'hook',ears:1.2,age:1,iris:'#4a3420',hair:'#d9d9de',hair2:'#b9bcc6',brow:'#e4e4ea',browW:.11,style:'bald',cap:'#f1ede2',beard:'#d8dae0',beard2:'#c2c5ce',beardLen:.2,eyeScale:.72,
   top:'#52688a',robe:'#52688a',hem:'#c9cfe0',collar:'#3a4a68',belt:'#c9a05a',sleeveR:.082,pat:2,pc:'#455a7a',down:.78});
 export const hind=()=>person({size:.82,girth:.88,headR:.205,skin:'#dd9e76',skull:{wide:1.03,tall:.98,jaw:-.15,chin:.11,cheek:.03},nose:'point',lash:1,lips:'#b04458',blush:.35,iris:'#2c5040',hair:'#2a1a14',brow:'#3a2018',browW:.058,arch:.08,scarf:'#8a3a62',trim:'#e0b648',pin:'#ffd23f',
-  top:'#6d7f38',robe:'#6d7f38',hem:'#d9be55',collar:'#d9be55',belt:'#5a4022',pat:3,pc:'#82964a',shoe:'#3a2a22'});
+  top:'#6d7f38',robe:'#6d7f38',hem:'#d9be55',collar:'#d9be55',belt:'#5a4022',pat:3,pc:'#82964a',shoe:'#3a2a22',down:.97});
 export const badr=()=>person({size:1.3,girth:1.72,belly:true,headR:.232,skin:'#a4673f',skull:{wide:1.15,tall:.95,jaw:.2,cheek:.12,crown:.06},nose:'wide',blush:.4,iris:'#241208',hair:'#1c1414',hair2:'#33231c',style:'curly',browW:.085,arch:.06,eyeScale:.74,ears:.85,mouthScale:1.1,
   top:'#e07b35',front:.1,inner:'#f7e7c4',collar:'#b8551c',lapel:1.5,buttons:'#f7e7c4',belt:'#4a2a18',pants:'#3f5a74',shoe:'#f0ead8'});
 export const mum=()=>person({size:1.05,girth:.98,headR:.208,skin:'#d99e78',skull:{wide:.98,tall:1.03,jaw:-.07,chin:.04},nose:'button',lash:1,lips:'#b44a55',blush:.3,iris:'#3a2014',hair:'#2a1a14',browW:.055,arch:.06,scarf:'#2f7c8a',trim:'#f0d070',pin:'#f0d070',
-  top:'#a34560',robe:'#a34560',hem:'#e8c66a',collar:'#e8c66a',belt:'#6a2438',pat:1,pc:'#c9667c',down:.86});
+  top:'#a34560',robe:'#a34560',hem:'#e8c66a',collar:'#e8c66a',belt:'#6a2438',pat:1,pc:'#c9667c',down:.97});
 export const baker=()=>person({size:1.12,girth:1.3,belly:true,headR:.212,skin:'#c2835b',skull:{wide:1.08,tall:.98,jaw:.24},nose:'wide',moustache:1.25,hair:'#3a2418',hair2:'#4a2e1e',style:'short',cap:'chef',browW:.095,
   top:'#c7573f',apron:'#f4efe4',buttons:'#f4efe4',pants:'#54473c'});
 export const boy=()=>person({size:.66,girth:.78,headR:.205,skin:'#cf9268',skull:{wide:1.05,tall:.96,cheek:.09,jaw:.05},nose:'wide',freckles:1,blush:.5,iris:'#3a2410',hair:'#4a2a18',hair2:'#63391f',style:'messy',eyeScale:.9,ears:1.2,

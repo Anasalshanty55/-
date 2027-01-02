@@ -1,5 +1,6 @@
 // level 6 (fountain), 7 (the narrow gap), 8 (Saud), ending and outro
 import * as R from './common.js';
+import {stoneWall} from './places2.js';
 import {textTex,decal,canvasTex} from './sets.js';
 const {THREE,V,clamp,lerp,span,kick,EZ,kf,mix,K,G,SA,SU,HI,BA,MU,BK,BO,B2,TN,CAT,KIT,P,F_,use,A,cam,shake,view,cat,add,kite,phone,handPos,waist,rope,cane,scissors,pot,kidShoe,bread,smell,ledge,rock,
   stand,move,sit,kneel,turn,glance,em,talk,blink,F,txt,grp,rect,slam,pop,speed,bubble,stamp,nameTag,chalk,flash,zzz,AR,L,T,seg,rn,toonMat,inked,ball,clock}=R;
@@ -47,7 +48,7 @@ S[68]=[
    const q=add(memWall);q.position.set(0,lerp(-.8,.75,span(c.u,1.2,1.55,'back')),6.3);s.puffs.puff(c.u,[[1.2,-.8,6.4,10,.5],[1.23,.8,6.4,10,.5]]);
    cam([1.9,1.5,11.3],[0,.7,7],40);shake(1.35,.14);return ink(c)+slam(c.u-1.3,'بووم',1500,260,160,'#f4e4c0','#5a3a1a',8,.9)}]];
 const WZ_=()=>50;
-const memWall=new THREE.Mesh(new THREE.BoxGeometry(5,1.6,.4),R.stoneMat(P.green.U,R.tex('floor.jpg',1),1.5));
+const memWall=stoneWall(5,1.6,.4,{seed:3});
 S[69]=[
  [0,c=>{fount(1300,620,2.4);saSit(c,(p,u)=>{const a=seg(.2,.7,u)*(1-seg(1.7,2.2,u));p.hL=mix(p.hL,[-.05,.08,.3],a);p.curl=[.6,1];p.head=[0,.1,a*Math.sin(u*5)*.05];p.face=talk(em('sad'),u,.1,3)});return pop(c.u-.6,'أمشي قدام...',600,300,80,'#fff')}],
  [.55,c=>{fount(960,620,1.3);A(SA,u=>{const p=move(SA,[1.75,-.7],[.3,.4],u*.42,{S:.26},u);p.face=em('stern');p.lean=.22;p.hR=[SA.o.bodyR[0]+.14,-.28,.16];return p});cane(SA,1,Math.max(0,Math.sin(c.u*5))*.08);let o='';for(let i=0;i<3;i++)o+=pop((c.u%1.9)-i*.35,'تك',1350+i*110,800-i*40,54,'#ffd23f');return o+pop(c.u-.8,'عشان ما أفكر وش ورا',960,190,64,'#cfe4ff')}]];
@@ -189,10 +190,8 @@ const roofPair=(o={})=>{A(K,u=>{const p=stand(K,-.5,1.5,0,{},u);if(o.k)o.k(p,u);
 const high=(cx,cy,s,low=0)=>{const q=use('town');view(cx,cy,s);q.mix(low)};
 const square=(cx=960,cy=540,s=1)=>{use('square');view(cx,cy,s)};
 // one tall ivy wall in the square: k = how far it has gone into the ground
-const bigW=(()=>{const g=new THREE.Group(),t=()=>{const m=tex('wall.jpg',1).clone();m.repeat.set(2.4,1.3);return m};let box,mat;
-  g.fall=k=>{if(!box){const m=canvasTex(1024,512,q=>{q.fillStyle='#8a6a48';q.fillRect(0,0,1024,512);for(let r=0;r<7;r++)for(let c=-1;c<8;c++){const x=c*150+(r%2)*75,y=r*74;q.fillStyle=['#ecd7ab','#e2c794','#f2e0b8'][(r*3+c+9)%3];q.beginPath();q.roundRect(x+5,y+5,140,64,14);q.fill()}});
-      mat=new THREE.MeshBasicMaterial({map:m});box=R.inked(new THREE.BoxGeometry(4.6,2.5,.3),mat,.012);box.position.y=1.25;g.add(box);const cap=R.inked(new THREE.BoxGeometry(4.9,.2,.48),toonMat('#d9bd8a'),.012);cap.position.y=2.6;g.add(cap);
-      const a=toonMat('#5f9a34'),b=toonMat('#8cbc48');for(let i=0;i<110;i++){const c=Math.floor(i/10),l=R.ball(.065,i%3?a:b,1.25,.85,.4,.004,8);l.position.set((rn(c)-.5)*4.6+(rn(i)-.5)*.3,2.62-(i%10)*.075*rn(c+5),.26+rn(i+1)*.04);l.rotation.z=rn(i*3)*3;g.add(l)}}
+const bigW=(()=>{const g=new THREE.Group();let w;
+  g.fall=k=>{if(!w){w=stoneWall(4.6,2.5,.4,{seed:5});w.position.y=1.25;g.add(w)}
     add(g);g.position.set(0,-2.75*k,-3.4);g.visible=k<.93;g.position.x=k>0&&k<1?Math.sin(F_.t*45)*.035:0;return g};return g})();
 // leaves and dust thrown up where the wall meets the ground
 const burst=(u,y=760)=>{let o='';for(let i=0;i<70;i++){const t=u-rn(i)*.6;if(t<0||t>1.4)continue;const x=500+rn(i+1)*920+(rn(i+2)-.5)*t*420;o+=`<ellipse cx="${x}" cy="${y+t*t*190-t*(110+rn(i+3)*230)}" rx="${14+rn(i+4)*8}" ry="9" fill="${i%2?'#6ab04a':'#a8d86a'}" transform="rotate(${t*300+i*40} ${x} ${y})" opacity="${clamp(1.4-t)}"/>`}return o};

@@ -78,7 +78,7 @@ export function reem(){
   const shape=p=>{const r=p.length(),y=p.y/r,low=Math.max(0,Math.min(1,(-y+.05)/.6));p.x*=1.03+.07*low*(1-Math.max(0,-y-.75)*3);p.y*=.97;return p};
   return new Humanoid({headR:.235,torso:.25,neck:.025,shoulderW:.12,shoulderY:-.05,upper:.15,fore:.14,armR:[.047,.034],hipW:.065,thigh:.2,shin:.2,legR:[.052,.04],ankle:.06,handS:.82,shoeS:.76,robed:true,
     profile:[[.125,.098],[.108,.086],[.112,.09],[.122,.095],[.11,.084],[.056,.052]],bodyR:[.17,.14],
-    top:'#1f9e96',inner:'#1f9e96',front:0,sleeve:'#1f9e96',cuff:'#ffd23f',pants:'#17655f',handC:skin,shoe:'#d9485f',sole:'#fbf0dc',pat:1,pc:'#7fd8c6',
+    top:'#1f9e96',inner:'#1f9e96',front:0,sleeve:'#1f9e96',cuff:'#16746d',pants:'#17655f',handC:skin,shoe:'#d9485f',sole:'#fbf0dc',pat:1,pc:'#7fd8c6',
     head:{skin,shape,line:'#33151a',pupil:.118,iris:'#5a3018',lash:1,blush:.9,lips:'#d2606a',eyeLine:1,brow:hairC,browW:.044,eyeScale:.96,az:.38,el:-.04,ink:.008,mouthScale:.82,mouthEl:-.5,
       hair(g,r){const m=toonMat(hairC),m2=toonMat(hair2),sk=toonMat(skin);
         const P=[],I=[],NA=72,NE=16;for(let i=0;i<=NA;i++){const az=i/NA*6.28318-3.14159,a=Math.abs(az),line=a<.9?.66-.06*Math.sin(az*4):a<1.8?.66-(a-.9)*1.15:-.4-(a-1.8)*.2;
@@ -89,7 +89,7 @@ export function reem(){
         // swept fringe and a loose strand by each cheek
         const lock=(pts,w,mat)=>{const l=new Loft(mat,16,12,.0048);g.add(l.mesh);l.set(bez(...pts),k=>{const q=r*w*Math.pow(Math.sin(Math.PI*(.12+.86*k)),.8)+.003;return[q,q*.45]},V(0,0,1),.5)};
         lock([at(-.15,1.35),at(.35,.98,1.15),at(.9,.55,1.09)],.17,m);lock([at(0,1.38),at(-.5,.95,1.15),at(-.95,.58,1.09)],.15,m2);lock([at(.1,1.4),at(.05,.95,1.14),at(.4,.72,1.09)],.1,m2);
-        for(const s of[-1,1])lock([at(s*1.12,.5,1.07),at(s*1.38,0,1.09),at(s*1.22,-.48,1.07)],.085,m);
+        for(const s of[-1,1])lock([at(s*1.62,.45,1.06),at(s*1.9,0,1.09),at(s*1.75,-.42,1.07)],.085,m);
         const ear=s=>{const e=ball(r*.14,sk,.6,1,.8,.005,14);e.position.set(s*r*1.04,-r*.12,0);g.add(e)};ear(-1);ear(1);
         const nose=ball(r*.07,toonMat('#d9947a'),1.1,.9,1,.0028,12);nose.position.set(0,-r*.22,r*.985);g.add(nose);
         const braid=[...Array(10)].map((_,i)=>{const b=ball(r*(.215-i*.01),i%2?m2:m,1.15,1.05,1,.0052,16);g.add(b);return b});

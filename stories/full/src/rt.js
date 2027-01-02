@@ -9,32 +9,17 @@ const scale=+(new URLSearchParams(location.search).get('scale')||1);
 THREE.ColorManagement.enabled=false;
 export const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.outputColorSpace=THREE.LinearSRGBColorSpace;R.setPixelRatio(scale);R.setSize(1920,1080);
 const $=id=>document.getElementById(id);$('gl').appendChild(R.domElement);$('stage').style.transform=`scale(${scale})`;
-S_.load.onLoad=()=>document.fonts.load('900 40px Alexandria','أ').then(()=>window.ready=true);
-export const rn=S_.rn,stoneMat=S_.stoneMat,tex=S_.tex;
+document.fonts.load('900 40px Alexandria','أ').then(()=>window.ready=true);
+export const rn=S_.rn;
 export const K=khttaf(),G=reem(),SA=C.saleh(),SU=C.saud(),HI=C.hind(),BA=C.badr(),MU=C.mum(),BK=C.baker(),BO=C.boy(),B2=C.boy(),TN=C.townsfolk(),CAT=C.cat(),KIT=C.cat({size:.48,fur:'#f7b465'});
 K.o.hip0=.565;G.o.hip0=.4;
 
-// ---------------- places
-const m=o=>S_.maze(o);
-export const P={
-  night:m({fog:'#131c38',tint:'#8088d0',glow:'#c0d8ff',light:{tint:'#7f86c9',rim:'#d6e6ff',dir:[-.4,.7,.6]},bg:'#131c38'}),
-  green:m({fog:'#9dbd9a',tint:'#eef8dc',glow:'#fff4c0',leaf1:'#2f6b2a',leaf2:'#86b83c',seed:31,ivy:2300,light:{tint:'#b0b8a8',rim:'#fff2c0',dir:[-.5,.75,.45]},bg:'linear-gradient(#bfe2ea,#dcebc0 60%,#9dbd9a)'}),
-  zahf:m({fog:'#261442',tint:'#a488e0',glow:'#d8d0ff',leaf1:'#123a34',leaf2:'#3f8a66',seed:57,ivy:1500,W:2.3,light:{tint:'#8a6ac0',rim:'#d8d8ff',dir:[.5,.7,.5]},bg:'radial-gradient(circle at 72% 14%,#fff8e0 0 46px,#b9a6ff 52px,#3a2466 210px,#261442 70%)'}),
-  narrow:m({fog:'#061009',tint:'#8aa898',glow:'#ffffff',leaf1:'#081f14',leaf2:'#2a5a30',seed:83,ivy:1400,W:.98,H:14,fogN:5,fogF:26,light:{tint:'#6f8a88',rim:'#ffffff',dir:[0,.6,.8]},bg:'#050d08'}),
-  heart:m({fog:'#8f86a8',tint:'#d6c8e4',glow:'#ffd9a0',leaf1:'#43553f',leaf2:'#8a9a6a',seed:101,ivy:800,W:2.6,kf:1.3,light:{tint:'#b09ab8',rim:'#ffd9a8',dir:[-.6,.5,.6]},bg:'linear-gradient(#a7a0c8,#f0c8a8 55%,#8f86a8)'}),
-  camp:S_.camp(),bridge:S_.bridge(),room:S_.bedroom(),
-  // after the maze leaves: painted places
-  lawn:S_.plate('lawn.jpg',{light:{tint:'#d0a0a0',rim:'#ffe6b0',dir:[.5,.7,.5]},covers:[[0,665,668,808,-.05],[1250,665,1920,808,-.05],[668,340,780,808,-.05],[1135,340,1250,808,-.05],[668,255,1250,425,-.05]]}),
-  lawn2:S_.plate('lawn2.jpg',{light:{tint:'#d0a0a0',rim:'#ffe6b0',dir:[.5,.7,.5]}}),
-  square:S_.plate('square.jpg',{light:{tint:'#d0a0a0',rim:'#fff0c0',dir:[.5,.75,.45]}}),
-  roof:S_.plate('roof.jpg',{light:{tint:'#c9a0b8',rim:'#ffd0b0',dir:[-.5,.75,.45]}}),
-  town:S_.plate('high.jpg',{light:{tint:'#d0a0a0',rim:'#fff0c0',dir:[.5,.75,.45]},alt:'high2.jpg'}),
-  gate:S_.plate('1-gate.jpg',{covers:[[180,232,455,860,-3.8],[205,30,270,232,-3.8],[346,110,440,232,-3.8]],light:{tint:'#d0a0a0',rim:'#fff0c0',dir:[.5,.75,.45]}}),
-  fount:S_.plate('3-fountain.jpg',{light:{tint:'#5a6cc0',rim:'#cfe2ff',dir:[-.55,.65,.5]}})};
+// ---------------- places: built in code and filled in by film.js
+export const P={};
 
 // ---------------- the frame being built
 export const F_={S:null,t:0,u:0,filter:''};
-export function use(name){const s=P[name];F_.S=s;s.reset();const L=s.light;LIGHT.tint.value.set(L.tint);LIGHT.rim.value.set(L.rim);LIGHT.dir.value.set(...L.dir).normalize();LIGHT.zoom.value=1;
+export function use(name){const s=P[name];F_.S=s;s.reset();const L=s.light;LIGHT.tint.value.set(L.tint);LIGHT.rim.value.set(L.rim);LIGHT.dir.value.set(...L.dir).normalize();LIGHT.zoom.value=1;LIGHT.door.value.set(0,0);
   if(s.U)s.U.time.value=F_.t;if(s.tick)s.tick(F_.t);return s}
 const used=new Set();
 export const add=o=>{if(o.parent!==F_.S.scene)F_.S.scene.add(o);o.visible=true;used.add(o);return o};
@@ -83,9 +68,8 @@ const ropes=[...Array(5)].map(()=>new Loft(toonMat('#c9a25a'),14,8,.004)),ropeG=
 export const rope=(pts,sag=.1)=>{prop(ropeG,0,0,0);ropes.forEach((r,i)=>{const a=pts[i],b=pts[i+1];r.mesh.visible=!!b;if(b)r.set(bez(a,a.clone().lerp(b,.5).add(V(0,-sag,0)),b),()=>[.018,.018],V(0,1,0),.3)})};
 export const waist=(ch,dz=0)=>ch.f.hip.clone().add(V(0,.05,dz));
 const ledgeG=G_();{const sh=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0x05060f,transparent:true,opacity:.45,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(1.0,.45,1);sh.position.set(.08,.004,.05);ledgeG.add(sh);
-  const cut=(x0,y0,x1,y1,col='#ffffff')=>{const t=new THREE.TextureLoader(S_.load).load('3-fountain.jpg');t.repeat.set((x1-x0)/1672,(y1-y0)/941);t.offset.set(x0/1672,1-y1/941);return new THREE.MeshBasicMaterial({map:t,color:col})};
   const part=(w,h,d,m,x,y)=>{const b=inked(new THREE.BoxGeometry(w,h,d),m,.008);b.position.set(x,y,0);ledgeG.add(b)};
-  for(const x of[-.55,.55])part(.2,.34,.42,cut(1327,545,1368,585),x,.17);part(1.5,.1,.56,cut(1318,492,1515,522),0,.39)}
+  for(const x of[-.55,.55])part(.2,.34,.42,toonMat('#8b93bd'),x,.17);part(1.5,.1,.56,toonMat('#b7bee0'),0,.39)}
 export const ledge=(x,z,s=1)=>prop(ledgeG,x,0,z,0,0,s);
 const seatG=G_();{const a=inked(new THREE.DodecahedronGeometry(.3),toonMat('#6f6a80'),.012);a.scale.set(1.3,.75,1.1);a.position.y=.18;seatG.add(a)}
 export const rock=(x,z,s=1)=>prop(seatG,x,0,z,0,0,s);
