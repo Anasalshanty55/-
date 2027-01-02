@@ -16,7 +16,7 @@ export const textTex=(s,{w=1024,h=256,size=150,fill='#fff',stroke='#000',sw=14}=
   if(sw){g.lineWidth=sw;g.strokeStyle=stroke;g.strokeText(s,w/2,h/2)}g.fillStyle=fill;g.fillText(s,w/2,h/2)});
 
 // ---------- shared leaf shape
-const leafGeo=(()=>{const s=new THREE.Shape();s.moveTo(0,.12);s.bezierCurveTo(.13,.13,.12,-.02,0,-.13);s.bezierCurveTo(-.12,-.02,-.13,.13,0,.12);return new THREE.ShapeGeometry(s,5)})();
+const leafGeo=(()=>{const s=new THREE.Shape();s.moveTo(0,.12);s.bezierCurveTo(.13,.13,.12,-.02,0,-.13);s.bezierCurveTo(-.12,-.02,-.13,.13,0,.12);const g=new THREE.ShapeGeometry(s,6),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.abs(x)*.55-y*y*2.2)}return g})();
 const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler();
 export const mat4=(x,y,z,rx,ry,rz,s)=>M4.compose(V(x,y,z),Q.setFromEuler(E.set(rx,ry,rz)),V(s,s,s));
 const FOG=`uniform vec3 fogC,glowC,tintW;uniform float goal,fogN,fogF;vec3 fog(vec3 c,vec3 w){float d=length(w-cameraPosition);
@@ -37,7 +37,7 @@ export const leafMat=(U,c1='#17472b',c2='#4d8a38')=>new THREE.ShaderMaterial({si
    float ph=instanceMatrix[3].z*1.7+instanceMatrix[3].y*2.3;p.x+=sin(time*3.1+ph)*.025*(.5-q.y*3.);p.y+=sin(time*2.3+ph*1.3)*.012;w=p.xyz;h=fract(ph*.37);
    n=normalize(mat3(modelMatrix*instanceMatrix)*vec3(0.,0.,1.));gl_Position=projectionMatrix*viewMatrix*p;}`,
   fragmentShader:FOG+`uniform vec3 c1,c2;varying vec3 w,n;varying float h;varying vec2 l;void main(){vec3 c=mix(c1,c2,h);
-   float d=abs(dot(n,normalize(vec3(.2,.7,.6))));c*=.64+.55*step(.45,d);c*=1.-.35*smoothstep(.012,.0,abs(l.x));
+   float d=abs(dot(n,normalize(vec3(.2,.7,.6))));c*=.64+.55*step(.45,d);c*=l.x>0.?1.13:.84;c=mix(c,c*1.45+.03,smoothstep(.008,.002,abs(l.x))*step(l.y,.1));c*=1.-.3*smoothstep(.07,.13,abs(l.x)+abs(l.y)*.45);
    c*=mix(.65,1.,smoothstep(0.,1.5,w.y));gl_FragColor=vec4(fog(c,w),1.);}`});
 export const leaves=(mat,n,f,p)=>{const m=new THREE.InstancedMesh(leafGeo,mat,n);m.frustumCulled=false;for(let i=0;i<n;i++)m.setMatrixAt(i,f(i));p.add(m);return m};
 // a creeping vine: thin, wandering, forked, leafed all along (never a bare pipe)

@@ -22,18 +22,19 @@ let TEX;const textures=()=>TEX||(TEX={
   cobble:draw((g,s)=>{g.fillStyle='#8d8488';g.fillRect(0,0,s,s);const n=7,c=s/n;for(let i=-1;i<=n;i++)for(let j=-1;j<=n;j++){const ii=(i+n)%n,jj=(j+n)%n,x=i*c+c/2+(jj%2)*c/2+(rnd(ii,jj)-.5)*8,y=j*c+c/2,v=185+rnd(ii,jj+50)*65|0;g.fillStyle=`rgb(${v},${v-4},${v-6})`;g.beginPath();g.roundRect(x-c*.44,y-c*.43,c*.88,c*.84,22);g.fill()}speck(g,s,1800,.22)})});
 
 // ---------- the world material: toon bands + sun shadow + lamps + haze
-const ENV={sun:{value:col('#fff')},shade:{value:col('#887')},fog:{value:col('#fff')},fogN:{value:10},fogF:{value:60},smap:{value:null},smat:{value:new THREE.Matrix4()},
+const ENV={corner:{value:0},sun:{value:col('#fff')},shade:{value:col('#887')},fog:{value:col('#fff')},fogN:{value:10},fogF:{value:60},smap:{value:null},smat:{value:new THREE.Matrix4()},
   lampP:{value:[...Array(6)].map(()=>new THREE.Vector4(0,-99,0,1))},lampC:{value:[...Array(6)].map(()=>col('#000'))}};
 const MATS={};
 const mat=(name,scale=1)=>{const k=name+scale,t=textures()[name];return MATS[k]||(MATS[k]=new THREE.ShaderMaterial({vertexColors:true,uniforms:{...ENV,dir:LIGHT.dir,map:{value:t||null},sc:{value:scale}},
   vertexShader:`varying vec3 w,n,c;void main(){c=color;n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-  fragmentShader:`uniform vec3 dir,sun,shade,fog,lampC[6];uniform vec4 lampP[6];uniform float sc,fogN,fogF;uniform sampler2D map,smap;uniform mat4 smat;varying vec3 w,n,c;
+  fragmentShader:`uniform vec3 dir,sun,shade,fog,lampC[6];uniform vec4 lampP[6];uniform float sc,fogN,fogF,corner;uniform sampler2D map,smap;uniform mat4 smat;varying vec3 w,n,c;
   void main(){vec3 N=normalize(n),a=abs(N);${t?'vec2 q=(a.y>.6?w.xz:a.x>a.z?w.zy:w.xy)*sc;vec3 base=c*texture2D(map,q).rgb*1.12;':'vec3 base=c;'}
    float d=dot(N,dir),band=smoothstep(-.05,.18,d)*.8+smoothstep(.6,.85,d)*.2;
    vec4 s=smat*vec4(w+N*.035,1.);vec3 p=s.xyz/s.w*.5+.5;float lit=1.;
    if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.&&p.z<1.){lit=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)lit+=step(p.z-.0025,texture2D(smap,p.xy+vec2(i,j)/1400.).x);lit/=9.;}
    vec3 amb=shade*(.86+.18*N.y);vec3 o=base*mix(amb,sun,band*lit);
    o*=mix(.74,1.,smoothstep(-.05,.7,w.y+a.y));
+   if(corner>0.&&a.y>.6&&w.y<.2)o*=mix(.62,1.,smoothstep(0.,.75,corner-abs(w.x)));
    for(int i=0;i<6;i++){vec3 L=lampP[i].xyz-w;float r=length(L);float f=max(1.-r/lampP[i].w,0.);o+=base*lampC[i]*f*f*(.35+.65*smoothstep(-.1,.3,dot(N,L/max(r,.01))));}
    gl_FragColor=vec4(mix(o,fog,smoothstep(fogN,fogF,length(w-cameraPosition))),1.);}`}))};
 const glowMat=new THREE.MeshBasicMaterial({vertexColors:true});
@@ -76,7 +77,7 @@ function shadows(scene,centre,half){const d=LIGHT.dir.value;sunCam.left=sunCam.b
   scene.overrideMaterial=depthMat;ENV.smap.value=null;R.setRenderTarget(RT);R.clear();R.render(scene,sunCam);R.setRenderTarget(null);scene.overrideMaterial=null;ENV.smap.value=RT.depthTexture;
   hid.forEach(o=>o.visible=true)}
 // per-place light, applied whenever the place is on screen
-function setEnv(e,t=0){ENV.sun.value.set(e.sun);ENV.shade.value.set(e.shade);ENV.fog.value.set(e.fog);ENV.fogN.value=e.fogN;ENV.fogF.value=e.fogF;
+function setEnv(e,t=0){ENV.sun.value.set(e.sun);ENV.shade.value.set(e.shade);ENV.fog.value.set(e.fog);ENV.fogN.value=e.fogN;ENV.fogF.value=e.fogF;ENV.corner.value=e.corner||0;
   for(let i=0;i<6;i++){const l=(e.lamps||[])[i];ENV.lampP.value[i].set(...(l?l.slice(0,4):[0,-99,0,1]));ENV.lampC.value[i].set(l?l[4]:'#000');if(l&&l[5])ENV.lampC.value[i].multiplyScalar(1+.07*Math.sin(t*11+i*2)+.04*Math.sin(t*23+i))}}
 
 // ---------- parts
@@ -253,20 +254,26 @@ export function roofPlace(){
   const tip=new THREE.Matrix4().makeTranslation(0,-21,-40).multiply(new THREE.Matrix4().makeRotationX(.29)),T3=(x,y,z,ry=0)=>tip.clone().multiply(new THREE.Matrix4().makeTranslation(x,y,z)).multiply(new THREE.Matrix4().makeRotationY(ry));
   B.m=tip;B.box(1600,.4,260,'#fff4d6',0,-.25,-95,{mat:'cobble',sc:.16,line:false});
   const at=(i,j)=>[pos(i)-pos(13),-pos(j)-2];
-  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const[x,z]=at(i,j);if(!g[j][i]){if(i%2&&j%2&&rn(i*13+j*7)>.82){B.m=tip;B.cyl(.18,.25,1.2,'#7a5238',x+1.6,.6,z,{line:false});B.clump(x+1.6,2,z,1.3,1.3,1.3,40,4.5,1)}continue}
-    const w=wid(i),d=wid(j),along=d>w,L=Math.max(w,d),T=Math.min(w,d),parts=L>4?2:1,post=w===d;
-    for(let p=0;p<parts;p++){const k=i*31+j*7+p*3,l=L/parts,o=(p-(parts-1)/2)*l,px=x+(along?0:o),pz=z+(along?o:0),h=2.5+rn(k)*.9+(post&&rn(k+1)>.72?2.2:0),c=walls[rn(k+2)*walls.length|0],rc=rn(k+3)>.93?'#3f9a92':roofs[rn(k+3)*roofs.length|0];
-      B.m=T3(px,0,pz,along?0:PI/2);const W_=T*1.04,D_=l*1.03;
-      B.box(W_,h,D_,c,0,h/2,0,{mat:'plaster',sc:.2,r:.15});
-      B.ext([[-W_/2,0],[W_/2,0],[0,1.25]],D_-.2,c,0,h,-D_/2+.1,{line:false});for(const q of[-1,1])B.box(Math.hypot(W_/2+.25,1.3),.2,D_,rc,q*(W_/4+.12),h+.68,0,{rz:-q*Math.atan2(1.3,W_/2+.25),mat:'roof',sc:.7});
-      if(post&&h>4)B.cyl(.05,1.9,2,rc,0,h+1.9,0,{s:8,mat:'roof',sc:.7});
-      // windows and doors on the two faces we can see
-      B.m=T3(px,0,pz);const fx=along?T:l,fz=along?l:T;
-      for(const q of[-.28,.28]){const lit=rn(k+q*9)>.82;if(!along||p===parts-1)B.box(.5,.75,.1,lit?'#ffd884':'#5a4a6a',q*fx,h*.6,fz/2+.04,{mat:lit?'glow':'flat',line:false});B.box(.1,.75,.5,'#5a4a6a',(px<0?1:-1)*(fx/2+.04),h*.6,q*fz,{line:false})}}}
+  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const[x,z]=at(i,j);if(!g[j][i]){if(i%2&&j%2&&rn(i*13+j*7)>.86){B.m=tip;B.cyl(.18,.25,1.2,'#7a5238',x+1.6,.6,z,{line:false});B.clump(x+1.6,2,z,1.3,1.3,1.3,40,4.5,1)}continue}
+    const w=wid(i),d=wid(j),k=i*31+j*7,post=!(i%2)&&!(j%2),home=post?rn(k+1)>.45:!(i%2&&j%2)&&rn(k+5)>.87;
+    if(!home){ // a run of the maze: tall old stone, its top and face thick with ivy, so the plan reads as green lines
+      B.m=T3(x,0,z);const ww=post?w*1.25:i%2?w*1.04:w*.62,dd=post?d*1.25:j%2?d*1.04:d*.62,h=post?4.1:3.2+rn(k)*.4;
+      B.box(ww,h,dd,walls[rn(k+2)*2|0]==='#ffe9c4'?'#b9b49a':'#a9a48e',0,h/2,0,{mat:'stone',sc:.3,r:.1});B.box(ww+.25,.25,dd+.25,'#cfc8ac',0,h,0,{mat:'stone'});
+      for(let q=0,n=Math.ceil(Math.max(ww,dd)/1.5);q<n;q++){const o=(q+.5)/n-.5,lx=ww>dd?o*ww:0,lz=ww>dd?0:o*dd;B.clump(lx,h+.25,lz,ww>dd?.95:ww*.55,.6,ww>dd?dd*.55:.95,34,3.6,(k+q)%2);
+        if(rn(k+q*3)>.45){const fx=ww>dd?lx:(x<0?1:-1)*ww/2,fz=ww>dd?dd/2:lz;B.clump(fx,h*(.45+rn(k+q)*.35),fz,ww>dd?.6:.2,h*.32,ww>dd?.2:.6,26,3.2,(k+q+1)%2)}}
+      continue}
+    // a house wedged into the maze: where its walls meet
+    const h=3.6+rn(k)*1.4+(rn(k+6)>.8?1.6:0),c=walls[rn(k+2)*walls.length|0],rc=rn(k+3)>.9?'#3f9a92':roofs[rn(k+3)*roofs.length|0],W_=Math.max(w,3.8),D_=Math.max(d,3.8);
+    B.m=T3(x,0,z);B.box(W_,h,D_,c,0,h/2,0,{mat:'plaster',sc:.2,r:.15});
+    B.ext([[-W_/2,0],[W_/2,0],[0,1.6]],D_-.2,c,0,h,-D_/2+.1,{line:false});for(const q of[-1,1])B.box(Math.hypot(W_/2+.3,1.65),.22,D_+.4,rc,q*(W_/4+.14),h+.86,0,{rz:-q*Math.atan2(1.65,W_/2+.3),mat:'roof',sc:.7});
+    for(const q of[-.25,.25]){const lit=rn(k+q*9)>.75;B.box(.6,.9,.1,lit?'#ffd884':'#5a4a6a',q*W_,h*.62,D_/2+.04,{mat:lit?'glow':'flat',line:false});B.box(.1,.9,.6,'#5a4a6a',(x<0?1:-1)*(W_/2+.04),h*.62,q*D_,{line:false})}}
+  // beyond the last wall the town goes on up into the hills: no bare ground to the horizon
+  B.m=tip;for(let i=0;i<420;i++){const x=(rn(i+900)-.5)*420,z=-112-rn(i+901)**1.3*120,h=2.5+rn(i+902)*4,w=3+rn(i+903)*3;
+    if(i%3){B.box(w,h,w,walls[i%4],x,h/2,z,{line:false,sharp:1});B.cyl(.05,w*.78,2.2,roofs[i%4],x,h+1.1,z,{s:4,ry:PI/4,line:false})}else B.clump(x,2.2,z,3.4,3,3,26,11,i%2)}
   // the square with the fountain at the maze's entrance
   B.cyl(2.2,2.4,.8,'#d8c0a0',0,.4,-2,{s:10,mat:'stone'}).cyl(1.9,1.9,.1,'#5ac0d8',0,.82,-2,{s:16}).cyl(.4,.6,2,'#d8c0a0',0,1,-2);
   B.m=null;
-  for(const[x,y,z,r,c]of[[-120,-34,-300,90,'#b890b8'],[20,-52,-330,110,'#c89cb4'],[160,-40,-310,95,'#a884b4']])B.ball(r,c,x,y,z,{sy:.55,s:24,s2:12,line:false});
+  for(const[x,y,z,r,c]of[[-150,-30,-280,90,'#a98bb8'],[-55,-50,-290,90,'#b890b8'],[20,-46,-330,110,'#c89cb4'],[105,-40,-270,80,'#b08ab0'],[185,-34,-300,95,'#a884b4']])B.ball(r,c,x,y,z,{sy:.55,s:24,s2:12,line:false});
   // ---- our roof: tiled floor, a low parapet we can see over, and its clutter
   paving(B,-6,6,-.5,6.6,0,.5,['#d98a6a','#cd7c60','#e29a76','#c4745a'],{line:true});B.box(12.4,2.4,7.2,'#e8c49c',0,-1.35,3.1,{mat:'plaster',sc:.4});
   for(let x=-5.8;x<5.9;x+=.34)B.cyl(.05,.075,.2,'#f4e0bc',x,.14,-.45,{s:8});B.box(12,.07,.24,'#f8e8c8',0,.28,-.45,{mat:'stone'});B.box(12,.09,.3,'#e4c9a0',0,.035,-.45,{mat:'stone'});
@@ -291,19 +298,19 @@ export function roofPlace(){
 // ============================================================ 2. the maze corridor: real stone, ivy in masses, arches, a lit way out
 export function corridorPlace(o={}){
   const S=maze({fog:'#a8c4a4',tint:'#eef8dc',glow:'#fff4c0',leaf1:'#2f6b2a',leaf2:'#86b83c',seed:31,light:{tint:'#b0b8a8',rim:'#fff2c0',dir:[-.38,.82,.42]},bg:'linear-gradient(#9fd0ec,#e8f0d0 45%,#a8c4a4)',ivy:1,...o});
-  const W=S.W,scene=S.scene,e={sun:'#fff3c8',shade:'#a4b4a2',fog:'#b9d3af',fogN:9,fogF:40};
+  const W=S.W,scene=S.scene,e={corner:S.W,sun:'#fff3c8',shade:'#a4b4a2',fog:'#b9d3af',fogN:9,fogF:40};
   // hide the painted planes and floor of the old corridor
   for(const ch of scene.children)if(ch.isMesh&&(ch.geometry.parameters?.height===300))ch.visible=false;
   const U={time:S.U.time,fogC:{value:col(e.fog)},glowC:{value:col('#000000')},tintW:{value:col('#f4ffe4')},goal:{value:999},fogN:{value:e.fogN},fogF:{value:e.fogF}};
   const lm=[leafMat(U,'#356e28','#97c43e'),leafMat(U,'#1f5230','#5c9440'),leafMat(U,'#6a8a2a','#c2cc50')];
   const L=16,ST=['#c3bd9e','#b2ae94','#d0c7a4','#a8a790','#c7b594'];
-  const chunks=[];for(let n=-1;n<7;n++){const z0=n*L,G=new THREE.Group(),odd=((n%2)+2)%2;scene.add(G);const B=new Build();B.seed=100+odd*400;
+  const chunks=[];for(let n=-1;n<7;n++){const z0=n*L,G=new THREE.Group(),odd=((n%2)+2)%2;scene.add(G);const B=new Build();B.seed=100+(n+2)*400;
     // flagstones, and grass along the walls
     paving(B,-W,W,z0,z0+L,0,.62,['#d4c49e','#c0b190','#e0d0a8','#b4a88c'],{line:true});B.box(2*W+1,.08,L,'#4f5c38',0,-.1,z0+L/2,{line:false});
     for(const s of[-1,1]){const side=new Build();side.seed=B.seed+(s+2)*97;
       side.m=new THREE.Matrix4().makeTranslation(s*(W+.02),0,z0).multiply(new THREE.Matrix4().makeRotationY(-s*PI/2));   // the wall runs along local x and faces inward
       const a=s>0?0:-L,b=s>0?L:0;
-      for(let q=a;q<b-.1;q+=4){const R_=j=>rn(q*3.1+s*7+odd*13+j),h=4.3+R_(1)*2.2;ashlar(side,q,q+4,0,h,0,ST,{rh:.5,bw:1.05,d:.5,jit:.09});
+      for(let q=a;q<b-.1;q+=4){const R_=j=>rn(q*3.1+s*7+n*13.7+j),h=4.3+R_(1)*2.2;ashlar(side,q,q+4,0,h,0,ST,{rh:.5,bw:1.05,d:.5,jit:.09});
         side.box(4.1,.22,.72,'#c2bda4',q+2,h+.08,-.2,{mat:'stone'});
         // a buttress with a carved cap, then a blind arch or a niche with a pot
         for(let y=0,i=0;y<3.3;y+=.55,i++)side.box(i?.56:.7,.52,i?.34:.46,pick(side,ST),q+.3,y+.26,.1,{mat:'stone',sc:.8});side.box(.8,.2,.5,'#c9c2a6',q+.3,3.42,.12,{mat:'stone'});side.ball(.17,'#b5b29c',q+.3,3.68,.15,{mat:'stone'});
@@ -315,6 +322,10 @@ export function corridorPlace(o={}){
       const g=new THREE.Group();g.userData.s=s;G.add(g);side.done(g,U,lm)}
     // an arch overhead every other chunk: layers to walk through
     if(odd){const z=z0+9;for(let i=0;i<=14;i++){const a=i/14*PI;B.box(.46,PI*W/14+.05,.55,pick(B,ST),Math.cos(a)*(W-.08),3.5+Math.sin(a)*(W*.62),z,{rz:a,mat:'stone'})}for(let i=0;i<9;i++)B.clump((rn(i+n)-.5)*W*1.5,3.7+rn(i)*.5+(W*.5)*(1-Math.abs(rn(i+n)-.5)*1.2),z,.35,.35+rn(i)*.4,.3,56,1.1,i%2)}
+    const kind=((n%4)+4)%4;
+    if(kind===0)for(let i=0;i<2;i++){const s=i?1:-1,z=z0+3+i*9;lantern(B,s*(W-.42),2.7,z);B.box(.5,.06,.06,'#3a2c36',s*(W-.2),2.94,z-.15)}
+    if(kind===2){for(let i=0;i<9;i++){const s=rn(i+n)>.5?1:-1;B.box(.18+rn(i)*.3,.14+rn(i+1)*.18,.2+rn(i+2)*.25,pick(B,ST),s*(W-.35-rn(i+3)*.3),.08,z0+2+rn(i+4)*3+(i>4?8:0),{mat:'stone',ry:rn(i+5)*3,rz:rn(i+6)*.5})}
+      for(let i=0;i<3;i++)B.box(W*2.1,.13,.16,'#6a4a32',0,4.5+i*.55,z0+4+i*4.3,{mat:'wood',rz:(rn(i+n)-.5)*.12})}
     B.done(G,U,lm);G.userData.z=z0+L/2;chunks.push(G)}
   // the way out: a pale arch and shafts
   const exit=new THREE.Group();scene.add(exit);const E=new Build();for(let i=0;i<=12;i++){const a=i/12*PI;E.box(.5,.42,.6,'#d8d2b0',Math.cos(a)*.95,2.1+Math.sin(a)*.95,0,{rz:a,mat:'stone'})}for(const s of[-1,1]){ashlar(E,s<0?-W-.6:.75,s<0?-.75:W+.6,0,4.6,0,['#b5b29c','#c2bda4'],{rh:.5,bw:.7,d:.5});E.clump(s*1.1,3.1,.4,.6,.5,.2,90,1.1,2)}E.done(exit,U,lm);

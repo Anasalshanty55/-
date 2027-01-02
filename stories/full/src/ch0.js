@@ -102,13 +102,13 @@ S[15]=[
 S[16]=[
  [0,c=>{use('gate');crowd({em:'surprised'});const x=lerp(-3,2.9,seg(0,c.d*.9,c.u,'lin')),y=2.5+Math.sin(c.u*4)*.18;kite(x,y,-1.4,{s:1,rz:-.35,tail:[-.5,-.2,0]});view(960,560,1.15);return bubble(c.u-.2,420,250,'طيارتي دخلت!',74,-4)}],
  [.5,c=>{use('gate');A(K,u=>{const p=stand(K,.2,.3,-.25,{},u);p.hR=[.1,-.16,.34];p.hL=[-.1,-.18,.32];p.head=[0,.32,.04];p.curl=[.6,.6];p.face=blink(em('bored',[0,-.9]),u);return p});withPhone();
-   const k=seg(0,c.d,c.u,'lin');A(G,u=>move(G,[-1.4,-.7],[2.75,-2.2],1+u*1.3,{run:true,S:.4,em:'happy',over:{}},u));view(880,620,2.0);return bubble(c.u-.6,1500,330,'بعدين...',100,4)}]];
+   const k=seg(0,c.d,c.u,'lin');A(G,u=>move(G,[-1.4,-.7],[2.75,-2.2],1+u*1.3,{run:true,S:.4,em:'happy',over:{}},u));view(880,620,2.0);return bubble(c.u-.6,560,230,'بعدين...',100,4)}]];
 S[17]=[
- [0,c=>{use('gate');A(K,u=>{const p=stand(K,.2,.3,-.25,{},u);const up=seg(.5,.85,u,'back');p.hR=[.1,-.16,.34];p.hL=[-.1,-.18,.32];p.head=[lerp(0,.9,up),lerp(.32,-.08,up),0];p.curl=[.6,.6];p.face=up<.5?em('bored',[0,-.9]):em('surprised',[1,0]);return p});withPhone();view(1000,590,3.2);return''}],
+ [0,c=>{use('gate');A(K,u=>{const p=stand(K,.2,.3,-.25,{},u);const up=seg(.5,.85,u,'back');p.hR=[.1,-.16,.34];p.hL=[-.1,-.18,.32];p.head=[lerp(0,.9,up),lerp(.32,-.08,up),0];p.curl=[.6,.6];p.face=up<.5?em('bored',[0,-.9]):em('surprised',[1,0]);return p});withPhone();view(1000,530,2.75);return''}],
  [.42,c=>{use('gate');const k=seg(0,c.d*.9,c.u,'lin');A(G,u=>{const p=move(G,[2.2,-1.5],[2.9,-2.9],clamp(u/c.d)*1.4,{S:.36,em:'calm'},u);return p});
    view(1550,660,3.0+c.k*.5);const dk=seg(.4,c.d,c.u,'lin');return `<radialGradient id="dk"><stop offset="55%" stop-color="#05060c"/><stop offset="100%" stop-color="#05060c" stop-opacity="0"/></radialGradient><ellipse cx="${1520}" cy="640" rx="${210+dk*90}" ry="${430+dk*90}" fill="url(#dk)" opacity="${dk}"/>`+pop(c.u-.5,'ضفيرتها...',480,900,90,'#fff')}]];
 S[18]=[
- [0,c=>{use('gate');A(K,u=>{const a=seg(0,.5,u);const p=stand(K,.2,.3,lerp(-.25,.9,a),{},u);p.hR=mix([.1,-.16,.34],[.12,-.34,.06],seg(0,.4,u));p.face=em('determined');p.squash=kick(u,.45,.06,3,7);return p});if(c.u<.35)withPhone();view(1000,620,2.6);return pop(c.u-.2,'الجوال في الجيب',1500,260,60,'#fff')}],
+ [0,c=>{use('gate');A(K,u=>{const a=seg(0,.5,u);const p=stand(K,.2,.3,lerp(-.25,.9,a),{},u);p.hR=mix([.1,-.16,.34],[.12,-.34,.06],seg(0,.4,u));p.face=em('determined');p.squash=kick(u,.45,.06,3,7);return p});if(c.u<.35)withPhone();view(1000,575,2.45);return pop(c.u-.2,'الجوال في الجيب',1640,240,60,'#fff')}],
  [.28,c=>{use('gate');A(K,u=>move(K,[.2,.3],[2.9,-2.6],u*2.6,{run:true,S:.55},u),{wind:.02});view(1200+c.k*300,620,1.7+c.k*.4);return speed(c.t,.4)+pop(c.u-.2,'ريم!',600,300,130,'#ffd23f')}],
  [.75,c=>{use('gate');A(K,u=>move(K,[2.4,-1.9],[3.1,-3.3],u*1.6,{run:true,S:.55},u));view(1550,600-c.k*60,3.0+c.k*.8);return `<g opacity="${1-c.k*.3}">`+txt(960,120+c.k*70,'لا تلتفت وراك',120,'#f0dcb0',16,'#3a2a18')+'</g>'+rect('#000',seg(c.d-.4,c.d,c.u))}]];
 // ---------------- level 2: the first wall

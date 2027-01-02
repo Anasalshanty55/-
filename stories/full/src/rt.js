@@ -1,4 +1,5 @@
 // runtime: renderer, cast, places, props, and the small API that shots are written with
+import {act} from './act.js';
 import {THREE,V,col,clamp,lerp,kf,span,kick,EZ,mix,toonMat,inked,ball,Loft,bez,LIGHT} from './core.js';
 import {khttaf,reem} from './models.js';
 import * as C from './cast.js';
@@ -37,12 +38,13 @@ export function use(name){const s=P[name];F_.S=s;s.reset();const L=s.light;LIGHT
   if(s.U)s.U.time.value=F_.t;if(s.tick)s.tick(F_.t);return s}
 const used=new Set();
 export const add=o=>{if(o.parent!==F_.S.scene)F_.S.scene.add(o);o.visible=true;used.add(o);return o};
-export const resetCast=()=>{for(const o of used)o.visible=false;used.clear()};
+const actors=new Set();
+export const resetCast=()=>{for(const o of used)o.visible=false;used.clear();actors.clear()};
 const approx=p=>V(p.x+Math.sin(p.yaw)*p.lean*.35+Math.cos(p.yaw)*(p.side*.3+p.head[0]*.08),p.hip+(p.y||0),p.z+Math.cos(p.yaw)*p.lean*.35-Math.sin(p.yaw)*p.head[0]*.08);
 // A(character, u=>pose): sets the pose, trails hair and cloth behind the motion, drops a shadow
-export function A(ch,fn,o={}){const u=F_.u,p=fn(u),q=fn(u-.09),d=approx(q).sub(approx(p)).multiplyScalar(.3);d.y*=1.5;if(d.length()>.05)d.setLength(.05);
+export function A(ch,fn,o={}){const u=F_.u,p=act(ch,fn,u,F_.t),q=fn(u-.09),d=approx(q).sub(approx(p)).multiplyScalar(.3);d.y*=1.5;if(d.length()>.05)d.setLength(.05);
   const wd=o.wind||0,t=F_.t;d.z-=wd*(.6+.4*Math.sin(t*23));d.y+=wd*.4*Math.sin(t*19);p.sway3=d;p.hood=wd?.5+.4*Math.sin(t*17):0;
-  add(ch.group);used.add(ch.group);ch.group.position.set(0,0,0);ch.group.rotation.set(0,0,0);ch.set(p);
+  add(ch.group);used.add(ch.group);actors.add(ch);ch.group.position.set(0,0,0);ch.group.rotation.set(0,0,0);ch.set(p);
   const S=F_.S;if(o.shadow!==false){if(S.cast&&S===P.room)S.cast(ch,(ch.o.bodyR?ch.o.bodyR[0]*2.8:.5));else{const h=ch.f.hip,w=ch.o.bodyR[0]*2.6,gy=o.ground||0;
     S.sh.add(h.x+.04,h.z,w*1.5,w*1.3,.45,gy+.004);for(const f of ch.foot)S.sh.add(f.x,f.z+.03,ch.o.bodyR[0]*1.5,ch.o.bodyR[0]*1.9,.7*(1-clamp((f.y-gy)/.35)),gy+.006)}}
   return ch}
@@ -93,3 +95,24 @@ const smellL=new Loft(smellM,48,8,0),smellG=G_();smellG.add(smellL.mesh);
 export const smell=(a,b,amp=.18,w=.022,g=1)=>{prop(smellG,0,0,0);const A_=V(...a),B=V(...b),t=F_.t;smellL.set(k=>A_.clone().lerp(B,k*g).add(V(Math.sin(k*11-t*3)*amp*.4,Math.sin(k*9-t*4)*amp,Math.cos(k*7-t*3)*amp*.4)),k=>{const r=w*Math.sin(Math.PI*clamp(k*.96+.02));return[r,r]},V(0,0,1),.5)};
 export const yellowThread=smell;
 export {THREE,V,col,clamp,lerp,kf,span,kick,EZ,mix,LIGHT,toonMat,inked,ball,Loft,bez,hipOf};
+
+// ---------------- depth blur: when a face fills the frame, what is behind it goes soft
+let dofT,dofS,dofC,dofM;
+export function draw(S){const c=S.cam;let near=1e9,best=0,far=0;const seen=[];
+  for(const ch of actors){if(!ch.headPos)continue;const p=ch.headPos.clone().project(c),d=c.position.distanceTo(ch.headPos);if(Math.abs(p.x)>1.05||Math.abs(p.y)>1.15||p.z>1)continue;
+    const px=c.projectionMatrix.elements[5]*540*ch.o.headR/d,w=px*(1.3-Math.abs(p.x));seen.push(d);if(w>best){best=w;near=d;far=px}}
+  const str=clamp((far-75)/110);
+  if(!str)return R.render(S.scene,c);
+  far=Math.max(near,...seen.filter(d=>d<near*1.7));
+  const W=Math.round(1920*scale),H=Math.round(1080*scale);
+  if(!dofT){dofT=new THREE.WebGLRenderTarget(W,H,{samples:4});dofT.depthTexture=new THREE.DepthTexture(W,H);
+    dofM=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,blending:THREE.NoBlending,uniforms:{map:{value:dofT.texture},dep:{value:dofT.depthTexture},n:{value:0},f:{value:0},focus:{value:0},rad:{value:new THREE.Vector2()}},
+      vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:`uniform sampler2D map,dep;uniform float n,f,focus;uniform vec2 rad;varying vec2 v;
+      float coc(vec2 q){float z=texture2D(dep,q).x*2.-1.;z=2.*n*f/(f+n-z*(f-n));return smoothstep(focus*1.12,focus*1.12+2.6,z);}
+      void main(){float c=coc(v);vec4 s=texture2D(map,v);float W=1.;
+       for(int i=1;i<=32;i++){float r=sqrt(float(i)/32.),a=float(i)*2.39996;vec2 q=v+vec2(cos(a),sin(a))*r*rad;float k=min(coc(q),c+.15);if(k>=r*.85){s+=texture2D(map,q);W+=1.;}}
+       gl_FragColor=s/W;}`});
+    dofS=new THREE.Scene();dofS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),dofM));dofC=new THREE.Camera()}
+  const u=dofM.uniforms;u.n.value=c.near;u.f.value=c.far;u.focus.value=far;u.rad.value.set(13*str/1920,13*str/1080);
+  R.setRenderTarget(dofT);R.clear();R.render(S.scene,c);R.setRenderTarget(null);R.render(dofS,dofC)}

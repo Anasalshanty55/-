@@ -18,21 +18,23 @@ export const LIGHT={dir:{value:V(-.55,.75,.65).normalize()},rim:{value:col('#ffe
 const VERT=`varying vec3 vN,vW,vP;varying vec2 vUv;void main(){vUv=uv;vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const TOON_LIB=`uniform vec3 dir,rim,tint;uniform float cool;varying vec3 vN,vW,vP;varying vec2 vUv;
 vec3 toon(vec3 base,float gloss){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);float d=dot(n,dir);
- float band=smoothstep(-.2,.14,d)*.78+smoothstep(.5,.8,d)*.22;vec3 c=base*mix(tint*.74,vec3(1.04),band);
- float f=1.-max(dot(n,v),0.);c+=rim*smoothstep(.62,.74,f)*smoothstep(-.35,.25,dot(n,normalize(vec3(-.8,.5,.1))))*.5;
- c+=vec3(.5,.55,.9)*smoothstep(.72,.86,f)*smoothstep(.1,.5,n.x)*.22;
+ float band=smoothstep(-.035,.035,d),hi=smoothstep(.72,.76,d);vec3 c=base*mix(tint*.72,vec3(1.),band)*(1.+hi*.09);
+ float f=1.-max(dot(n,v),0.),side=dir.x<0.?-1.:1.;
+ c+=(rim*.62+base*.25)*smoothstep(.57,.63,f)*smoothstep(.02,.32,n.x*side+n.y*.45)*rim.r;
+ c+=vec3(.45,.55,.95)*smoothstep(.7,.76,f)*smoothstep(.2,.5,-n.x*side)*.16;
  if(gloss>0.){vec3 h=normalize(vec3(-.72,.58,.38));c+=vec3(1.)*(smoothstep(.975,.996,dot(n,h))*.32)*gloss;}
  return c;}
 vec3 grade(vec3 c){float l=dot(c,vec3(.3,.55,.15));return mix(c,vec3(l)*vec3(.88,.94,1.08),cool);}`;
-const FLAG=`uniform vec3 color,color2;uniform float gloss,front,vee;void main(){vec3 b=color;
+const FLAG=`uniform vec3 color,color2,pc;uniform float gloss,front,vee,pat;void main(){vec3 b=color;
+ if(pat>0.){float u=vUv.x*3.14159,v=vUv.y;float m=pat<1.5?step(length(vec2(fract(u*3.4+step(.5,fract(v*6.))*.5)-.5,fract(v*12.)-.5)),.19):pat<2.5?step(.66,fract(v*11.)):max(step(.86,fract(u*2.6)),step(.86,fract(v*9.)));b=mix(b,pc,m);}
  if(front>0.){float a=abs(vUv.x);float w=front*(vee>0.?clamp((vUv.y-.25)*1.6,0.,1.):1.);if(a<w)b=color2;else if(a<w+.018)b=color*.45;}
  gl_FragColor=vec4(grade(toon(b,gloss)),1.);}`;
 export function toonMat(c,o={}){return new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:TOON_LIB+FLAG,
-  uniforms:{...LIGHT,color:{value:col(c)},color2:{value:col(o.color2||c)},gloss:{value:o.gloss||0},front:{value:o.front||0},vee:{value:o.vee||0}}})}
+  uniforms:{...LIGHT,color:{value:col(c)},color2:{value:col(o.color2||c)},pat:{value:o.pat||0},pc:{value:col(o.pc||c)},gloss:{value:o.gloss||0},front:{value:o.front||0},vee:{value:o.vee||0}}})}
 export const faceMat=(frag,uniforms)=>new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:TOON_LIB+frag,uniforms:{...LIGHT,...uniforms}});
 const outMat=new Map();
-export function outlineMat(w=.0085,c='#1b1420'){const k=w+c;if(!outMat.has(k))outMat.set(k,new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{w:{value:w},c:{value:col(c)},zoom:LIGHT.zoom},
-  vertexShader:`uniform float w,zoom;void main(){vec3 n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);p.xyz+=n*w/sqrt(zoom);gl_Position=projectionMatrix*viewMatrix*p;}`,
+export function outlineMat(w=.0085,c='#1b1420'){const k=w+c;if(!outMat.has(k))outMat.set(k,new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{w:{value:w},c:{value:col(c)},zoom:LIGHT.zoom,dir:LIGHT.dir},
+  vertexShader:`uniform float w,zoom;uniform vec3 dir;void main(){vec3 n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);p.xyz+=n*w*mix(2.05,.95,smoothstep(-.75,.75,dot(n,dir)))/sqrt(zoom);gl_Position=projectionMatrix*viewMatrix*p;}`,
   fragmentShader:`uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}`}));return outMat.get(k)}
 // mesh with its dark outline (inverted hull)
 export function inked(geo,mat,w){const m=new THREE.Mesh(geo,mat);m.frustumCulled=false;if(w!==0){const o=new THREE.Mesh(geo,outlineMat(w));o.frustumCulled=false;m.add(o)}return m}
@@ -50,13 +52,13 @@ export class Loft{
     // rounded end caps
     const A=P[0],B=P[n-1],Ta=T[0],Tb=T[n-1],ra=Rr[0],rb=Rr[n-1];
     for(let c=1;c<=4;c++){const a=c/4*Math.PI/2,s=Math.max(.02,Math.cos(a)),h=Math.sin(a)*cap;
-      P.unshift(A.clone().addScaledVector(Ta,-h*Math.min(...ra)));T.unshift(Ta);Rr.unshift([ra[0]*s,ra[1]*s]);K.unshift(0);
-      P.push(B.clone().addScaledVector(Tb,h*Math.min(...rb)));T.push(Tb);Rr.push([rb[0]*s,rb[1]*s]);K.push(1)}
+      P.unshift(A.clone().addScaledVector(Ta,-h*Math.min(ra[0],ra[1])));T.unshift(Ta);Rr.unshift([ra[0]*s,ra[1]*s,ra[2],ra[3],ra[4]]);K.unshift(0);
+      P.push(B.clone().addScaledVector(Tb,h*Math.min(rb[0],rb[1])));T.push(Tb);Rr.push([rb[0]*s,rb[1]*s,rb[2],rb[3],rb[4]]);K.push(1)}
     // parallel-transport frames: a sleeve pointing along `front` can no longer twist or turn inside out
     let v=0;const F=V(),S=V(),p=V();F.copy(front).addScaledVector(T[0],-front.dot(T[0]));
     if(F.lengthSq()<.12)F.set(0,front.z>0?-1:1,.15).addScaledVector(T[0],-F.dot(T[0]));F.normalize();
     for(let i=0;i<P.length;i++){F.addScaledVector(T[i],-F.dot(T[i])).normalize();S.crossVectors(T[i],F).normalize();
-      for(let j=0;j<=m;j++){const a=(j/m)*Math.PI*2-Math.PI,cs=Math.cos(a),sn=Math.sin(a);
+      for(let j=0;j<=m;j++){const a=(j/m)*Math.PI*2-Math.PI,q=Rr[i],rp=q[2]?1+q[2]*Math.sin(q[3]*a+(q[4]||0)):1,cs=Math.cos(a)*rp,sn=Math.sin(a)*rp;
         p.copy(P[i]).addScaledVector(F,cs*Rr[i][1]).addScaledVector(S,sn*Rr[i][0]);pos[v*3]=p.x;pos[v*3+1]=p.y;pos[v*3+2]=p.z;uv[v*2]=a/Math.PI;uv[v*2+1]=K[i];v++}}
     g.computeVertexNormals();
     // winding is outward by construction (no run-time test: a sharply bent elbow fooled it)
