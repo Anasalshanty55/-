@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@fontsource/alexandria": "^6.0.3",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
