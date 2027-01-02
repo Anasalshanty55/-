@@ -106,20 +106,20 @@ S[16]=[
 S[17]=[
  [0,c=>{use('gate');A(K,u=>{const p=stand(K,.2,.3,-.25,{},u);const up=seg(.5,.85,u,'back');p.hR=[.1,-.16,.34];p.hL=[-.1,-.18,.32];p.head=[lerp(0,.9,up),lerp(.32,-.08,up),0];p.curl=[.6,.6];p.face=up<.5?em('bored',[0,-.9]):em('surprised',[1,0]);return p});withPhone();view(1000,530,2.75);return''}],
  [.42,c=>{use('gate');const k=seg(0,c.d*.9,c.u,'lin');A(G,u=>{const p=move(G,[2.2,-1.5],[2.9,-2.9],clamp(u/c.d)*1.4,{S:.36,em:'calm'},u);return p});
-   view(1550,660,3.0+c.k*.5);const dk=seg(.4,c.d,c.u,'lin');return `<radialGradient id="dk"><stop offset="55%" stop-color="#05060c"/><stop offset="100%" stop-color="#05060c" stop-opacity="0"/></radialGradient><ellipse cx="${1520}" cy="640" rx="${210+dk*90}" ry="${430+dk*90}" fill="url(#dk)" opacity="${dk}"/>`+pop(c.u-.5,'ضفيرتها...',480,900,90,'#fff')}]];
+   view(1550,660,3.0+c.k*.5);const dk=seg(.4,c.d,c.u,'lin');return `<radialGradient id="dk"><stop offset="55%" stop-color="#05060c"/><stop offset="100%" stop-color="#05060c" stop-opacity="0"/></radialGradient><ellipse cx="1010" cy="520" rx="${330+dk*110}" ry="${520+dk*90}" fill="url(#dk)" opacity="${dk}"/>`+pop(c.u-.5,'ضفيرتها...',480,900,90,'#fff')}]];
 S[18]=[
  [0,c=>{use('gate');A(K,u=>{const a=seg(0,.5,u);const p=stand(K,.2,.3,lerp(-.25,.9,a),{},u);p.hR=mix([.1,-.16,.34],[.12,-.34,.06],seg(0,.4,u));p.face=em('determined');p.squash=kick(u,.45,.06,3,7);return p});if(c.u<.35)withPhone();view(1000,575,2.45);return pop(c.u-.2,'الجوال في الجيب',1640,240,60,'#fff')}],
  [.28,c=>{use('gate');A(K,u=>move(K,[.2,.3],[2.9,-2.6],u*2.6,{run:true,S:.55},u),{wind:.02});view(1200+c.k*300,620,1.7+c.k*.4);return speed(c.t,.4)+pop(c.u-.2,'ريم!',600,300,130,'#ffd23f')}],
- [.75,c=>{use('gate');A(K,u=>move(K,[2.4,-1.9],[3.1,-3.3],u*1.6,{run:true,S:.55},u));view(1550,600-c.k*60,3.0+c.k*.8);return `<g opacity="${1-c.k*.3}">`+txt(960,120+c.k*70,'لا تلتفت وراك',120,'#f0dcb0',16,'#3a2a18')+'</g>'+rect('#000',seg(c.d-.4,c.d,c.u))}]];
+ [.75,c=>{use('gate');A(K,u=>move(K,[2.4,-1.9],[3.1,-3.3],u*1.6,{run:true,S:.55},u));view(1550,540-c.k*50,2.8+c.k*.5);return `<g opacity="${1-c.k*.3}">`+txt(960,990-c.k*40,'لا تلتفت وراك',120,'#f0dcb0',16,'#3a2a18')+'</g>'+rect('#000',seg(c.d-.4,c.d,c.u))}]];
 // ---------------- level 2: the first wall
 const green=(z)=>{const s=use('green');s.litter(F_.t,z,{x:0,y:1,z},1);s.exitGlow(z+30,2.2);return s};
 const jog=(z0,o={})=>u=>{const p=move(K,[o.x||0,0],[o.x||0,1000],z0+(o.sp??1.9)*u,{run:true,S:.5,lift:.18,em:o.em||'worried'},u);p.lean=.16;return p};
 S[19]=[
- [0,c=>{const z=20+1.9*c.u;green(z);A(K,jog(20,{em:'soft'}));const kx=lerp(-.4,1.9,seg(.8,c.d,c.u));kite(kx,1.75+Math.sin(c.u*5)*.1,z+5.5,{s:.9,rz:-.3});cam([-.9,1.75,z-3],[0,1.1,z+4],42);return pop(c.u-.3,'هه هه',1450,280,80,'#ffd23f',"#150d1e",6)+pop(c.u-.9,'هه...',1620,200,56,'#ffd23f',"#150d1e",9)}]];
+ [0,c=>{const z=20+1.9*c.u;green(z);A(K,jog(20,{em:'soft'}));const kx=lerp(-.4,1.9,seg(.8,c.d,c.u));kite(kx,1.75+Math.sin(c.u*5)*.1,z+5.5,{s:.9,rz:-.3});cam([-.9,1.75,z-3],[0,.8,z+4],42);return pop(c.u-.3,'هه هه',1450,280,80,'#ffd23f',"#150d1e",6)+pop(c.u-.9,'هه...',1620,200,56,'#ffd23f',"#150d1e",9)}]];
 S[20]=[
  [0,c=>{const z=30+1.9*c.u;green(z);A(K,jog(30));cam([2.6-c.k*.5,1.2,z+1.6-c.k],[0,.95,z],40);P.green.side[1].userData.off=true;return bubble(c.u-.1,420,300,'خطّاف! ارجع!',82,-4)+speed(c.t,.2)}],
  [.5,c=>{const z=30+1.9*(c.u+T(20,.5)-T(20));green(z);A(K,u=>{const p=jog(30+1.9*(T(20,.5)-T(20)))(u);const g=seg(0,.8,u);p.head=[lerp(0,-2.0,g),0,-.1*g];p.twist=lerp(p.twist,-.6,g);p.face=talk(em('call',[-g,0]),u,.4);return p});
-   cam([-2.0,1.35,z-.2+c.k*.4],[.1,1.05,z],40,-.05);P.green.side[0].userData.off=true;return bubble(c.u-.5,1480,260,'جاي يا أمي!',74,5)}]];
+   cam([-2.0,1.35,z-.2+c.k*.4],[.1,1.14,z],41,-.05);P.green.side[0].userData.off=true;return bubble(c.u-.5,1480,260,'جاي يا أمي!',74,5)}]];
 const WALL=40;
 const fall=(u)=>{const p=stand(K,0,WALL+.9,0,{},u);const a=seg(0,.32,u,'in'),y=Math.sin(Math.PI*clamp(u/.45))*.35;p.lean=1.5*a;p.hip=lerp(.565,.16,a);p.y=y*(1-seg(.3,.45,u));p.wL=[-.15,.04,WALL+.9-.65*a,0];p.wR=[.16,.1*a,WALL+.9-.55*a,0];p.tip=[1.2*a,1.4*a];
   p.hL=[-.42,lerp(-.3,.16,a),.22];p.hR=[.44,lerp(-.3,.12,a),.2];p.head=[0,-.9*a,0];p.knees=.4;p.curl=[0,0];p.squash=kick(u,.34,.12,3,7);p.face=u<.34?em('terror'):em('strain');return p};
