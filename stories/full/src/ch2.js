@@ -81,7 +81,7 @@ S[73]=[
 const twig=(()=>{const g=new THREE.Group(),b=R.inked(new THREE.CylinderGeometry(.02,.05,.9,7),toonMat('#4a3424'),.006);b.rotation.z=-1.2;g.add(b);return g})();
 S[74]=[
  [0,c=>{const z=40+.9*c.u;gap(z,{wave:3});const slip=seg(.35,.6,c.u);A(K,walkF(K,0,40,.9));A(G,u=>{const s=seg(.35,.6,u),zz=40-.52+.9*Math.min(u,.35)+.2*Math.max(0,u-.35);const p=move(G,[-.1,0],[-.1,100],zz,{run:false,S:.26,em:'terror'},u);p.hR=mix([.1,-.02,.4],[.14,.14,.42],s);p.curl=[.4,mix([1],[0],s)[0]];p.lean=.06-.2*s*(1-seg(.9,1.4,u));p.face=talk(em('call'),u,.5);p.head=[0,-.2,0];return p});
-   kite(-.4-c.u*.5,1.6+Math.sin(c.u*5)*.2,z-1.6-c.u*2.2,{s:.65,rz:c.u*4});cam([.6,1.15,z+.5],[-.2,.7,z-.9],42,-.04);return pop(c.u-.25,'انفلتت!',430,260,100,'#ff8a7a')+bubble(c.u-.7,1450,260,'خطّاف! انتظرني!',66,5)}]];
+   kite(-.4-c.u*.5,1.6+Math.sin(c.u*5)*.2,z-1.6-c.u*2.2,{s:.65,rz:c.u*4});cam([.8,1.12,z-.42],[-.15,.72,z-.62],50,-.04);return pop(c.u-.25,'انفلتت!',430,260,100,'#ff8a7a')+bubble(c.u-.7,460,930,'خطّاف! انتظرني!',66,5)}]];
 const GZ=50;
 const held=(u,o={})=>{const p=move(K,[0,0],[0,100],GZ+.8*Math.min(u,o.stop??99),{S:.36,em:'determined'},u);return p};
 S[75]=[
